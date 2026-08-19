@@ -1,0 +1,184 @@
+(.venv) PS C:\Users\Shreyas\Desktop\MindAdapt-XAI> python preprocessing\analyze_token_lengths.py                         
+======================================================================
+MindAdapt-XAI
+Transformer Token Length Analysis
+======================================================================
+Creating representative sample...
+Target sample size: 100,000
+
+Scanned: 1,000,000
+Scanned: 2,000,000
+Scanned: 3,000,000
+Scanned: 4,000,000
+Scanned: 5,000,000
+Scanned: 6,000,000
+
+Total valid comments scanned: 6,536,924
+Sample selected: 100,000
+
+Loading tokenizer for RoBERTa...
+
+======================================================================
+Analyzing: RoBERTa
+======================================================================
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (535 > 512). Running this sequence through the model will result in indexing errors
+RoBERTa: 10,000/100,000
+RoBERTa: 20,000/100,000
+RoBERTa: 30,000/100,000
+RoBERTa: 40,000/100,000
+RoBERTa: 50,000/100,000
+RoBERTa: 60,000/100,000
+RoBERTa: 70,000/100,000
+RoBERTa: 80,000/100,000
+RoBERTa: 90,000/100,000
+RoBERTa: 100,000/100,000
+
+Model: RoBERTa
+Minimum tokens : 4
+Maximum tokens : 1258
+Average tokens : 52.68
+
+Percentiles:
+  p50: 29.00
+  p75: 61.00
+  p90: 117.00
+  p95: 172.00
+  p99: 353.00
+
+Sequence length coverage:
+  128 tokens: 91.41%
+  256 tokens: 97.84%
+  512 tokens: 99.63%
+  1024 tokens: 99.96%
+
+Loading tokenizer for DeBERTa-v3...
+
+======================================================================
+Analyzing: DeBERTa-v3
+======================================================================
+DeBERTa-v3: 10,000/100,000
+DeBERTa-v3: 20,000/100,000
+DeBERTa-v3: 30,000/100,000
+DeBERTa-v3: 40,000/100,000
+DeBERTa-v3: 50,000/100,000
+DeBERTa-v3: 60,000/100,000
+DeBERTa-v3: 70,000/100,000
+DeBERTa-v3: 80,000/100,000
+DeBERTa-v3: 90,000/100,000
+DeBERTa-v3: 100,000/100,000
+
+Model: DeBERTa-v3
+Minimum tokens : 3
+Maximum tokens : 1709
+Average tokens : 52.30
+
+Percentiles:
+  p50: 29.00
+  p75: 60.00
+  p90: 116.00
+  p95: 171.00
+  p99: 349.00
+
+Sequence length coverage:
+  128 tokens: 91.50%
+  256 tokens: 97.86%
+  512 tokens: 99.64%
+  1024 tokens: 99.95%
+
+Loading tokenizer for ModernBERT...
+config.json: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 1.19k/1.19k [00:00<00:00, 1.19MB/s]
+C:\Users\Shreyas\Desktop\MindAdapt-XAI\.venv\Lib\site-packages\huggingface_hub\file_download.py:141: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\Shreyas\.cache\huggingface\hub\models--answerdotai--ModernBERT-base. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+tokenizer_config.json: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 20.8k/20.8k [00:00<00:00, 21.6MB/s]
+tokenizer.json: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 2.13M/2.13M [00:00<00:00, 35.4MB/s]
+special_tokens_map.json: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 694/694 [00:00<?, ?B/s]
+
+======================================================================
+Analyzing: ModernBERT
+======================================================================
+ModernBERT: 10,000/100,000
+ModernBERT: 20,000/100,000
+ModernBERT: 30,000/100,000
+ModernBERT: 40,000/100,000
+ModernBERT: 50,000/100,000
+ModernBERT: 60,000/100,000
+ModernBERT: 70,000/100,000
+ModernBERT: 80,000/100,000
+ModernBERT: 90,000/100,000
+ModernBERT: 100,000/100,000
+
+Model: ModernBERT
+Minimum tokens : 4
+Maximum tokens : 1282
+Average tokens : 52.55
+
+Percentiles:
+  p50: 29.00
+  p75: 60.00
+  p90: 116.00
+  p95: 171.00
+  p99: 354.00
+
+Sequence length coverage:
+  128 tokens: 91.46%
+  256 tokens: 97.86%
+  512 tokens: 99.64%
+  1024 tokens: 99.95%
+
+======================================================================
+TOKENIZATION ANALYSIS COMPLETE
+======================================================================
+
+Results saved to:
+data\processed\domain_adaptation\token_length_statistics.json
+
+Quick comparison:
+
+Model                 Avg       P50       P90       P95       P99
+-----------------------------------------------------------------
+RoBERTa             52.68     29.00    117.00    172.00    353.00
+DeBERTa-v3          52.30     29.00    116.00    171.00    349.00
+ModernBERT          52.55     29.00    116.00    171.00    354.00
+
+======================================================================
+(.venv) PS C:\Users\Shreyas\Desktop\MindAdapt-XAI> python preprocessing\create_dapt_split.py
+======================================================================
+MindAdapt-XAI
+MentalReddit DAPT Train/Validation Split
+======================================================================
+
+Creating deterministic split...
+
+Processed: 500,000
+Processed: 1,000,000
+Processed: 1,500,000
+Processed: 2,000,000
+Processed: 2,500,000
+Processed: 3,000,000
+Processed: 3,500,000
+Processed: 4,000,000
+Processed: 4,500,000
+Processed: 5,000,000
+Processed: 5,500,000
+Processed: 6,000,000
+Processed: 6,500,000
+
+======================================================================
+SPLIT COMPLETE
+======================================================================
+
+Total records       : 6,536,924
+Training records    : 6,471,580
+Validation records  : 65,344
+
+Training percentage : 99.0004%
+Validation percentage: 0.9996%
+
+Training file:
+data\processed\domain_adaptation\mentalreddit_train.jsonl
+
+Validation file:
+data\processed\domain_adaptation\mentalreddit_validation.jsonl
+
+======================================================================

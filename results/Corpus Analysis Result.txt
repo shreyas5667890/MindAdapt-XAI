@@ -1,0 +1,101 @@
+(.venv) PS C:\Users\Shreyas\Desktop\MindAdapt-XAI> python preprocessing\analyze_mentalreddit.py
+======================================================================
+MindAdapt-XAI - MentalReddit Corpus Analysis
+======================================================================
+
+Input file:
+data\processed\domain_adaptation\mentalreddit_clean.jsonl
+
+Reading clean corpus...
+
+Processed: 500,000
+Processed: 1,000,000
+Processed: 1,500,000
+Processed: 2,000,000
+Processed: 2,500,000
+Processed: 3,000,000
+Processed: 3,500,000
+Processed: 4,000,000
+Processed: 4,500,000
+Processed: 5,000,000
+Processed: 5,500,000
+Processed: 6,000,000
+Processed: 6,500,000
+
+
+======================================================================
+CORPUS ANALYSIS COMPLETE
+======================================================================
+
+Total records       : 6,536,924
+Average characters : 219.56
+Average words      : 40.68
+Minimum characters : 10
+Maximum characters : 5000
+
+Character percentiles:
+  p50: 115.00
+  p75: 253.00
+  p90: 505.00
+  p95: 756.00
+  p99: 1569.02
+
+Word percentiles:
+  p50: 22.00
+  p75: 47.00
+  p90: 94.00
+  p95: 139.00
+  p99: 287.00
+
+Length distribution:
+  < 20 characters     : 293,580
+  20-99 characters    : 2,649,997
+  100-499 characters  : 2,929,290
+  500-999 characters  : 480,503
+  1000+ characters    : 183,554
+
+Unique subreddits    : 108
+
+Top subreddits:
+  relationship_advice            358,423
+  ADHD                           302,845
+  childfree                      252,387
+  Frugal                         250,425
+  raisedbynarcissists            220,950
+  startrek                       217,651
+  vexillology                    183,425
+  theydidthemath                 161,627
+  autism                         152,038
+  stopdrinking                   144,870
+  daddit                         134,533
+  sewing                         128,558
+  cordcutters                    126,299
+  cptsd                          125,976
+  AmateurRoomPorn                123,214
+  depression                     120,348
+  AskCulinary                    119,367
+  wholesomegifs                  118,684
+  languagelearning               113,386
+  ZeroWaste                      113,075
+  aspergers                      112,412
+  simpleliving                   98,708
+  mommit                         97,417
+  SketchDaily                    97,140
+  psychology                     95,206
+  anxiety                        92,205
+  selfimprovement                89,186
+  meditation                     83,410
+  ArcherFX                       82,944
+  PenmanshipPorn                 79,407
+
+Data quality:
+  Missing IDs         : 0
+  Missing subreddits  : 0
+  Missing text        : 0
+  Records with URLs   : 230,722
+
+Statistics saved to:
+data\processed\domain_adaptation\corpus_statistics.json
+
+======================================================================
+(.venv) PS C:\Users\Shreyas\Desktop\MindAdapt-XAI> 
