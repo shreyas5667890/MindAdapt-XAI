@@ -1,0 +1,15 @@
+torch
+transformers
+datasets
+tokenizers
+accelerate
+scikit-learn
+pandas
+numpy
+matplotlib
+seaborn
+tqdm
+pyyaml
+jupyter
+ipykernel
+shap

@@ -1,1 +1,46 @@
 # MindAdapt-XAI
+
+A domain-adaptive multi-task NLP framework for mental health analysis.
+
+## Objectives
+
+The system performs three tasks:
+
+1. Depression Detection
+2. Depression Severity Prediction
+3. DSM-5 Symptom Detection
+
+The project also incorporates Explainable AI (XAI) to provide explanations for model predictions.
+
+## Overall Architecture
+
+MentalReddit
+→ Data Preprocessing
+→ Domain-Adaptive Pretraining
+→ MentalBERT / MentalRoBERTa
+→ Encoder Selection
+→ Shared Encoder
+→ Multi-Task Heads
+→ Final Predictions
+→ XAI
+→ Interpretable Results
+
+## Tasks
+
+### Depression Detection
+Binary classification:
+- 0 = No depression
+- 1 = Depression
+
+### Severity Prediction
+Three-class classification:
+- Mild
+- Moderate
+- Severe
+
+### DSM-5 Symptom Detection
+Multi-label classification involving 9 symptoms.
+
+## XAI
+
+Explainable AI will be used to identify important words/phrases contributing to model predictions.
