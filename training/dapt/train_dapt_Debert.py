@@ -1,30 +1,56 @@
 import argparse
+import json
 import math
+import random
+from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import torch
+
 from datasets import load_dataset
+
 from transformers import (
     AutoTokenizer,
     AutoModelForMaskedLM,
     DataCollatorForLanguageModeling,
     Trainer,
     TrainingArguments,
+    AutoConfig,
+    set_seed,
 )
 
 
 # ============================================================
 # MindAdapt-XAI
+# ============================================================
 # Domain-Adaptive Pretraining
 #
-# Supported models:
-#   RoBERTa
-#   DeBERTa-v3
-#   ModernBERT
+# Comparative encoder architectures:
+#
+#   RoBERTa       -> established baseline
+#   DeBERTa-v3    -> modern alternative
+#   ModernBERT    -> newer encoder architecture
+#
+# DAPT:
+#
+#   MentalReddit
+#        |
+#        v
+#   MLM-based DAPT
+#        |
+#        v
+#   Domain-adapted encoder
 #
 # Important:
-#   Training uses dynamic MLM masking.
-#   Validation uses deterministic MLM masking.
+#
+# Training:
+#   Dynamic MLM masking
+#
+# Validation:
+#   Deterministic MLM masking
+#
+# This ensures validation loss/perplexity is reproducible.
 # ============================================================
 
 
@@ -40,24 +66,28 @@ MODELS = {
 
 
 # ============================================================
-# PATHS
+# PATH CONFIGURATION
 # ============================================================
 
 TRAIN_FILE = (
-    "data/processed/domain_adaptation/"
+    "data/processed/Model_traning_data/"
     "mentalreddit_train.jsonl"
 )
 
 VALIDATION_FILE = (
-    "data/processed/domain_adaptation/"
+    "data/processed/Model_traning_data/"
     "mentalreddit_validation.jsonl"
 )
 
 OUTPUT_BASE = Path("models/dapt")
 
+RESULTS_BASE = Path(
+    "results/dapt"
+)
+
 
 # ============================================================
-# CONSTANTS
+# DAPT CONSTANTS
 # ============================================================
 
 MAX_LENGTH = 512
@@ -76,16 +106,25 @@ WARMUP_RATIO = 0.06
 
 MAX_GRAD_NORM = 1.0
 
+DEFAULT_SEED = 42
+
 
 # ============================================================
-# ARGUMENTS
+# ARGUMENT PARSER
 # ============================================================
 
 def parse_args():
 
     parser = argparse.ArgumentParser(
-        description="MindAdapt-XAI Domain Adaptive Pretraining"
+        description=(
+            "MindAdapt-XAI "
+            "Domain-Adaptive Pretraining"
+        )
     )
+
+    # --------------------------------------------------------
+    # Model
+    # --------------------------------------------------------
 
     parser.add_argument(
         "--model",
@@ -96,45 +135,131 @@ def parse_args():
             "deberta",
             "modernbert",
         ],
-        help="Model to use for DAPT",
+        help="Encoder model used for DAPT",
     )
+
+    # --------------------------------------------------------
+    # Dataset size
+    # --------------------------------------------------------
 
     parser.add_argument(
         "--max_train_samples",
         type=int,
         default=None,
-        help="Maximum number of training examples",
+        help=(
+            "Maximum number of training "
+            "examples. Default: all examples."
+        ),
     )
 
     parser.add_argument(
         "--max_validation_samples",
         type=int,
         default=1000,
-        help="Maximum number of validation examples",
+        help=(
+            "Maximum number of validation "
+            "examples."
+        ),
     )
+
+    # --------------------------------------------------------
+    # Training
+    # --------------------------------------------------------
 
     parser.add_argument(
         "--num_train_epochs",
         type=float,
         default=1.0,
-        help="Number of training epochs",
+        help="Number of training epochs.",
     )
 
     parser.add_argument(
         "--learning_rate",
         type=float,
-        default=5e-5,
-        help="Learning rate",
+        default=1e-5,
+        help="Learning rate.",
     )
+
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_SEED,
+        help="Random seed.",
+    )
+
+    # --------------------------------------------------------
+    # Evaluation / saving
+    # --------------------------------------------------------
+
+    parser.add_argument(
+        "--eval_steps",
+        type=int,
+        default=500,
+        help="Evaluate every N optimizer steps.",
+    )
+
+    parser.add_argument(
+        "--save_steps",
+        type=int,
+        default=500,
+        help="Save checkpoint every N optimizer steps.",
+    )
+
+    # --------------------------------------------------------
+    # Precision
+    # --------------------------------------------------------
+
+    parser.add_argument(
+    "--fp16",
+    action="store_true",
+    help="Enable FP16 mixed precision.",
+    )
+
+    parser.add_argument(
+    "--bf16",
+    action="store_true",
+    help="Enable BF16 mixed precision.",
+    )
+
+    # --------------------------------------------------------
+    # Output
+    # --------------------------------------------------------
 
     parser.add_argument(
         "--output_dir",
         type=str,
         default=None,
-        help="Custom output directory",
+        help=(
+            "Custom model output directory."
+        ),
     )
 
     return parser.parse_args()
+
+
+# ============================================================
+# REPRODUCIBILITY
+# ============================================================
+
+def initialize_seed(seed):
+
+    print(
+        f"\nSetting random seed: {seed}"
+    )
+
+    random.seed(seed)
+
+    np.random.seed(seed)
+
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+
+        torch.cuda.manual_seed(seed)
+
+        torch.cuda.manual_seed_all(seed)
+
+    set_seed(seed)
 
 
 # ============================================================
@@ -149,10 +274,13 @@ def print_gpu_information():
 
     if torch.cuda.is_available():
 
-        gpu_name = torch.cuda.get_device_name(0)
+        gpu_name = (
+            torch.cuda.get_device_name(0)
+        )
 
         total_memory = (
-            torch.cuda.get_device_properties(0)
+            torch.cuda
+            .get_device_properties(0)
             .total_memory
             / (1024 ** 3)
         )
@@ -167,14 +295,30 @@ def print_gpu_information():
             / (1024 ** 3)
         )
 
-        print(f"GPU              : {gpu_name}")
-        print(f"VRAM             : {total_memory:.2f} GB")
-        print(f"Allocated memory : {allocated:.2f} GB")
-        print(f"Reserved memory  : {reserved:.2f} GB")
+        print(
+            f"GPU              : {gpu_name}"
+        )
+
+        print(
+            f"VRAM             : "
+            f"{total_memory:.2f} GB"
+        )
+
+        print(
+            f"Allocated memory : "
+            f"{allocated:.2f} GB"
+        )
+
+        print(
+            f"Reserved memory  : "
+            f"{reserved:.2f} GB"
+        )
 
     else:
 
-        print("CUDA is NOT available.")
+        print(
+            "CUDA is NOT available."
+        )
 
     print("=" * 70)
 
@@ -183,7 +327,10 @@ def print_gpu_information():
 # TOKENIZATION
 # ============================================================
 
-def tokenize_dataset(dataset, tokenizer):
+def tokenize_dataset(
+    dataset,
+    tokenizer,
+):
 
     def tokenize_function(examples):
 
@@ -206,36 +353,53 @@ def tokenize_dataset(dataset, tokenizer):
 
 
 # ============================================================
-# FILTER SHORT EXAMPLES
+# FILTER INVALID EXAMPLES
 # ============================================================
 
-def filter_short_examples(dataset, tokenizer):
+def filter_short_examples(
+    dataset,
+    tokenizer,
+):
 
     """
-    Remove examples that do not contain at least one
-    usable content token after accounting for special tokens.
+    Remove examples which contain no usable
+    non-special, non-padding tokens.
     """
 
     def valid_example(example):
 
-        input_ids = example["input_ids"]
-
-        special_mask = tokenizer.get_special_tokens_mask(
-            input_ids,
-            already_has_special_tokens=True,
-        )
-
-        valid_positions = [
-            token_id
-            for token_id, is_special in zip(
-                input_ids,
-                special_mask,
-            )
-            if not is_special
-            and token_id != tokenizer.pad_token_id
+        input_ids = example[
+            "input_ids"
         ]
 
-        return len(valid_positions) >= 1
+        special_mask = (
+            tokenizer.get_special_tokens_mask(
+                input_ids,
+                already_has_special_tokens=True,
+            )
+        )
+
+        valid_count = 0
+
+        for token_id, is_special in zip(
+            input_ids,
+            special_mask,
+        ):
+
+            if is_special:
+                continue
+
+            if (
+                tokenizer.pad_token_id
+                is not None
+                and token_id
+                == tokenizer.pad_token_id
+            ):
+                continue
+
+            valid_count += 1
+
+        return valid_count >= 1
 
     before = len(dataset)
 
@@ -251,11 +415,16 @@ def filter_short_examples(dataset, tokenizer):
         f"{before - after:,}"
     )
 
+    print(
+        f"Remaining examples: "
+        f"{after:,}"
+    )
+
     return dataset
 
 
 # ============================================================
-# DETERMINISTIC MLM VALIDATION COLLATOR
+# DETERMINISTIC VALIDATION MLM COLLATOR
 # ============================================================
 
 class DeterministicMLMDataCollator:
@@ -263,12 +432,15 @@ class DeterministicMLMDataCollator:
     """
     Validation-only MLM collator.
 
-    Unlike DataCollatorForLanguageModeling, this collator:
+    Purpose:
 
-    1. Uses deterministic masking.
-    2. Guarantees at least one masked token.
-    3. Never produces an example with zero MLM targets.
-    4. Makes validation results reproducible.
+    - deterministic masking
+    - reproducible validation
+    - guaranteed MLM target
+    - avoids NaN validation loss
+
+    The same validation examples therefore receive
+    the same masking pattern across evaluations.
     """
 
     def __init__(
@@ -278,12 +450,15 @@ class DeterministicMLMDataCollator:
     ):
 
         self.tokenizer = tokenizer
-        self.mlm_probability = mlm_probability
+
+        self.mlm_probability = (
+            mlm_probability
+        )
 
     def __call__(self, examples):
 
         # ----------------------------------------------------
-        # Pad examples
+        # Padding
         # ----------------------------------------------------
 
         batch = self.tokenizer.pad(
@@ -291,65 +466,91 @@ class DeterministicMLMDataCollator:
             return_tensors="pt",
         )
 
-        input_ids = batch["input_ids"].clone()
-
-        labels = input_ids.clone()
-
-        # ----------------------------------------------------
-        # Determine special-token positions
-        # ----------------------------------------------------
-
-        special_tokens_mask = torch.zeros_like(
-            input_ids,
-            dtype=torch.bool,
+        input_ids = (
+            batch["input_ids"].clone()
         )
 
-        for row in range(input_ids.size(0)):
+        labels = (
+            input_ids.clone()
+        )
 
-            tokens = input_ids[row].tolist()
+        # ----------------------------------------------------
+        # Special-token mask
+        # ----------------------------------------------------
 
-            mask = self.tokenizer.get_special_tokens_mask(
-                tokens,
-                already_has_special_tokens=True,
-            )
-
-            special_tokens_mask[row] = torch.tensor(
-                mask,
+        special_tokens_mask = (
+            torch.zeros_like(
+                input_ids,
                 dtype=torch.bool,
             )
+        )
+
+        for row in range(
+            input_ids.size(0)
+        ):
+
+            tokens = (
+                input_ids[row].tolist()
+            )
+
+            mask = (
+                self.tokenizer
+                .get_special_tokens_mask(
+                    tokens,
+                    already_has_special_tokens=True,
+                )
+            )
+
+            special_tokens_mask[row] = (
+                torch.tensor(
+                    mask,
+                    dtype=torch.bool,
+                )
+            )
 
         # ----------------------------------------------------
-        # Ignore special tokens
+        # Remove special tokens
         # ----------------------------------------------------
 
-        labels[special_tokens_mask] = -100
+        labels[
+            special_tokens_mask
+        ] = -100
 
         # ----------------------------------------------------
-        # Ignore padding
+        # Remove padding
         # ----------------------------------------------------
 
-        if self.tokenizer.pad_token_id is not None:
+        if (
+            self.tokenizer.pad_token_id
+            is not None
+        ):
 
             labels[
-                input_ids == self.tokenizer.pad_token_id
+                input_ids
+                == self.tokenizer.pad_token_id
             ] = -100
 
         # ----------------------------------------------------
         # Deterministic masking
         # ----------------------------------------------------
 
-        for row in range(input_ids.size(0)):
+        for row in range(
+            input_ids.size(0)
+        ):
 
-            valid_positions = torch.where(
-                labels[row] != -100
-            )[0]
+            valid_positions = (
+                torch.where(
+                    labels[row] != -100
+                )[0]
+            )
 
-            if len(valid_positions) == 0:
+            if (
+                len(valid_positions)
+                == 0
+            ):
 
                 continue
 
-            # Approximately 15% of valid tokens.
-            # At least one token is always selected.
             num_to_mask = max(
                 1,
                 int(
@@ -358,14 +559,19 @@ class DeterministicMLMDataCollator:
                 ),
             )
 
+            # Deterministic selection:
+            # always select the first valid
+            # positions.
             selected_positions = (
-                valid_positions[:num_to_mask]
+                valid_positions[
+                    :num_to_mask
+                ]
             )
 
-            # Ignore every other position.
+            # Ignore everything first.
             labels[row, :] = -100
 
-            # Preserve original token as target.
+            # Keep original tokens as targets.
             labels[
                 row,
                 selected_positions
@@ -374,15 +580,22 @@ class DeterministicMLMDataCollator:
                 selected_positions
             ]
 
-            # Replace selected tokens with MASK.
+            # Replace with MASK.
             input_ids[
                 row,
                 selected_positions
-            ] = self.tokenizer.mask_token_id
+            ] = (
+                self.tokenizer
+                .mask_token_id
+            )
 
-        batch["input_ids"] = input_ids
+        batch["input_ids"] = (
+            input_ids
+        )
 
-        batch["labels"] = labels
+        batch["labels"] = (
+            labels
+        )
 
         return batch
 
@@ -394,7 +607,7 @@ class DeterministicMLMDataCollator:
 class DAPTTrainer(Trainer):
 
     """
-    Custom Trainer allowing different MLM collators
+    Trainer allowing separate collators
     for training and validation.
     """
 
@@ -406,15 +619,24 @@ class DAPTTrainer(Trainer):
         **kwargs,
     ):
 
-        super().__init__(*args, **kwargs)
+        super().__init__(
+            *args,
+            **kwargs,
+        )
 
-        self.train_collator = train_collator
+        self.train_collator = (
+            train_collator
+        )
 
-        self.eval_collator = eval_collator
+        self.eval_collator = (
+            eval_collator
+        )
 
     def get_train_dataloader(self):
 
-        self.data_collator = self.train_collator
+        self.data_collator = (
+            self.train_collator
+        )
 
         return super().get_train_dataloader()
 
@@ -423,7 +645,9 @@ class DAPTTrainer(Trainer):
         eval_dataset=None,
     ):
 
-        self.data_collator = self.eval_collator
+        self.data_collator = (
+            self.eval_collator
+        )
 
         return super().get_eval_dataloader(
             eval_dataset
@@ -452,6 +676,130 @@ def calculate_perplexity(loss):
 
 
 # ============================================================
+# SAVE EXPERIMENT RESULTS
+# ============================================================
+
+def save_experiment_results(
+    args,
+    model_id,
+    output_dir,
+    initial_eval,
+    initial_perplexity,
+    train_metrics,
+    final_eval,
+    final_perplexity,
+):
+
+    RESULTS_BASE.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    result_file = (
+        RESULTS_BASE
+        / f"{args.model}_"
+        f"{args.max_train_samples or 'full'}_"
+        f"seed{args.seed}.json"
+    )
+
+    results = {
+
+        "project": "MindAdapt-XAI",
+
+        "experiment": "Domain-Adaptive Pretraining",
+
+        "timestamp": (
+            datetime.now()
+            .isoformat()
+        ),
+
+        "model": {
+            "name": args.model,
+            "huggingface_id": model_id,
+        },
+
+        "dataset": {
+            "train_file": TRAIN_FILE,
+            "validation_file": VALIDATION_FILE,
+            "max_train_samples": (
+                args.max_train_samples
+            ),
+            "max_validation_samples": (
+                args.max_validation_samples
+            ),
+        },
+
+        "configuration": {
+            "max_length": MAX_LENGTH,
+            "mlm_probability": (
+                MLM_PROBABILITY
+            ),
+            "train_batch_size": (
+                TRAIN_BATCH_SIZE
+            ),
+            "eval_batch_size": (
+                EVAL_BATCH_SIZE
+            ),
+            "gradient_accumulation_steps": (
+                GRADIENT_ACCUMULATION_STEPS
+            ),
+            "effective_batch_size": (
+                TRAIN_BATCH_SIZE
+                * GRADIENT_ACCUMULATION_STEPS
+            ),
+            "learning_rate": (
+                args.learning_rate
+            ),
+            "weight_decay": WEIGHT_DECAY,
+            "warmup_ratio": WARMUP_RATIO,
+            "num_train_epochs": (
+                args.num_train_epochs
+            ),
+            "seed": args.seed,
+            "fp16": args.fp16,
+        },
+
+        "initial_validation": {
+            "metrics": initial_eval,
+            "perplexity": (
+                initial_perplexity
+            ),
+        },
+
+        "training": train_metrics,
+
+        "final_validation": {
+            "metrics": final_eval,
+            "perplexity": (
+                final_perplexity
+            ),
+        },
+
+        "output_directory": str(
+            output_dir
+        ),
+    }
+
+    with open(
+        result_file,
+        "w",
+        encoding="utf-8",
+    ) as f:
+
+        json.dump(
+            results,
+            f,
+            indent=4,
+            default=str,
+        )
+
+    print(
+        f"\nExperiment results saved to:"
+        f"\n{result_file}"
+    )
+
+
+# ============================================================
 # MAIN
 # ============================================================
 
@@ -464,9 +812,24 @@ def main():
     # --------------------------------------------------------
 
     print("=" * 70)
-    print("MindAdapt-XAI")
-    print("Domain-Adaptive Pretraining")
+
+    print(
+        "MindAdapt-XAI"
+    )
+
+    print(
+        "Domain-Adaptive Pretraining"
+    )
+
     print("=" * 70)
+
+    # --------------------------------------------------------
+    # SEED
+    # --------------------------------------------------------
+
+    initialize_seed(
+        args.seed
+    )
 
     # --------------------------------------------------------
     # GPU
@@ -474,9 +837,7 @@ def main():
 
     print_gpu_information()
 
-    cuda_available = torch.cuda.is_available()
-
-    if not cuda_available:
+    if not torch.cuda.is_available():
 
         print(
             "\nWARNING: CUDA is unavailable."
@@ -486,12 +847,18 @@ def main():
     # MODEL
     # --------------------------------------------------------
 
-    model_id = MODELS[args.model]
-
-    print(f"\nSelected model: {args.model}")
+    model_id = MODELS[
+        args.model
+    ]
 
     print(
-        f"Hugging Face model: {model_id}"
+        f"\nSelected model: "
+        f"{args.model}"
+    )
+
+    print(
+        f"Hugging Face model: "
+        f"{model_id}"
     )
 
     # --------------------------------------------------------
@@ -506,8 +873,19 @@ def main():
 
     else:
 
+        sample_name = (
+            str(
+                args.max_train_samples
+            )
+            if args.max_train_samples
+            is not None
+            else "full"
+        )
+
         output_dir = (
-            OUTPUT_BASE / args.model
+            OUTPUT_BASE
+            / args.model
+            / f"{sample_name}_seed{args.seed}"
         )
 
     output_dir.mkdir(
@@ -519,7 +897,9 @@ def main():
     # TOKENIZER
     # --------------------------------------------------------
 
-    print("\nLoading tokenizer...")
+    print(
+        "\nLoading tokenizer..."
+    )
 
     tokenizer = (
         AutoTokenizer.from_pretrained(
@@ -532,12 +912,22 @@ def main():
     # MODEL
     # --------------------------------------------------------
 
-    print("Loading model...")
+    print(
+        "Loading model..."
+    )
 
-    model = (
-        AutoModelForMaskedLM.from_pretrained(
-            model_id,
-        )
+    config = AutoConfig.from_pretrained(
+    model_id
+    )
+
+    # DeBERTa-v3 uses the non-legacy MLM head
+    if args.model == "deberta":
+
+        config.legacy = False
+
+    model = AutoModelForMaskedLM.from_pretrained(
+        model_id,
+        config=config,
     )
 
     # --------------------------------------------------------
@@ -547,10 +937,12 @@ def main():
     model.gradient_checkpointing_enable()
 
     # --------------------------------------------------------
-    # TRAINING DATASET
+    # TRAIN DATA
     # --------------------------------------------------------
 
-    print("\nLoading training dataset...")
+    print(
+        "\nLoading training dataset..."
+    )
 
     train_dataset = load_dataset(
         "json",
@@ -563,7 +955,10 @@ def main():
         f"{len(train_dataset):,}"
     )
 
-    if args.max_train_samples is not None:
+    if (
+        args.max_train_samples
+        is not None
+    ):
 
         sample_count = min(
             args.max_train_samples,
@@ -582,15 +977,19 @@ def main():
     )
 
     # --------------------------------------------------------
-    # VALIDATION DATASET
+    # VALIDATION DATA
     # --------------------------------------------------------
 
-    print("\nLoading validation dataset...")
+    print(
+        "\nLoading validation dataset..."
+    )
 
-    validation_dataset = load_dataset(
-        "json",
-        data_files=VALIDATION_FILE,
-        split="train",
+    validation_dataset = (
+        load_dataset(
+            "json",
+            data_files=VALIDATION_FILE,
+            split="train",
+        )
     )
 
     print(
@@ -598,7 +997,10 @@ def main():
         f"{len(validation_dataset):,}"
     )
 
-    if args.max_validation_samples is not None:
+    if (
+        args.max_validation_samples
+        is not None
+    ):
 
         validation_count = min(
             args.max_validation_samples,
@@ -620,18 +1022,26 @@ def main():
     # TOKENIZATION
     # --------------------------------------------------------
 
-    print("\nTokenizing training data...")
-
-    tokenized_train = tokenize_dataset(
-        train_dataset,
-        tokenizer,
+    print(
+        "\nTokenizing training data..."
     )
 
-    print("\nTokenizing validation data...")
+    tokenized_train = (
+        tokenize_dataset(
+            train_dataset,
+            tokenizer,
+        )
+    )
 
-    tokenized_validation = tokenize_dataset(
-        validation_dataset,
-        tokenizer,
+    print(
+        "\nTokenizing validation data..."
+    )
+
+    tokenized_validation = (
+        tokenize_dataset(
+            validation_dataset,
+            tokenizer,
+        )
     )
 
     # --------------------------------------------------------
@@ -642,22 +1052,26 @@ def main():
         "\nChecking training examples..."
     )
 
-    tokenized_train = filter_short_examples(
-        tokenized_train,
-        tokenizer,
+    tokenized_train = (
+        filter_short_examples(
+            tokenized_train,
+            tokenizer,
+        )
     )
 
     print(
         "\nChecking validation examples..."
     )
 
-    tokenized_validation = filter_short_examples(
-        tokenized_validation,
-        tokenizer,
+    tokenized_validation = (
+        filter_short_examples(
+            tokenized_validation,
+            tokenizer,
+        )
     )
 
     # --------------------------------------------------------
-    # TRAINING MLM COLLATOR
+    # TRAINING COLLATOR
     # --------------------------------------------------------
 
     print(
@@ -668,23 +1082,27 @@ def main():
         DataCollatorForLanguageModeling(
             tokenizer=tokenizer,
             mlm=True,
-            mlm_probability=MLM_PROBABILITY,
+            mlm_probability=(
+                MLM_PROBABILITY
+            ),
         )
     )
 
     # --------------------------------------------------------
-    # VALIDATION MLM COLLATOR
+    # VALIDATION COLLATOR
     # --------------------------------------------------------
 
     print(
-        "Creating deterministic validation "
-        "MLM collator..."
+        "Creating deterministic "
+        "validation MLM collator..."
     )
 
     validation_collator = (
         DeterministicMLMDataCollator(
             tokenizer=tokenizer,
-            mlm_probability=MLM_PROBABILITY,
+            mlm_probability=(
+                MLM_PROBABILITY
+            ),
         )
     )
 
@@ -731,10 +1149,13 @@ def main():
 
     training_args = TrainingArguments(
 
-        output_dir=str(output_dir),
+        output_dir=str(
+            output_dir
+        ),
 
-
-        num_train_epochs=args.num_train_epochs,
+        num_train_epochs=(
+            args.num_train_epochs
+        ),
 
         per_device_train_batch_size=(
             TRAIN_BATCH_SIZE
@@ -748,23 +1169,26 @@ def main():
             GRADIENT_ACCUMULATION_STEPS
         ),
 
-        learning_rate=args.learning_rate,
+        learning_rate=(
+            args.learning_rate
+        ),
 
         weight_decay=WEIGHT_DECAY,
 
         warmup_steps=warmup_steps,
 
-        # ----------------------------------------------------
-        # IMPORTANT
-        # ----------------------------------------------------
-        #
-        # We intentionally disable FP16 during this
-        # diagnostic stage.
-        #
-        # Once the MLM pipeline is confirmed stable,
-        # we can benchmark FP16 again.
-        #
-        fp16=False,
+        fp16=(
+        args.fp16
+        and torch.cuda.is_available()
+        and not args.bf16
+            ),
+
+        bf16=(
+        args.bf16
+        and torch.cuda.is_available()
+            ),
+
+        tf32=True,
 
         gradient_checkpointing=True,
 
@@ -772,11 +1196,11 @@ def main():
 
         eval_strategy="steps",
 
-        eval_steps=100,
+        eval_steps=args.eval_steps,
 
         save_strategy="steps",
 
-        save_steps=100,
+        save_steps=args.save_steps,
 
         save_total_limit=2,
 
@@ -791,6 +1215,12 @@ def main():
         max_grad_norm=MAX_GRAD_NORM,
 
         prediction_loss_only=True,
+
+        seed=args.seed,
+
+        data_seed=args.seed,
+
+        load_best_model_at_end=False,
     )
 
     # --------------------------------------------------------
@@ -821,15 +1251,21 @@ def main():
     print()
 
     print("=" * 70)
-    print("DAPT CONFIGURATION")
+
+    print(
+        "DAPT CONFIGURATION"
+    )
+
     print("=" * 70)
 
     print(
-        f"Model                 : {args.model}"
+        f"Model                 : "
+        f"{args.model}"
     )
 
     print(
-        f"Sequence length       : {MAX_LENGTH}"
+        f"Sequence length       : "
+        f"{MAX_LENGTH}"
     )
 
     print(
@@ -868,12 +1304,23 @@ def main():
     )
 
     print(
-        "FP16                   : False "
-        "(diagnostic mode)"
+        f"FP16                   : "
+        f"{training_args.fp16}"
     )
 
     print(
-        "Gradient checkpointing : True"
+        f"BF16                   : "
+        f"{training_args.bf16}"
+    )
+
+    print(
+        f"TF32                   : "
+        f"{training_args.tf32}"
+    )
+
+    print(
+        "Gradient checkpointing : "
+        "True"
     )
 
     print(
@@ -886,6 +1333,16 @@ def main():
         f"{total_training_steps}"
     )
 
+    print(
+        f"Random seed            : "
+        f"{args.seed}"
+    )
+
+    print(
+        f"Output directory       : "
+        f"{output_dir}"
+    )
+
     print("=" * 70)
 
     # --------------------------------------------------------
@@ -893,13 +1350,18 @@ def main():
     # --------------------------------------------------------
 
     print(
-        "\nRunning validation BEFORE training..."
+        "\nRunning validation "
+        "BEFORE training..."
     )
 
-    initial_eval = trainer.evaluate()
+    initial_eval = (
+        trainer.evaluate()
+    )
 
-    initial_loss = initial_eval.get(
-        "eval_loss"
+    initial_loss = (
+        initial_eval.get(
+            "eval_loss"
+        )
     )
 
     initial_perplexity = (
@@ -912,9 +1374,14 @@ def main():
         "\nInitial validation results:"
     )
 
-    print(initial_eval)
+    print(
+        initial_eval
+    )
 
-    if initial_perplexity is not None:
+    if (
+        initial_perplexity
+        is not None
+    ):
 
         print(
             f"Initial perplexity: "
@@ -924,25 +1391,37 @@ def main():
     else:
 
         print(
-            "Initial perplexity: unavailable"
+            "Initial perplexity: "
+            "unavailable"
         )
 
     # --------------------------------------------------------
-    # STOP IF INITIAL VALIDATION IS INVALID
+    # STOP INVALID VALIDATION
     # --------------------------------------------------------
 
     if (
         initial_loss is None
-        or not math.isfinite(initial_loss)
+        or not math.isfinite(
+            initial_loss
+        )
     ):
 
-        print("\n" + "=" * 70)
-        print("ERROR: INVALID INITIAL VALIDATION LOSS")
-        print("=" * 70)
+        print(
+            "\n" + "=" * 70
+        )
 
         print(
-            "Validation loss is NaN or infinite "
-            "BEFORE training."
+            "ERROR: INVALID "
+            "INITIAL VALIDATION LOSS"
+        )
+
+        print(
+            "=" * 70
+        )
+
+        print(
+            "Validation loss is NaN "
+            "or infinite BEFORE training."
         )
 
         print(
@@ -950,23 +1429,27 @@ def main():
         )
 
         print(
-            "This prevents wasting GPU time on "
-            "an invalid DAPT configuration."
+            "This prevents wasting GPU "
+            "time on an invalid experiment."
         )
 
-        print("=" * 70)
+        print(
+            "=" * 70
+        )
 
         return
 
     # --------------------------------------------------------
-    # TRAINING
+    # TRAIN
     # --------------------------------------------------------
 
     print(
         "\nStarting DAPT training...\n"
     )
 
-    train_result = trainer.train()
+    train_result = (
+        trainer.train()
+    )
 
     # --------------------------------------------------------
     # FINAL VALIDATION
@@ -976,10 +1459,14 @@ def main():
         "\nRunning final validation..."
     )
 
-    eval_results = trainer.evaluate()
+    final_eval = (
+        trainer.evaluate()
+    )
 
-    final_loss = eval_results.get(
-        "eval_loss"
+    final_loss = (
+        final_eval.get(
+            "eval_loss"
+        )
     )
 
     final_perplexity = (
@@ -992,9 +1479,14 @@ def main():
         "\nFinal validation results:"
     )
 
-    print(eval_results)
+    print(
+        final_eval
+    )
 
-    if final_perplexity is not None:
+    if (
+        final_perplexity
+        is not None
+    ):
 
         print(
             f"Final perplexity: "
@@ -1004,7 +1496,8 @@ def main():
     else:
 
         print(
-            "Final perplexity: unavailable"
+            "Final perplexity: "
+            "unavailable"
         )
 
     # --------------------------------------------------------
@@ -1021,6 +1514,27 @@ def main():
 
     tokenizer.save_pretrained(
         str(output_dir)
+    )
+
+    # --------------------------------------------------------
+    # SAVE RESULTS
+    # --------------------------------------------------------
+
+    save_experiment_results(
+        args=args,
+        model_id=model_id,
+        output_dir=output_dir,
+        initial_eval=initial_eval,
+        initial_perplexity=(
+            initial_perplexity
+        ),
+        train_metrics=(
+            train_result.metrics
+        ),
+        final_eval=final_eval,
+        final_perplexity=(
+            final_perplexity
+        ),
     )
 
     # --------------------------------------------------------
@@ -1052,7 +1566,15 @@ def main():
     )
 
     print(
-        eval_results
+        final_eval
+    )
+
+    print(
+        f"\nFinal perplexity: "
+        f"{final_perplexity:.4f}"
+        if final_perplexity
+        is not None
+        else "\nFinal perplexity: unavailable"
     )
 
     print(
