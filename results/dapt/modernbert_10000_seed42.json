@@ -1,0 +1,59 @@
+{
+    "project": "MindAdapt-XAI",
+    "experiment": "Domain-Adaptive Pretraining",
+    "timestamp": "2026-08-21T15:40:13.276976",
+    "model": {
+        "name": "modernbert",
+        "huggingface_id": "answerdotai/ModernBERT-base"
+    },
+    "dataset": {
+        "train_file": "data/processed/Model_traning_data/mentalreddit_train.jsonl",
+        "validation_file": "data/processed/Model_traning_data/mentalreddit_validation.jsonl",
+        "max_train_samples": 10000,
+        "max_validation_samples": 1000
+    },
+    "configuration": {
+        "max_length": 512,
+        "mlm_probability": 0.15,
+        "train_batch_size": 1,
+        "eval_batch_size": 1,
+        "gradient_accumulation_steps": 16,
+        "effective_batch_size": 16,
+        "learning_rate": 1e-05,
+        "weight_decay": 0.01,
+        "warmup_ratio": 0.06,
+        "num_train_epochs": 1.0,
+        "seed": 42,
+        "fp16": false
+    },
+    "initial_validation": {
+        "metrics": {
+            "eval_loss": 4.261922836303711,
+            "eval_model_preparation_time": 0.0,
+            "eval_runtime": 20.326,
+            "eval_samples_per_second": 49.198,
+            "eval_steps_per_second": 49.198
+        },
+        "perplexity": 70.94627044792603
+    },
+    "training": {
+        "train_runtime": 813.0369,
+        "train_samples_per_second": 12.3,
+        "train_steps_per_second": 0.769,
+        "total_flos": 260741905592448.0,
+        "train_loss": 226.31824755859375,
+        "epoch": 1.0
+    },
+    "final_validation": {
+        "metrics": {
+            "eval_loss": 3.8005893230438232,
+            "eval_model_preparation_time": 0.0,
+            "eval_runtime": 18.6149,
+            "eval_samples_per_second": 53.72,
+            "eval_steps_per_second": 53.72,
+            "epoch": 1.0
+        },
+        "perplexity": 44.72753569533156
+    },
+    "output_directory": "models\\dapt\\modernbert\\10000_seed42"
+}

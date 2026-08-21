@@ -1,0 +1,62 @@
+{
+    "project": "MindAdapt-XAI",
+    "experiment": "ModernBERT Domain-Adaptive Pretraining",
+    "timestamp": "2026-08-21T17:34:07.589650",
+    "model": {
+        "name": "ModernBERT-base",
+        "huggingface_id": "answerdotai/ModernBERT-base"
+    },
+    "dataset": {
+        "train_dataset": "data\\processed\\tokenized\\modernbert\\train",
+        "validation_dataset": "data\\processed\\tokenized\\modernbert\\validation",
+        "max_train_samples": 100000,
+        "max_validation_samples": 1000
+    },
+    "configuration": {
+        "max_length": 512,
+        "mlm_probability": 0.15,
+        "train_batch_size": 4,
+        "eval_batch_size": 4,
+        "gradient_accumulation_steps": 4,
+        "effective_batch_size": 16,
+        "learning_rate": 1e-05,
+        "weight_decay": 0.01,
+        "warmup_ratio": 0.06,
+        "num_train_epochs": 1.0,
+        "seed": 42,
+        "fp16": false,
+        "bf16": true,
+        "tf32": true,
+        "dataloader_workers": 2
+    },
+    "initial_validation": {
+        "metrics": {
+            "eval_loss": 5.0343828201293945,
+            "eval_model_preparation_time": 0.0119,
+            "eval_runtime": 14.6169,
+            "eval_samples_per_second": 68.414,
+            "eval_steps_per_second": 17.103
+        },
+        "perplexity": 153.60476158407315
+    },
+    "training": {
+        "train_runtime": 2133.3178,
+        "train_samples_per_second": 46.875,
+        "train_steps_per_second": 2.93,
+        "total_flos": 5850183813855744.0,
+        "train_loss": 6.223130341033936,
+        "epoch": 1.0
+    },
+    "final_validation": {
+        "metrics": {
+            "eval_loss": 4.572885513305664,
+            "eval_model_preparation_time": 0.0119,
+            "eval_runtime": 14.3484,
+            "eval_samples_per_second": 69.694,
+            "eval_steps_per_second": 17.423,
+            "epoch": 1.0
+        },
+        "perplexity": 96.82309139519829
+    },
+    "output_directory": "models\\dapt\\modernbert\\100000_seed42"
+}

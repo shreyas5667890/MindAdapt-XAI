@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from datasets import load_dataset
+from datasets import load_from_disk
 
 from transformers import (
     AutoTokenizer,
@@ -26,6 +26,8 @@ from transformers import (
 # ============================================================
 # Domain-Adaptive Pretraining
 #
+# PRE-TOKENIZED DATASET VERSION
+#
 # Comparative encoder architectures:
 #
 #   RoBERTa       -> established baseline
@@ -37,12 +39,28 @@ from transformers import (
 #   MentalReddit
 #        |
 #        v
+#   Pre-tokenization
+#        |
+#        v
 #   MLM-based DAPT
 #        |
 #        v
 #   Domain-adapted encoder
 #
-# Important:
+# IMPORTANT:
+#
+# The dataset must already be tokenized.
+#
+# This script does NOT tokenize text.
+#
+# Expected dataset columns:
+#
+#   input_ids
+#   attention_mask
+#
+# Optional:
+#
+#   special_tokens_mask
 #
 # Training:
 #   Dynamic MLM masking
@@ -50,7 +68,12 @@ from transformers import (
 # Validation:
 #   Deterministic MLM masking
 #
-# This ensures validation loss/perplexity is reproducible.
+# Hardware:
+#
+#   RTX 4090 24 GB
+#   BF16 supported
+#   i9-13900K
+#   24 cores / 32 threads
 # ============================================================
 
 
@@ -66,20 +89,40 @@ MODELS = {
 
 
 # ============================================================
-# PATH CONFIGURATION
+# PRE-TOKENIZED DATASET PATHS
+# ============================================================
+#
+# IMPORTANT:
+#
+# These must be directories created using:
+#
+# dataset.save_to_disk(...)
+#
+# NOT JSONL files.
+#
+# Example:
+#
+# data/tokenized/modernbert/mentalreddit_train
+# data/tokenized/modernbert/mentalreddit_validation
+#
 # ============================================================
 
-TRAIN_FILE = (
-    "data/processed/Model_traning_data/"
-    "mentalreddit_train.jsonl"
+TRAIN_DATASET = Path(
+    "data/tokenized/modernbert/mentalreddit_train"
 )
 
-VALIDATION_FILE = (
-    "data/processed/Model_traning_data/"
-    "mentalreddit_validation.jsonl"
+VALIDATION_DATASET = Path(
+    "data/tokenized/modernbert/mentalreddit_validation"
 )
 
-OUTPUT_BASE = Path("models/dapt")
+
+# ============================================================
+# OUTPUT PATHS
+# ============================================================
+
+OUTPUT_BASE = Path(
+    "models/dapt"
+)
 
 RESULTS_BASE = Path(
     "results/dapt"
@@ -94,11 +137,11 @@ MAX_LENGTH = 512
 
 MLM_PROBABILITY = 0.15
 
-TRAIN_BATCH_SIZE = 1
+TRAIN_BATCH_SIZE = 4
 
 EVAL_BATCH_SIZE = 1
 
-GRADIENT_ACCUMULATION_STEPS = 16
+GRADIENT_ACCUMULATION_STEPS = 4
 
 WEIGHT_DECAY = 0.01
 
@@ -107,6 +150,16 @@ WARMUP_RATIO = 0.06
 MAX_GRAD_NORM = 1.0
 
 DEFAULT_SEED = 42
+
+# CPU:
+#
+# i9-13900K:
+# 24 physical cores
+# 32 logical processors
+#
+# 8 workers is a safe starting point.
+#
+DATALOADER_WORKERS = 8
 
 
 # ============================================================
@@ -118,7 +171,7 @@ def parse_args():
     parser = argparse.ArgumentParser(
         description=(
             "MindAdapt-XAI "
-            "Domain-Adaptive Pretraining"
+            "DAPT using pre-tokenized datasets"
         )
     )
 
@@ -210,15 +263,28 @@ def parse_args():
     # --------------------------------------------------------
 
     parser.add_argument(
-    "--fp16",
-    action="store_true",
-    help="Enable FP16 mixed precision.",
+        "--fp16",
+        action="store_true",
+        help="Enable FP16 mixed precision.",
     )
 
     parser.add_argument(
-    "--bf16",
-    action="store_true",
-    help="Enable BF16 mixed precision.",
+        "--bf16",
+        action="store_true",
+        help="Enable BF16 mixed precision.",
+    )
+
+    # --------------------------------------------------------
+    # CPU workers
+    # --------------------------------------------------------
+
+    parser.add_argument(
+        "--num_workers",
+        type=int,
+        default=DATALOADER_WORKERS,
+        help=(
+            "Number of CPU DataLoader workers."
+        ),
     )
 
     # --------------------------------------------------------
@@ -314,6 +380,11 @@ def print_gpu_information():
             f"{reserved:.2f} GB"
         )
 
+        print(
+            f"BF16 supported   : "
+            f"{torch.cuda.is_bf16_supported()}"
+        )
+
     else:
 
         print(
@@ -324,32 +395,169 @@ def print_gpu_information():
 
 
 # ============================================================
-# TOKENIZATION
+# LOAD PRE-TOKENIZED DATASET
 # ============================================================
 
-def tokenize_dataset(
-    dataset,
-    tokenizer,
+def load_tokenized_dataset(
+    dataset_path,
+    dataset_name,
 ):
 
-    def tokenize_function(examples):
-
-        return tokenizer(
-            examples["text"],
-            truncation=True,
-            max_length=MAX_LENGTH,
-            return_special_tokens_mask=True,
-        )
-
-    tokenized = dataset.map(
-        tokenize_function,
-        batched=True,
-        batch_size=1000,
-        remove_columns=dataset.column_names,
-        desc="Tokenizing dataset",
+    print(
+        f"\nLoading pre-tokenized "
+        f"{dataset_name} dataset..."
     )
 
-    return tokenized
+    if not dataset_path.exists():
+
+        raise FileNotFoundError(
+            "\nPre-tokenized dataset not found:\n"
+            f"{dataset_path}\n\n"
+            "Create it first using "
+            "Dataset.save_to_disk()."
+        )
+
+    dataset = load_from_disk(
+        str(dataset_path)
+    )
+
+    print(
+        f"Loaded {dataset_name} dataset:"
+    )
+
+    print(
+        f"Examples: {len(dataset):,}"
+    )
+
+    print(
+        f"Columns: {dataset.column_names}"
+    )
+
+    return dataset
+
+
+# ============================================================
+# VALIDATE TOKENIZED DATASET
+# ============================================================
+
+def validate_tokenized_dataset(
+    dataset,
+    tokenizer,
+    dataset_name,
+):
+
+    print(
+        f"\nValidating "
+        f"{dataset_name} tokenized dataset..."
+    )
+
+    required_columns = [
+        "input_ids",
+        "attention_mask",
+    ]
+
+    for column in required_columns:
+
+        if column not in dataset.column_names:
+
+            raise ValueError(
+                f"\nERROR: Required column "
+                f"'{column}' is missing from "
+                f"the {dataset_name} dataset."
+            )
+
+    if len(dataset) == 0:
+
+        raise ValueError(
+            f"{dataset_name} dataset is empty."
+        )
+
+    # --------------------------------------------------------
+    # Inspect first example
+    # --------------------------------------------------------
+
+    example = dataset[0]
+
+    input_ids = example["input_ids"]
+
+    attention_mask = (
+        example["attention_mask"]
+    )
+
+    print(
+        f"First example token count: "
+        f"{len(input_ids)}"
+    )
+
+    print(
+        f"First attention mask length: "
+        f"{len(attention_mask)}"
+    )
+
+    # --------------------------------------------------------
+    # Check lengths
+    # --------------------------------------------------------
+
+    if len(input_ids) != len(
+        attention_mask
+    ):
+
+        raise ValueError(
+            f"{dataset_name}: "
+            "input_ids and attention_mask "
+            "have different lengths."
+        )
+
+    # --------------------------------------------------------
+    # Check maximum sequence length
+    # --------------------------------------------------------
+
+    if len(input_ids) > MAX_LENGTH:
+
+        raise ValueError(
+            f"{dataset_name}: tokenized sequence "
+            f"length {len(input_ids)} exceeds "
+            f"MAX_LENGTH={MAX_LENGTH}."
+        )
+
+    # --------------------------------------------------------
+    # Special token mask
+    # --------------------------------------------------------
+
+    if (
+        "special_tokens_mask"
+        not in dataset.column_names
+    ):
+
+        print(
+            "special_tokens_mask not found."
+        )
+
+        print(
+            "The validation collator will "
+            "generate it automatically."
+        )
+
+    else:
+
+        special_mask = (
+            example["special_tokens_mask"]
+        )
+
+        if len(special_mask) != len(
+            input_ids
+        ):
+
+            raise ValueError(
+                f"{dataset_name}: "
+                "special_tokens_mask length "
+                "does not match input_ids."
+            )
+
+    print(
+        f"{dataset_name} dataset "
+        "validation PASSED."
+    )
 
 
 # ============================================================
@@ -362,8 +570,8 @@ def filter_short_examples(
 ):
 
     """
-    Remove examples which contain no usable
-    non-special, non-padding tokens.
+    Remove examples containing no usable
+    non-special tokens.
     """
 
     def valid_example(example):
@@ -373,11 +581,25 @@ def filter_short_examples(
         ]
 
         special_mask = (
-            tokenizer.get_special_tokens_mask(
-                input_ids,
-                already_has_special_tokens=True,
+            example.get(
+                "special_tokens_mask"
             )
         )
+
+        # ----------------------------------------------------
+        # If special_tokens_mask exists,
+        # use it.
+        # ----------------------------------------------------
+
+        if special_mask is None:
+
+            special_mask = (
+                tokenizer
+                .get_special_tokens_mask(
+                    input_ids,
+                    already_has_special_tokens=True,
+                )
+            )
 
         valid_count = 0
 
@@ -387,6 +609,7 @@ def filter_short_examples(
         ):
 
             if is_special:
+
                 continue
 
             if (
@@ -395,6 +618,7 @@ def filter_short_examples(
                 and token_id
                 == tokenizer.pad_token_id
             ):
+
                 continue
 
             valid_count += 1
@@ -432,15 +656,10 @@ class DeterministicMLMDataCollator:
     """
     Validation-only MLM collator.
 
-    Purpose:
+    The masking pattern is deterministic.
 
-    - deterministic masking
-    - reproducible validation
-    - guaranteed MLM target
-    - avoids NaN validation loss
-
-    The same validation examples therefore receive
-    the same masking pattern across evaluations.
+    Therefore the same validation dataset
+    produces the same MLM evaluation every time.
     """
 
     def __init__(
@@ -475,7 +694,7 @@ class DeterministicMLMDataCollator:
         )
 
         # ----------------------------------------------------
-        # Special-token mask
+        # Special token mask
         # ----------------------------------------------------
 
         special_tokens_mask = (
@@ -509,7 +728,7 @@ class DeterministicMLMDataCollator:
             )
 
         # ----------------------------------------------------
-        # Remove special tokens
+        # Ignore special tokens
         # ----------------------------------------------------
 
         labels[
@@ -517,7 +736,7 @@ class DeterministicMLMDataCollator:
         ] = -100
 
         # ----------------------------------------------------
-        # Remove padding
+        # Ignore padding
         # ----------------------------------------------------
 
         if (
@@ -559,19 +778,20 @@ class DeterministicMLMDataCollator:
                 ),
             )
 
-            # Deterministic selection:
-            # always select the first valid
-            # positions.
             selected_positions = (
                 valid_positions[
                     :num_to_mask
                 ]
             )
 
-            # Ignore everything first.
+            # Ignore all non-selected
+            # positions.
+
             labels[row, :] = -100
 
-            # Keep original tokens as targets.
+            # Keep original tokens
+            # as MLM targets.
+
             labels[
                 row,
                 selected_positions
@@ -580,7 +800,9 @@ class DeterministicMLMDataCollator:
                 selected_positions
             ]
 
-            # Replace with MASK.
+            # Replace selected tokens
+            # with MASK.
+
             input_ids[
                 row,
                 selected_positions
@@ -661,9 +883,11 @@ class DAPTTrainer(Trainer):
 def calculate_perplexity(loss):
 
     if loss is None:
+
         return None
 
     if not math.isfinite(loss):
+
         return None
 
     try:
@@ -706,7 +930,9 @@ def save_experiment_results(
 
         "project": "MindAdapt-XAI",
 
-        "experiment": "Domain-Adaptive Pretraining",
+        "experiment": (
+            "Domain-Adaptive Pretraining"
+        ),
 
         "timestamp": (
             datetime.now()
@@ -714,70 +940,124 @@ def save_experiment_results(
         ),
 
         "model": {
+
             "name": args.model,
+
             "huggingface_id": model_id,
+
         },
 
         "dataset": {
-            "train_file": TRAIN_FILE,
-            "validation_file": VALIDATION_FILE,
+
+            "type": (
+                "pre-tokenized"
+            ),
+
+            "train_dataset": (
+                str(TRAIN_DATASET)
+            ),
+
+            "validation_dataset": (
+                str(VALIDATION_DATASET)
+            ),
+
             "max_train_samples": (
                 args.max_train_samples
             ),
+
             "max_validation_samples": (
                 args.max_validation_samples
             ),
+
         },
 
         "configuration": {
+
             "max_length": MAX_LENGTH,
+
             "mlm_probability": (
                 MLM_PROBABILITY
             ),
+
             "train_batch_size": (
                 TRAIN_BATCH_SIZE
             ),
+
             "eval_batch_size": (
                 EVAL_BATCH_SIZE
             ),
+
             "gradient_accumulation_steps": (
                 GRADIENT_ACCUMULATION_STEPS
             ),
+
             "effective_batch_size": (
                 TRAIN_BATCH_SIZE
                 * GRADIENT_ACCUMULATION_STEPS
             ),
+
             "learning_rate": (
                 args.learning_rate
             ),
-            "weight_decay": WEIGHT_DECAY,
-            "warmup_ratio": WARMUP_RATIO,
+
+            "weight_decay": (
+                WEIGHT_DECAY
+            ),
+
+            "warmup_ratio": (
+                WARMUP_RATIO
+            ),
+
             "num_train_epochs": (
                 args.num_train_epochs
             ),
+
             "seed": args.seed,
-            "fp16": args.fp16,
+
+            "fp16": (
+                args.fp16
+            ),
+
+            "bf16": (
+                args.bf16
+            ),
+
+            "tf32": True,
+
+            "dataloader_workers": (
+                args.num_workers
+            ),
+
+            "pre_tokenized": True,
+
         },
 
         "initial_validation": {
+
             "metrics": initial_eval,
+
             "perplexity": (
                 initial_perplexity
             ),
+
         },
 
         "training": train_metrics,
 
         "final_validation": {
+
             "metrics": final_eval,
+
             "perplexity": (
                 final_perplexity
             ),
+
         },
 
         "output_directory": str(
             output_dir
         ),
+
     }
 
     with open(
@@ -819,6 +1099,10 @@ def main():
 
     print(
         "Domain-Adaptive Pretraining"
+    )
+
+    print(
+        "PRE-TOKENIZED DATASET MODE"
     )
 
     print("=" * 70)
@@ -908,52 +1192,98 @@ def main():
         )
     )
 
+    print(
+        f"Tokenizer vocabulary size: "
+        f"{len(tokenizer):,}"
+    )
+
+    print(
+        f"PAD token ID: "
+        f"{tokenizer.pad_token_id}"
+    )
+
+    print(
+        f"MASK token ID: "
+        f"{tokenizer.mask_token_id}"
+    )
+
     # --------------------------------------------------------
     # MODEL
     # --------------------------------------------------------
 
     print(
-        "Loading model..."
+        "\nLoading model..."
     )
 
     config = AutoConfig.from_pretrained(
-    model_id
+        model_id
     )
 
-    # DeBERTa-v3 uses the non-legacy MLM head
+    # --------------------------------------------------------
+    # DeBERTa compatibility
+    # --------------------------------------------------------
+
     if args.model == "deberta":
 
         config.legacy = False
 
-    model = AutoModelForMaskedLM.from_pretrained(
-        model_id,
-        config=config,
+    model = (
+        AutoModelForMaskedLM
+        .from_pretrained(
+            model_id,
+            config=config,
+        )
     )
 
     # --------------------------------------------------------
-    # GRADIENT CHECKPOINTING
-    # --------------------------------------------------------
-
-    model.gradient_checkpointing_enable()
-
-    # --------------------------------------------------------
-    # TRAIN DATA
+    # MODEL INFORMATION
     # --------------------------------------------------------
 
     print(
-        "\nLoading training dataset..."
-    )
-
-    train_dataset = load_dataset(
-        "json",
-        data_files=TRAIN_FILE,
-        split="train",
+        "\nModel loaded successfully."
     )
 
     print(
-        f"Full training dataset: "
-        f"{len(train_dataset):,}"
+        f"Model parameters: "
+        f"{sum(p.numel() for p in model.parameters()):,}"
     )
+
+    # --------------------------------------------------------
+    # Gradient checkpointing
+    #
+    # Disabled here for speed.
+    #
+    # RTX 4090 has enough VRAM for the
+    # selected batch configuration.
+    # --------------------------------------------------------
+
+    # model.gradient_checkpointing_enable()
+
+    # --------------------------------------------------------
+    # TRAIN DATASET
+    # --------------------------------------------------------
+
+    train_dataset = (
+        load_tokenized_dataset(
+            TRAIN_DATASET,
+            "training",
+        )
+    )
+
+    # --------------------------------------------------------
+    # VALIDATION DATASET
+    # --------------------------------------------------------
+
+    validation_dataset = (
+        load_tokenized_dataset(
+            VALIDATION_DATASET,
+            "validation",
+        )
+    )
+
+    # --------------------------------------------------------
+    # DATASET SUBSETTING
+    # --------------------------------------------------------
 
     if (
         args.max_train_samples
@@ -972,29 +1302,8 @@ def main():
         )
 
     print(
-        f"Using training subset: "
+        f"\nUsing training examples: "
         f"{len(train_dataset):,}"
-    )
-
-    # --------------------------------------------------------
-    # VALIDATION DATA
-    # --------------------------------------------------------
-
-    print(
-        "\nLoading validation dataset..."
-    )
-
-    validation_dataset = (
-        load_dataset(
-            "json",
-            data_files=VALIDATION_FILE,
-            split="train",
-        )
-    )
-
-    print(
-        f"Full validation dataset: "
-        f"{len(validation_dataset):,}"
     )
 
     if (
@@ -1014,34 +1323,24 @@ def main():
         )
 
     print(
-        f"Using validation subset: "
+        f"Using validation examples: "
         f"{len(validation_dataset):,}"
     )
 
     # --------------------------------------------------------
-    # TOKENIZATION
+    # VALIDATE TOKENIZED DATASET
     # --------------------------------------------------------
 
-    print(
-        "\nTokenizing training data..."
+    validate_tokenized_dataset(
+        train_dataset,
+        tokenizer,
+        "training",
     )
 
-    tokenized_train = (
-        tokenize_dataset(
-            train_dataset,
-            tokenizer,
-        )
-    )
-
-    print(
-        "\nTokenizing validation data..."
-    )
-
-    tokenized_validation = (
-        tokenize_dataset(
-            validation_dataset,
-            tokenizer,
-        )
+    validate_tokenized_dataset(
+        validation_dataset,
+        tokenizer,
+        "validation",
     )
 
     # --------------------------------------------------------
@@ -1052,9 +1351,9 @@ def main():
         "\nChecking training examples..."
     )
 
-    tokenized_train = (
+    train_dataset = (
         filter_short_examples(
-            tokenized_train,
+            train_dataset,
             tokenizer,
         )
     )
@@ -1063,15 +1362,15 @@ def main():
         "\nChecking validation examples..."
     )
 
-    tokenized_validation = (
+    validation_dataset = (
         filter_short_examples(
-            tokenized_validation,
+            validation_dataset,
             tokenizer,
         )
     )
 
     # --------------------------------------------------------
-    # TRAINING COLLATOR
+    # TRAINING MLM COLLATOR
     # --------------------------------------------------------
 
     print(
@@ -1089,7 +1388,7 @@ def main():
     )
 
     # --------------------------------------------------------
-    # VALIDATION COLLATOR
+    # VALIDATION MLM COLLATOR
     # --------------------------------------------------------
 
     print(
@@ -1118,7 +1417,7 @@ def main():
     updates_per_epoch = max(
         1,
         math.ceil(
-            len(tokenized_train)
+            len(train_dataset)
             / effective_batch_size
         ),
     )
@@ -1146,6 +1445,23 @@ def main():
     print(
         "\nCreating training configuration..."
     )
+
+    if args.fp16 and args.bf16:
+
+        raise ValueError(
+            "Do not use --fp16 and --bf16 "
+            "at the same time."
+        )
+
+    if (
+        args.bf16
+        and not torch.cuda.is_bf16_supported()
+    ):
+
+        raise ValueError(
+            "BF16 was requested but the "
+            "current GPU does not support BF16."
+        )
 
     training_args = TrainingArguments(
 
@@ -1178,19 +1494,26 @@ def main():
         warmup_steps=warmup_steps,
 
         fp16=(
-        args.fp16
-        and torch.cuda.is_available()
-        and not args.bf16
-            ),
+            args.fp16
+            and torch.cuda.is_available()
+            and not args.bf16
+        ),
 
         bf16=(
-        args.bf16
-        and torch.cuda.is_available()
-            ),
+            args.bf16
+            and torch.cuda.is_available()
+        ),
 
         tf32=True,
 
-        gradient_checkpointing=True,
+        # ----------------------------------------------------
+        # IMPORTANT:
+        #
+        # Gradient checkpointing is disabled
+        # for maximum training speed.
+        # ----------------------------------------------------
+
+        gradient_checkpointing=False,
 
         logging_steps=10,
 
@@ -1206,7 +1529,24 @@ def main():
 
         report_to="none",
 
-        dataloader_num_workers=0,
+        # ----------------------------------------------------
+        # CPU DATA LOADING
+        # ----------------------------------------------------
+
+        dataloader_num_workers=(
+            args.num_workers
+        ),
+
+        dataloader_pin_memory=True,
+
+        dataloader_persistent_workers=(
+            args.num_workers > 0
+        ),
+
+        # ----------------------------------------------------
+        # Dataset already contains the
+        # required model inputs.
+        # ----------------------------------------------------
 
         remove_unused_columns=False,
 
@@ -1221,6 +1561,7 @@ def main():
         data_seed=args.seed,
 
         load_best_model_at_end=False,
+
     )
 
     # --------------------------------------------------------
@@ -1233,15 +1574,16 @@ def main():
 
         args=training_args,
 
-        train_dataset=tokenized_train,
+        train_dataset=train_dataset,
 
-        eval_dataset=tokenized_validation,
+        eval_dataset=validation_dataset,
 
         processing_class=tokenizer,
 
         train_collator=train_collator,
 
         eval_collator=validation_collator,
+
     )
 
     # --------------------------------------------------------
@@ -1270,12 +1612,12 @@ def main():
 
     print(
         f"Training examples     : "
-        f"{len(tokenized_train):,}"
+        f"{len(train_dataset):,}"
     )
 
     print(
         f"Validation examples   : "
-        f"{len(tokenized_validation):,}"
+        f"{len(validation_dataset):,}"
     )
 
     print(
@@ -1319,7 +1661,17 @@ def main():
     )
 
     print(
-        "Gradient checkpointing : "
+        f"Gradient checkpointing : "
+        f"{training_args.gradient_checkpointing}"
+    )
+
+    print(
+        f"CPU workers            : "
+        f"{args.num_workers}"
+    )
+
+    print(
+        "Pre-tokenized dataset : "
         "True"
     )
 
@@ -1521,20 +1873,29 @@ def main():
     # --------------------------------------------------------
 
     save_experiment_results(
+
         args=args,
+
         model_id=model_id,
+
         output_dir=output_dir,
+
         initial_eval=initial_eval,
+
         initial_perplexity=(
             initial_perplexity
         ),
+
         train_metrics=(
             train_result.metrics
         ),
+
         final_eval=final_eval,
+
         final_perplexity=(
             final_perplexity
         ),
+
     )
 
     # --------------------------------------------------------
