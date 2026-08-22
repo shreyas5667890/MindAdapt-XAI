@@ -1,0 +1,74 @@
+{
+  "project": "MindAdapt-XAI",
+  "task": "Depression Detection",
+  "model": "modernbert",
+  "huggingface_model": "answerdotai/ModernBERT-base",
+  "training_mode": "DAPT",
+  "seed": 42,
+  "sequence_length": 512,
+  "learning_rate": 2e-05,
+  "epochs": 3,
+  "train_batch_size": 16,
+  "gradient_accumulation": 2,
+  "train_metrics": {
+    "train_runtime": 3881.9359,
+    "train_samples_per_second": 128.335,
+    "train_steps_per_second": 4.011,
+    "total_flos": 1.5668608010261606e+17,
+    "train_loss": 0.07614491814717546,
+    "epoch": 3.0
+  },
+  "validation_metrics": {
+    "eval_loss": 0.06421864032745361,
+    "eval_model_preparation_time": 0.0,
+    "eval_accuracy": 0.9897870700452838,
+    "eval_precision": 0.9902566081420027,
+    "eval_recall": 0.9893022359290671,
+    "eval_f1": 0.98977919197763,
+    "eval_roc_auc": 0.9977281679474007,
+    "eval_pr_auc": 0.9959819112146217,
+    "eval_specificity": 0.990271623964554,
+    "eval_true_negative": 10281,
+    "eval_false_positive": 101,
+    "eval_false_negative": 111,
+    "eval_true_positive": 10265,
+    "eval_confusion_matrix": [
+      [
+        10281,
+        101
+      ],
+      [
+        111,
+        10265
+      ]
+    ],
+    "eval_runtime": 46.5126,
+    "eval_samples_per_second": 446.287,
+    "eval_steps_per_second": 55.791,
+    "epoch": 3.0
+  },
+  "test_metrics": {
+    "accuracy": 0.9892089796704885,
+    "precision": 0.9898658430653412,
+    "recall": 0.9885301204819277,
+    "f1": 0.9891975308641975,
+    "roc_auc": 0.9983378947747071,
+    "pr_auc": 0.9982613979436789,
+    "specificity": 0.9898873158046807,
+    "true_negative": 10278,
+    "false_positive": 105,
+    "false_negative": 119,
+    "true_positive": 10256,
+    "confusion_matrix": [
+      [
+        10278,
+        105
+      ],
+      [
+        119,
+        10256
+      ]
+    ]
+  },
+  "model_output": "models\\downstream\\depression_detection\\modernbert\\seed42"
+}

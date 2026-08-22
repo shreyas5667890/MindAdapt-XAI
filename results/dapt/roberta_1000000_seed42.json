@@ -1,0 +1,30 @@
+{
+    "project": "MindAdapt-XAI",
+    "model": "roberta",
+    "huggingface_model": "roberta-base",
+    "training_samples": 1000000,
+    "validation_samples": 1000,
+    "epochs": 1.0,
+    "learning_rate": 1e-05,
+    "max_length": 512,
+    "mlm_probability": 0.15,
+    "train_batch_size": 16,
+    "gradient_accumulation_steps": 2,
+    "effective_batch_size": 32,
+    "bf16": true,
+    "seed": 42,
+    "initial_loss": 5.109713554382324,
+    "final_loss": 4.679547309875488,
+    "initial_perplexity": 165.62290612266514,
+    "final_perplexity": 107.72129716473492,
+    "training_metrics": {
+        "train_runtime": 1375.3776,
+        "train_samples_per_second": 727.073,
+        "train_steps_per_second": 22.721,
+        "total_flos": 1.2599480302696742e+17,
+        "train_loss": 0.53864440234375,
+        "epoch": 1.0
+    },
+    "output_directory": "models\\dapt\\roberta\\1000000_seed42",
+    "timestamp": "2026-08-22T11:57:11.313343"
+}

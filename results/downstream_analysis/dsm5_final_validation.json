@@ -1,0 +1,383 @@
+{
+    "dataset": "MindAdapt-XAI DSM-5",
+    "input_file": "data\\downstream\\dsm5_symptoms\\processed\\dsm5_all.csv",
+    "num_examples": 1812,
+    "num_columns": 12,
+    "columns": [
+        "post_id",
+        "sentence_id",
+        "sentence_text",
+        "DEPRESSED_MOOD",
+        "ANHEDONIA",
+        "APPETITE_CHANGE",
+        "SLEEP_ISSUES",
+        "PSYCHOMOTOR",
+        "FATIGUE",
+        "WORTHLESSNESS",
+        "COGNITIVE_ISSUES",
+        "SUICIDAL_THOUGHTS"
+    ],
+    "column_validation": {
+        "missing_columns": [],
+        "extra_columns": [],
+        "valid": true
+    },
+    "missing_values": {
+        "post_id": 0,
+        "sentence_id": 0,
+        "sentence_text": 0,
+        "DEPRESSED_MOOD": 0,
+        "ANHEDONIA": 0,
+        "APPETITE_CHANGE": 0,
+        "SLEEP_ISSUES": 0,
+        "PSYCHOMOTOR": 0,
+        "FATIGUE": 0,
+        "WORTHLESSNESS": 0,
+        "COGNITIVE_ISSUES": 0,
+        "SUICIDAL_THOUGHTS": 0
+    },
+    "sentence_id_duplicates": {
+        "unique_sentence_ids": 1812,
+        "repeated_sentence_ids": 0,
+        "rows_involved": 0
+    },
+    "text_duplicates": {
+        "unique_texts": 1765,
+        "repeated_texts": 30
+    },
+    "post_sentence_consistency": {
+        "unique_posts": 1447,
+        "unique_post_sentence_pairs": 1812,
+        "repeated_post_sentence_pairs": 0
+    },
+    "label_validation": {
+        "DEPRESSED_MOOD": {
+            "unique_values": [
+                0,
+                1
+            ],
+            "invalid_values": [],
+            "invalid_count": 0
+        },
+        "ANHEDONIA": {
+            "unique_values": [
+                0,
+                1
+            ],
+            "invalid_values": [],
+            "invalid_count": 0
+        },
+        "APPETITE_CHANGE": {
+            "unique_values": [
+                0,
+                1
+            ],
+            "invalid_values": [],
+            "invalid_count": 0
+        },
+        "SLEEP_ISSUES": {
+            "unique_values": [
+                0,
+                1
+            ],
+            "invalid_values": [],
+            "invalid_count": 0
+        },
+        "PSYCHOMOTOR": {
+            "unique_values": [
+                0,
+                1
+            ],
+            "invalid_values": [],
+            "invalid_count": 0
+        },
+        "FATIGUE": {
+            "unique_values": [
+                0,
+                1
+            ],
+            "invalid_values": [],
+            "invalid_count": 0
+        },
+        "WORTHLESSNESS": {
+            "unique_values": [
+                0,
+                1
+            ],
+            "invalid_values": [],
+            "invalid_count": 0
+        },
+        "COGNITIVE_ISSUES": {
+            "unique_values": [
+                0,
+                1
+            ],
+            "invalid_values": [],
+            "invalid_count": 0
+        },
+        "SUICIDAL_THOUGHTS": {
+            "unique_values": [
+                0,
+                1
+            ],
+            "invalid_values": [],
+            "invalid_count": 0
+        }
+    },
+    "label_distribution": {
+        "DEPRESSED_MOOD": {
+            "positive": 369,
+            "negative": 1443,
+            "positive_percentage": 20.3642
+        },
+        "ANHEDONIA": {
+            "positive": 139,
+            "negative": 1673,
+            "positive_percentage": 7.6711
+        },
+        "APPETITE_CHANGE": {
+            "positive": 48,
+            "negative": 1764,
+            "positive_percentage": 2.649
+        },
+        "SLEEP_ISSUES": {
+            "positive": 112,
+            "negative": 1700,
+            "positive_percentage": 6.181
+        },
+        "PSYCHOMOTOR": {
+            "positive": 35,
+            "negative": 1777,
+            "positive_percentage": 1.9316
+        },
+        "FATIGUE": {
+            "positive": 146,
+            "negative": 1666,
+            "positive_percentage": 8.0574
+        },
+        "WORTHLESSNESS": {
+            "positive": 347,
+            "negative": 1465,
+            "positive_percentage": 19.1501
+        },
+        "COGNITIVE_ISSUES": {
+            "positive": 63,
+            "negative": 1749,
+            "positive_percentage": 3.4768
+        },
+        "SUICIDAL_THOUGHTS": {
+            "positive": 194,
+            "negative": 1618,
+            "positive_percentage": 10.7064
+        }
+    },
+    "labels_per_sentence": {
+        "distribution": {
+            "0": {
+                "count": 407,
+                "percentage": 22.4614
+            },
+            "1": {
+                "count": 1358,
+                "percentage": 74.9448
+            },
+            "2": {
+                "count": 46,
+                "percentage": 2.5386
+            },
+            "3": {
+                "count": 1,
+                "percentage": 0.0552
+            }
+        },
+        "zero_label_examples": 407,
+        "multi_label_examples": 47
+    },
+    "zero_label_analysis": {
+        "count": 407,
+        "sample_sentence_ids": [
+            "s_1012_884_1",
+            "s_1019_797_2",
+            "s_1021_34_170",
+            "s_1024_41_22",
+            "s_1036_1033_8",
+            "s_103_236_0",
+            "s_1044_58_40",
+            "s_106_89_3",
+            "s_1076_285_1",
+            "s_1077_1026_1",
+            "s_1077_1321_1",
+            "s_1077_1321_2",
+            "s_1082_1256_203",
+            "s_1115_951_1",
+            "s_1120_172_2",
+            "s_1132_1004_0",
+            "s_113_562_0",
+            "s_113_562_1",
+            "s_114_638_8",
+            "s_114_969_2"
+        ]
+    },
+    "label_cooccurrence": {
+        "DEPRESSED_MOOD": {
+            "DEPRESSED_MOOD": 369,
+            "ANHEDONIA": 4,
+            "APPETITE_CHANGE": 0,
+            "SLEEP_ISSUES": 1,
+            "PSYCHOMOTOR": 0,
+            "FATIGUE": 2,
+            "WORTHLESSNESS": 11,
+            "COGNITIVE_ISSUES": 0,
+            "SUICIDAL_THOUGHTS": 2
+        },
+        "ANHEDONIA": {
+            "DEPRESSED_MOOD": 4,
+            "ANHEDONIA": 139,
+            "APPETITE_CHANGE": 1,
+            "SLEEP_ISSUES": 0,
+            "PSYCHOMOTOR": 0,
+            "FATIGUE": 2,
+            "WORTHLESSNESS": 3,
+            "COGNITIVE_ISSUES": 1,
+            "SUICIDAL_THOUGHTS": 0
+        },
+        "APPETITE_CHANGE": {
+            "DEPRESSED_MOOD": 0,
+            "ANHEDONIA": 1,
+            "APPETITE_CHANGE": 48,
+            "SLEEP_ISSUES": 1,
+            "PSYCHOMOTOR": 0,
+            "FATIGUE": 1,
+            "WORTHLESSNESS": 0,
+            "COGNITIVE_ISSUES": 0,
+            "SUICIDAL_THOUGHTS": 0
+        },
+        "SLEEP_ISSUES": {
+            "DEPRESSED_MOOD": 1,
+            "ANHEDONIA": 0,
+            "APPETITE_CHANGE": 1,
+            "SLEEP_ISSUES": 112,
+            "PSYCHOMOTOR": 0,
+            "FATIGUE": 6,
+            "WORTHLESSNESS": 0,
+            "COGNITIVE_ISSUES": 0,
+            "SUICIDAL_THOUGHTS": 0
+        },
+        "PSYCHOMOTOR": {
+            "DEPRESSED_MOOD": 0,
+            "ANHEDONIA": 0,
+            "APPETITE_CHANGE": 0,
+            "SLEEP_ISSUES": 0,
+            "PSYCHOMOTOR": 35,
+            "FATIGUE": 0,
+            "WORTHLESSNESS": 1,
+            "COGNITIVE_ISSUES": 1,
+            "SUICIDAL_THOUGHTS": 0
+        },
+        "FATIGUE": {
+            "DEPRESSED_MOOD": 2,
+            "ANHEDONIA": 2,
+            "APPETITE_CHANGE": 1,
+            "SLEEP_ISSUES": 6,
+            "PSYCHOMOTOR": 0,
+            "FATIGUE": 146,
+            "WORTHLESSNESS": 0,
+            "COGNITIVE_ISSUES": 3,
+            "SUICIDAL_THOUGHTS": 0
+        },
+        "WORTHLESSNESS": {
+            "DEPRESSED_MOOD": 11,
+            "ANHEDONIA": 3,
+            "APPETITE_CHANGE": 0,
+            "SLEEP_ISSUES": 0,
+            "PSYCHOMOTOR": 1,
+            "FATIGUE": 0,
+            "WORTHLESSNESS": 347,
+            "COGNITIVE_ISSUES": 2,
+            "SUICIDAL_THOUGHTS": 7
+        },
+        "COGNITIVE_ISSUES": {
+            "DEPRESSED_MOOD": 0,
+            "ANHEDONIA": 1,
+            "APPETITE_CHANGE": 0,
+            "SLEEP_ISSUES": 0,
+            "PSYCHOMOTOR": 1,
+            "FATIGUE": 3,
+            "WORTHLESSNESS": 2,
+            "COGNITIVE_ISSUES": 63,
+            "SUICIDAL_THOUGHTS": 0
+        },
+        "SUICIDAL_THOUGHTS": {
+            "DEPRESSED_MOOD": 2,
+            "ANHEDONIA": 0,
+            "APPETITE_CHANGE": 0,
+            "SLEEP_ISSUES": 0,
+            "PSYCHOMOTOR": 0,
+            "FATIGUE": 0,
+            "WORTHLESSNESS": 7,
+            "COGNITIVE_ISSUES": 0,
+            "SUICIDAL_THOUGHTS": 194
+        }
+    },
+    "post_leakage_analysis": {
+        "total_posts": 1447,
+        "posts_with_multiple_sentences": 239,
+        "maximum_sentences_per_post": 13
+    },
+    "class_imbalance": {
+        "DEPRESSED_MOOD": {
+            "positive": 369,
+            "negative": 1443,
+            "negative_to_positive_ratio": 3.9106
+        },
+        "ANHEDONIA": {
+            "positive": 139,
+            "negative": 1673,
+            "negative_to_positive_ratio": 12.036
+        },
+        "APPETITE_CHANGE": {
+            "positive": 48,
+            "negative": 1764,
+            "negative_to_positive_ratio": 36.75
+        },
+        "SLEEP_ISSUES": {
+            "positive": 112,
+            "negative": 1700,
+            "negative_to_positive_ratio": 15.1786
+        },
+        "PSYCHOMOTOR": {
+            "positive": 35,
+            "negative": 1777,
+            "negative_to_positive_ratio": 50.7714
+        },
+        "FATIGUE": {
+            "positive": 146,
+            "negative": 1666,
+            "negative_to_positive_ratio": 11.411
+        },
+        "WORTHLESSNESS": {
+            "positive": 347,
+            "negative": 1465,
+            "negative_to_positive_ratio": 4.2219
+        },
+        "COGNITIVE_ISSUES": {
+            "positive": 63,
+            "negative": 1749,
+            "negative_to_positive_ratio": 27.7619
+        },
+        "SUICIDAL_THOUGHTS": {
+            "positive": 194,
+            "negative": 1618,
+            "negative_to_positive_ratio": 8.3402
+        }
+    },
+    "integrity": {
+        "checks": {
+            "columns_valid": true,
+            "no_missing_required_values": true,
+            "labels_are_binary": true,
+            "has_examples": true
+        },
+        "overall_pass": true
+    }
+}

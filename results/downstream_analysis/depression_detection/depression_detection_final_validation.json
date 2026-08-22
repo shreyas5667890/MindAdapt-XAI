@@ -1,0 +1,245 @@
+{
+  "project": "MindAdapt-XAI",
+  "task": "Depression Detection",
+  "label_mapping": {
+    "0": "Non-depressed",
+    "1": "Depressed"
+  },
+  "dataset_sizes": {
+    "combined": 207579,
+    "train": 166063,
+    "validation": 20758,
+    "test": 20758
+  },
+  "validation_results": {
+    "train": {
+      "basic": {
+        "records": 166063,
+        "missing_required_columns": [],
+        "extra_columns": [],
+        "columns_valid": true,
+        "missing_values": {
+          "text": 0,
+          "label": 0,
+          "source_dataset": 0,
+          "source_file": 0
+        },
+        "no_missing_values": true
+      },
+      "text": {
+        "empty_text_records": 0,
+        "unique_texts": 166063,
+        "duplicate_text_rows": 0,
+        "text_statistics": {
+          "average_characters": 730.9906180184629,
+          "median_characters": 326.0,
+          "maximum_characters": 40106,
+          "p95_characters": 2642.0,
+          "average_words": 139.51578617753503,
+          "median_words": 62.0,
+          "maximum_words": 8220,
+          "p95_words": 506.0
+        },
+        "text_valid": true
+      },
+      "labels": {
+        "invalid_labels": 0,
+        "distribution": {
+          "0": {
+            "name": "Non-depressed",
+            "count": 83061,
+            "percentage": 50.0178
+          },
+          "1": {
+            "name": "Depressed",
+            "count": 83002,
+            "percentage": 49.9822
+          }
+        },
+        "labels_valid": true
+      },
+      "duplicates": {
+        "duplicate_rows": 0,
+        "duplicate_texts": 0,
+        "passed": true
+      }
+    },
+    "validation": {
+      "basic": {
+        "records": 20758,
+        "missing_required_columns": [],
+        "extra_columns": [],
+        "columns_valid": true,
+        "missing_values": {
+          "text": 0,
+          "label": 0,
+          "source_dataset": 0,
+          "source_file": 0
+        },
+        "no_missing_values": true
+      },
+      "text": {
+        "empty_text_records": 0,
+        "unique_texts": 20758,
+        "duplicate_text_rows": 0,
+        "text_statistics": {
+          "average_characters": 735.8144329896908,
+          "median_characters": 326.0,
+          "maximum_characters": 32582,
+          "p95_characters": 2677.149999999998,
+          "average_words": 140.61282397148088,
+          "median_words": 62.0,
+          "maximum_words": 5606,
+          "p95_words": 513.1499999999978
+        },
+        "text_valid": true
+      },
+      "labels": {
+        "invalid_labels": 0,
+        "distribution": {
+          "0": {
+            "name": "Non-depressed",
+            "count": 10382,
+            "percentage": 50.0145
+          },
+          "1": {
+            "name": "Depressed",
+            "count": 10376,
+            "percentage": 49.9855
+          }
+        },
+        "labels_valid": true
+      },
+      "duplicates": {
+        "duplicate_rows": 0,
+        "duplicate_texts": 0,
+        "passed": true
+      }
+    },
+    "test": {
+      "basic": {
+        "records": 20758,
+        "missing_required_columns": [],
+        "extra_columns": [],
+        "columns_valid": true,
+        "missing_values": {
+          "text": 0,
+          "label": 0,
+          "source_dataset": 0,
+          "source_file": 0
+        },
+        "no_missing_values": true
+      },
+      "text": {
+        "empty_text_records": 0,
+        "unique_texts": 20758,
+        "duplicate_text_rows": 0,
+        "text_statistics": {
+          "average_characters": 743.6997783986897,
+          "median_characters": 334.0,
+          "maximum_characters": 39517,
+          "p95_characters": 2625.149999999998,
+          "average_words": 142.1088255130552,
+          "median_words": 63.0,
+          "maximum_words": 7615,
+          "p95_words": 506.1499999999978
+        },
+        "text_valid": true
+      },
+      "labels": {
+        "invalid_labels": 0,
+        "distribution": {
+          "0": {
+            "name": "Non-depressed",
+            "count": 10383,
+            "percentage": 50.0193
+          },
+          "1": {
+            "name": "Depressed",
+            "count": 10375,
+            "percentage": 49.9807
+          }
+        },
+        "labels_valid": true
+      },
+      "duplicates": {
+        "duplicate_rows": 0,
+        "duplicate_texts": 0,
+        "passed": true
+      }
+    }
+  },
+  "source_distribution": {
+    "thePixel42_depression_detection": {
+      "count": 199925,
+      "percentage": 96.3127
+    },
+    "Jillian_Depression_detection_reddit": {
+      "count": 7649,
+      "percentage": 3.6849
+    },
+    "ShreyaR_DepressionDetection": {
+      "count": 5,
+      "percentage": 0.0024
+    }
+  },
+  "split_distribution": {
+    "train": {
+      "records": 166063,
+      "0": {
+        "count": 83061,
+        "percentage": 50.0178
+      },
+      "1": {
+        "count": 83002,
+        "percentage": 49.9822
+      }
+    },
+    "validation": {
+      "records": 20758,
+      "0": {
+        "count": 10382,
+        "percentage": 50.0145
+      },
+      "1": {
+        "count": 10376,
+        "percentage": 49.9855
+      }
+    },
+    "test": {
+      "records": 20758,
+      "0": {
+        "count": 10383,
+        "percentage": 50.0193
+      },
+      "1": {
+        "count": 10375,
+        "percentage": 49.9807
+      }
+    }
+  },
+  "class_balance": {
+    "train": {
+      "negative": 83061,
+      "positive": 83002,
+      "negative_positive_ratio": 1.0007108262451507
+    },
+    "validation": {
+      "negative": 10382,
+      "positive": 10376,
+      "negative_positive_ratio": 1.0005782575173476
+    },
+    "test": {
+      "negative": 10383,
+      "positive": 10375,
+      "negative_positive_ratio": 1.0007710843373494
+    }
+  },
+  "leakage": {
+    "train_validation_overlap": 0,
+    "train_test_overlap": 0,
+    "validation_test_overlap": 0,
+    "passed": true
+  },
+  "overall_integrity": true
+}

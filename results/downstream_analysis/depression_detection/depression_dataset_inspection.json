@@ -1,0 +1,193 @@
+{
+  "project": "MindAdapt-XAI",
+  "analysis": "Depression Detection Dataset Inspection",
+  "source_datasets": {
+    "Jillian_Depression_detection_reddit": {
+      "status": "success",
+      "configured_path": "data\\downstream\\depression_detection\\Jillian_Depression_detection_reddit",
+      "file": "data\\downstream\\depression_detection\\Jillian_Depression_detection_reddit\\metadata.json",
+      "records": 2,
+      "columns": [
+        "dataset_name",
+        "splits"
+      ],
+      "text_column_candidates": [],
+      "label_column_candidates": [],
+      "column_statistics": {
+        "dataset_name": {
+          "dtype": "str",
+          "missing": 0,
+          "missing_percentage": 0.0,
+          "unique_values_safe": 1,
+          "value_types": {
+            "str": 2
+          },
+          "complex_value_examples": []
+        },
+        "splits": {
+          "dtype": "object",
+          "missing": 0,
+          "missing_percentage": 0.0,
+          "unique_values_safe": 2,
+          "value_types": {
+            "dict": 2
+          },
+          "complex_value_examples": [
+            "{\"columns\": [\"output\", \"input\", \"instruction\"], \"file\": \"data\\\\downstream\\\\depression_detection\\\\Jillian_Depression_detection_reddit\\\\train.jsonl\", \"records\": 6184}",
+            "{\"columns\": [\"output\", \"input\", \"instruction\"], \"file\": \"data\\\\downstream\\\\depression_detection\\\\Jillian_Depression_detection_reddit\\\\test.jsonl\", \"records\": 1547}"
+          ]
+        }
+      },
+      "text_analysis": {},
+      "label_analysis": {},
+      "sample_records": [
+        {
+          "dataset_name": "Jillian/Depression_detection_reddit",
+          "splits": "{\"columns\": [\"output\", \"input\", \"instruction\"], \"file\": \"data\\\\downstream\\\\depression_detection\\\\Jillian_Depression_detection_reddit\\\\train.jsonl\", \"records\": 6184}"
+        },
+        {
+          "dataset_name": "Jillian/Depression_detection_reddit",
+          "splits": "{\"columns\": [\"output\", \"input\", \"instruction\"], \"file\": \"data\\\\downstream\\\\depression_detection\\\\Jillian_Depression_detection_reddit\\\\test.jsonl\", \"records\": 1547}"
+        }
+      ]
+    },
+    "ShreyaR_DepressionDetection": {
+      "status": "success",
+      "configured_path": "data\\downstream\\depression_detection\\ShreyaR_DepressionDetection",
+      "file": "data\\downstream\\depression_detection\\ShreyaR_DepressionDetection\\metadata.json",
+      "records": 1,
+      "columns": [
+        "dataset_name",
+        "splits"
+      ],
+      "text_column_candidates": [],
+      "label_column_candidates": [],
+      "column_statistics": {
+        "dataset_name": {
+          "dtype": "str",
+          "missing": 0,
+          "missing_percentage": 0.0,
+          "unique_values_safe": 1,
+          "value_types": {
+            "str": 1
+          },
+          "complex_value_examples": []
+        },
+        "splits": {
+          "dtype": "object",
+          "missing": 0,
+          "missing_percentage": 0.0,
+          "unique_values_safe": 1,
+          "value_types": {
+            "dict": 1
+          },
+          "complex_value_examples": [
+            "{\"columns\": [\"clean_text\", \"is_depression\"], \"file\": \"data\\\\downstream\\\\depression_detection\\\\ShreyaR_DepressionDetection\\\\train.jsonl\", \"records\": 7731}"
+          ]
+        }
+      },
+      "text_analysis": {},
+      "label_analysis": {},
+      "sample_records": [
+        {
+          "dataset_name": "ShreyaR/DepressionDetection",
+          "splits": "{\"columns\": [\"clean_text\", \"is_depression\"], \"file\": \"data\\\\downstream\\\\depression_detection\\\\ShreyaR_DepressionDetection\\\\train.jsonl\", \"records\": 7731}"
+        }
+      ]
+    },
+    "thePixel42_depression_detection": {
+      "status": "success",
+      "configured_path": "data\\downstream\\depression_detection\\thePixel42_depression_detection",
+      "file": "data\\downstream\\depression_detection\\thePixel42_depression_detection\\metadata.json",
+      "records": 2,
+      "columns": [
+        "dataset_name",
+        "splits"
+      ],
+      "text_column_candidates": [],
+      "label_column_candidates": [],
+      "column_statistics": {
+        "dataset_name": {
+          "dtype": "str",
+          "missing": 0,
+          "missing_percentage": 0.0,
+          "unique_values_safe": 1,
+          "value_types": {
+            "str": 2
+          },
+          "complex_value_examples": []
+        },
+        "splits": {
+          "dtype": "object",
+          "missing": 0,
+          "missing_percentage": 0.0,
+          "unique_values_safe": 2,
+          "value_types": {
+            "dict": 2
+          },
+          "complex_value_examples": [
+            "{\"columns\": [\"text\", \"label\"], \"file\": \"data\\\\downstream\\\\depression_detection\\\\thePixel42_depression_detection\\\\train.jsonl\", \"records\": 140000}",
+            "{\"columns\": [\"text\", \"label\"], \"file\": \"data\\\\downstream\\\\depression_detection\\\\thePixel42_depression_detection\\\\test.jsonl\", \"records\": 60000}"
+          ]
+        }
+      },
+      "text_analysis": {},
+      "label_analysis": {},
+      "sample_records": [
+        {
+          "dataset_name": "thePixel42/depression-detection",
+          "splits": "{\"columns\": [\"text\", \"label\"], \"file\": \"data\\\\downstream\\\\depression_detection\\\\thePixel42_depression_detection\\\\train.jsonl\", \"records\": 140000}"
+        },
+        {
+          "dataset_name": "thePixel42/depression-detection",
+          "splits": "{\"columns\": [\"text\", \"label\"], \"file\": \"data\\\\downstream\\\\depression_detection\\\\thePixel42_depression_detection\\\\test.jsonl\", \"records\": 60000}"
+        }
+      ]
+    },
+    "Moriacrafter_test_DepressionDetection_json": {
+      "status": "success",
+      "configured_path": "data\\downstream\\depression_detection\\Moriacrafter_test_DepressionDetection_json",
+      "file": "data\\downstream\\depression_detection\\Moriacrafter_test_DepressionDetection_json\\metadata.json",
+      "records": 1,
+      "columns": [
+        "dataset_name",
+        "splits"
+      ],
+      "text_column_candidates": [],
+      "label_column_candidates": [],
+      "column_statistics": {
+        "dataset_name": {
+          "dtype": "str",
+          "missing": 0,
+          "missing_percentage": 0.0,
+          "unique_values_safe": 1,
+          "value_types": {
+            "str": 1
+          },
+          "complex_value_examples": []
+        },
+        "splits": {
+          "dtype": "object",
+          "missing": 0,
+          "missing_percentage": 0.0,
+          "unique_values_safe": 1,
+          "value_types": {
+            "dict": 1
+          },
+          "complex_value_examples": [
+            "{\"columns\": [\"output\", \"input\", \"instruction\"], \"file\": \"data\\\\downstream\\\\depression_detection\\\\Moriacrafter_test_DepressionDetection_json\\\\test.jsonl\", \"records\": 1546}"
+          ]
+        }
+      },
+      "text_analysis": {},
+      "label_analysis": {},
+      "sample_records": [
+        {
+          "dataset_name": "Moriacrafter/test_DepressionDetection_json",
+          "splits": "{\"columns\": [\"output\", \"input\", \"instruction\"], \"file\": \"data\\\\downstream\\\\depression_detection\\\\Moriacrafter_test_DepressionDetection_json\\\\test.jsonl\", \"records\": 1546}"
+        }
+      ]
+    }
+  },
+  "total_records_across_loaded_datasets": 6
+}

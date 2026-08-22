@@ -10,19 +10,10 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Data
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
-!data/processed/domain_adaptation/.gitkeep
+data/*
 
 # Model checkpoints
-checkpoints/*
-*.pt
-*.pth
-.bin
-*.safetensors
-!models/
+models/*
 
 # Logs
 logs/

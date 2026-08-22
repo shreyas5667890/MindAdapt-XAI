@@ -7,131 +7,62 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import torch.nn as nn
 
 from datasets import load_from_disk
 
 from transformers import (
+    AutoConfig,
     AutoTokenizer,
-    AutoModelForMaskedLM,
+    DebertaV2Model,
     DataCollatorForLanguageModeling,
     Trainer,
     TrainingArguments,
-    AutoConfig,
     set_seed,
 )
 
 
 # ============================================================
 # MindAdapt-XAI
-# ============================================================
-# Domain-Adaptive Pretraining
-#
-# PRE-TOKENIZED DATASET VERSION
-#
-# Comparative encoder architectures:
-#
-#   RoBERTa       -> established baseline
-#   DeBERTa-v3    -> modern alternative
-#   ModernBERT    -> newer encoder architecture
-#
-# DAPT:
-#
-#   MentalReddit
-#        |
-#        v
-#   Pre-tokenization
-#        |
-#        v
-#   MLM-based DAPT
-#        |
-#        v
-#   Domain-adapted encoder
+# DeBERTa-v3 Domain-Adaptive Pretraining
 #
 # IMPORTANT:
 #
-# The dataset must already be tokenized.
+# microsoft/deberta-v3-base contains the original MLM head:
 #
-# This script does NOT tokenize text.
+#   lm_predictions.lm_head.*
 #
-# Expected dataset columns:
+# Recent Transformers versions may construct:
 #
-#   input_ids
-#   attention_mask
+#   cls.predictions.*
 #
-# Optional:
+# which causes the checkpoint MLM head to be discarded.
 #
-#   special_tokens_mask
-#
-# Training:
-#   Dynamic MLM masking
-#
-# Validation:
-#   Deterministic MLM masking
-#
-# Hardware:
-#
-#   RTX 4090 24 GB
-#   BF16 supported
-#   i9-13900K
-#   24 cores / 32 threads
+# This script explicitly reconstructs the original MLM head.
 # ============================================================
 
 
 # ============================================================
-# MODEL CONFIGURATION
+# CONFIGURATION
 # ============================================================
 
-MODELS = {
-    "roberta": "roberta-base",
-    "deberta": "microsoft/deberta-v3-base",
-    "modernbert": "answerdotai/ModernBERT-base",
-}
-
-
-# ============================================================
-# PRE-TOKENIZED DATASET PATHS
-# ============================================================
-#
-# IMPORTANT:
-#
-# These must be directories created using:
-#
-# dataset.save_to_disk(...)
-#
-# NOT JSONL files.
-#
-# Example:
-#
-# data/tokenized/modernbert/mentalreddit_train
-# data/tokenized/modernbert/mentalreddit_validation
-#
-# ============================================================
+MODEL_ID = "microsoft/deberta-v3-base"
 
 TRAIN_DATASET = Path(
-    "data/tokenized/modernbert/mentalreddit_train"
+    "data/processed/tokenized/deberta/train"
 )
 
 VALIDATION_DATASET = Path(
-    "data/tokenized/modernbert/mentalreddit_validation"
+    "data/processed/tokenized/deberta/validation"
 )
 
-
-# ============================================================
-# OUTPUT PATHS
-# ============================================================
-
 OUTPUT_BASE = Path(
-    "models/dapt"
+    "models/dapt/deberta"
 )
 
 RESULTS_BASE = Path(
     "results/dapt"
 )
-
-
-# ============================================================
-# DAPT CONSTANTS
-# ============================================================
 
 MAX_LENGTH = 512
 
@@ -139,9 +70,11 @@ MLM_PROBABILITY = 0.15
 
 TRAIN_BATCH_SIZE = 4
 
-EVAL_BATCH_SIZE = 1
+EVAL_BATCH_SIZE = 4
 
 GRADIENT_ACCUMULATION_STEPS = 4
+
+LEARNING_RATE = 5e-6
 
 WEIGHT_DECAY = 0.01
 
@@ -151,160 +84,82 @@ MAX_GRAD_NORM = 1.0
 
 DEFAULT_SEED = 42
 
-# CPU:
-#
-# i9-13900K:
-# 24 physical cores
-# 32 logical processors
-#
-# 8 workers is a safe starting point.
-#
-DATALOADER_WORKERS = 8
-
 
 # ============================================================
-# ARGUMENT PARSER
+# ARGUMENTS
 # ============================================================
 
 def parse_args():
 
     parser = argparse.ArgumentParser(
         description=(
-            "MindAdapt-XAI "
-            "DAPT using pre-tokenized datasets"
+            "MindAdapt-XAI DeBERTa-v3 DAPT"
         )
     )
-
-    # --------------------------------------------------------
-    # Model
-    # --------------------------------------------------------
-
-    parser.add_argument(
-        "--model",
-        type=str,
-        required=True,
-        choices=[
-            "roberta",
-            "deberta",
-            "modernbert",
-        ],
-        help="Encoder model used for DAPT",
-    )
-
-    # --------------------------------------------------------
-    # Dataset size
-    # --------------------------------------------------------
 
     parser.add_argument(
         "--max_train_samples",
         type=int,
         default=None,
-        help=(
-            "Maximum number of training "
-            "examples. Default: all examples."
-        ),
     )
 
     parser.add_argument(
         "--max_validation_samples",
         type=int,
         default=1000,
-        help=(
-            "Maximum number of validation "
-            "examples."
-        ),
     )
-
-    # --------------------------------------------------------
-    # Training
-    # --------------------------------------------------------
 
     parser.add_argument(
         "--num_train_epochs",
         type=float,
         default=1.0,
-        help="Number of training epochs.",
     )
 
     parser.add_argument(
         "--learning_rate",
         type=float,
-        default=1e-5,
-        help="Learning rate.",
+        default=LEARNING_RATE,
     )
 
     parser.add_argument(
         "--seed",
         type=int,
         default=DEFAULT_SEED,
-        help="Random seed.",
     )
-
-    # --------------------------------------------------------
-    # Evaluation / saving
-    # --------------------------------------------------------
 
     parser.add_argument(
         "--eval_steps",
         type=int,
-        default=500,
-        help="Evaluate every N optimizer steps.",
+        default=5000,
     )
 
     parser.add_argument(
         "--save_steps",
         type=int,
-        default=500,
-        help="Save checkpoint every N optimizer steps.",
-    )
-
-    # --------------------------------------------------------
-    # Precision
-    # --------------------------------------------------------
-
-    parser.add_argument(
-        "--fp16",
-        action="store_true",
-        help="Enable FP16 mixed precision.",
+        default=5000,
     )
 
     parser.add_argument(
         "--bf16",
         action="store_true",
-        help="Enable BF16 mixed precision.",
     )
-
-    # --------------------------------------------------------
-    # CPU workers
-    # --------------------------------------------------------
 
     parser.add_argument(
-        "--num_workers",
-        type=int,
-        default=DATALOADER_WORKERS,
-        help=(
-            "Number of CPU DataLoader workers."
-        ),
+        "--fp16",
+        action="store_true",
     )
-
-    # --------------------------------------------------------
-    # Output
-    # --------------------------------------------------------
 
     parser.add_argument(
         "--output_dir",
         type=str,
         default=None,
-        help=(
-            "Custom model output directory."
-        ),
     )
 
     return parser.parse_args()
 
 
 # ============================================================
-# REPRODUCIBILITY
+# SEED
 # ============================================================
 
 def initialize_seed(seed):
@@ -338,347 +193,516 @@ def print_gpu_information():
     print("GPU INFORMATION")
     print("=" * 70)
 
-    if torch.cuda.is_available():
+    if not torch.cuda.is_available():
 
-        gpu_name = (
-            torch.cuda.get_device_name(0)
-        )
+        print("CUDA: NOT AVAILABLE")
 
-        total_memory = (
-            torch.cuda
-            .get_device_properties(0)
-            .total_memory
-            / (1024 ** 3)
-        )
+        return
 
-        allocated = (
-            torch.cuda.memory_allocated(0)
-            / (1024 ** 3)
-        )
+    gpu = torch.cuda.get_device_name(0)
 
-        reserved = (
-            torch.cuda.memory_reserved(0)
-            / (1024 ** 3)
-        )
+    props = torch.cuda.get_device_properties(0)
 
-        print(
-            f"GPU              : {gpu_name}"
-        )
+    vram = (
+        props.total_memory
+        / (1024 ** 3)
+    )
 
-        print(
-            f"VRAM             : "
-            f"{total_memory:.2f} GB"
-        )
+    print(
+        f"GPU              : {gpu}"
+    )
 
-        print(
-            f"Allocated memory : "
-            f"{allocated:.2f} GB"
-        )
+    print(
+        f"VRAM             : {vram:.2f} GB"
+    )
 
-        print(
-            f"Reserved memory  : "
-            f"{reserved:.2f} GB"
-        )
+    print(
+        f"BF16 supported   : "
+        f"{torch.cuda.is_bf16_supported()}"
+    )
 
-        print(
-            f"BF16 supported   : "
-            f"{torch.cuda.is_bf16_supported()}"
-        )
-
-    else:
-
-        print(
-            "CUDA is NOT available."
-        )
+    print(
+        f"CUDA runtime     : "
+        f"{torch.version.cuda}"
+    )
 
     print("=" * 70)
 
 
 # ============================================================
-# LOAD PRE-TOKENIZED DATASET
+# ORIGINAL DEBERTA MLM HEAD
 # ============================================================
 
-def load_tokenized_dataset(
-    dataset_path,
-    dataset_name,
-):
-
-    print(
-        f"\nLoading pre-tokenized "
-        f"{dataset_name} dataset..."
-    )
-
-    if not dataset_path.exists():
-
-        raise FileNotFoundError(
-            "\nPre-tokenized dataset not found:\n"
-            f"{dataset_path}\n\n"
-            "Create it first using "
-            "Dataset.save_to_disk()."
-        )
-
-    dataset = load_from_disk(
-        str(dataset_path)
-    )
-
-    print(
-        f"Loaded {dataset_name} dataset:"
-    )
-
-    print(
-        f"Examples: {len(dataset):,}"
-    )
-
-    print(
-        f"Columns: {dataset.column_names}"
-    )
-
-    return dataset
-
-
-# ============================================================
-# VALIDATE TOKENIZED DATASET
-# ============================================================
-
-def validate_tokenized_dataset(
-    dataset,
-    tokenizer,
-    dataset_name,
-):
-
-    print(
-        f"\nValidating "
-        f"{dataset_name} tokenized dataset..."
-    )
-
-    required_columns = [
-        "input_ids",
-        "attention_mask",
-    ]
-
-    for column in required_columns:
-
-        if column not in dataset.column_names:
-
-            raise ValueError(
-                f"\nERROR: Required column "
-                f"'{column}' is missing from "
-                f"the {dataset_name} dataset."
-            )
-
-    if len(dataset) == 0:
-
-        raise ValueError(
-            f"{dataset_name} dataset is empty."
-        )
-
-    # --------------------------------------------------------
-    # Inspect first example
-    # --------------------------------------------------------
-
-    example = dataset[0]
-
-    input_ids = example["input_ids"]
-
-    attention_mask = (
-        example["attention_mask"]
-    )
-
-    print(
-        f"First example token count: "
-        f"{len(input_ids)}"
-    )
-
-    print(
-        f"First attention mask length: "
-        f"{len(attention_mask)}"
-    )
-
-    # --------------------------------------------------------
-    # Check lengths
-    # --------------------------------------------------------
-
-    if len(input_ids) != len(
-        attention_mask
-    ):
-
-        raise ValueError(
-            f"{dataset_name}: "
-            "input_ids and attention_mask "
-            "have different lengths."
-        )
-
-    # --------------------------------------------------------
-    # Check maximum sequence length
-    # --------------------------------------------------------
-
-    if len(input_ids) > MAX_LENGTH:
-
-        raise ValueError(
-            f"{dataset_name}: tokenized sequence "
-            f"length {len(input_ids)} exceeds "
-            f"MAX_LENGTH={MAX_LENGTH}."
-        )
-
-    # --------------------------------------------------------
-    # Special token mask
-    # --------------------------------------------------------
-
-    if (
-        "special_tokens_mask"
-        not in dataset.column_names
-    ):
-
-        print(
-            "special_tokens_mask not found."
-        )
-
-        print(
-            "The validation collator will "
-            "generate it automatically."
-        )
-
-    else:
-
-        special_mask = (
-            example["special_tokens_mask"]
-        )
-
-        if len(special_mask) != len(
-            input_ids
-        ):
-
-            raise ValueError(
-                f"{dataset_name}: "
-                "special_tokens_mask length "
-                "does not match input_ids."
-            )
-
-    print(
-        f"{dataset_name} dataset "
-        "validation PASSED."
-    )
-
-
-# ============================================================
-# FILTER INVALID EXAMPLES
-# ============================================================
-
-def filter_short_examples(
-    dataset,
-    tokenizer,
-):
+class OriginalDebertaV3MLMHead(nn.Module):
 
     """
-    Remove examples containing no usable
-    non-special tokens.
-    """
+    Reimplementation of the MLM head stored in the
+    microsoft/deberta-v3-base checkpoint.
 
-    def valid_example(example):
+    Checkpoint keys:
 
-        input_ids = example[
-            "input_ids"
-        ]
-
-        special_mask = (
-            example.get(
-                "special_tokens_mask"
-            )
-        )
-
-        # ----------------------------------------------------
-        # If special_tokens_mask exists,
-        # use it.
-        # ----------------------------------------------------
-
-        if special_mask is None:
-
-            special_mask = (
-                tokenizer
-                .get_special_tokens_mask(
-                    input_ids,
-                    already_has_special_tokens=True,
-                )
-            )
-
-        valid_count = 0
-
-        for token_id, is_special in zip(
-            input_ids,
-            special_mask,
-        ):
-
-            if is_special:
-
-                continue
-
-            if (
-                tokenizer.pad_token_id
-                is not None
-                and token_id
-                == tokenizer.pad_token_id
-            ):
-
-                continue
-
-            valid_count += 1
-
-        return valid_count >= 1
-
-    before = len(dataset)
-
-    dataset = dataset.filter(
-        valid_example,
-        desc="Filtering unusable examples",
-    )
-
-    after = len(dataset)
-
-    print(
-        f"Filtered examples: "
-        f"{before - after:,}"
-    )
-
-    print(
-        f"Remaining examples: "
-        f"{after:,}"
-    )
-
-    return dataset
-
-
-# ============================================================
-# DETERMINISTIC VALIDATION MLM COLLATOR
-# ============================================================
-
-class DeterministicMLMDataCollator:
-
-    """
-    Validation-only MLM collator.
-
-    The masking pattern is deterministic.
-
-    Therefore the same validation dataset
-    produces the same MLM evaluation every time.
+        lm_predictions.lm_head.bias
+        lm_predictions.lm_head.dense.weight
+        lm_predictions.lm_head.dense.bias
+        lm_predictions.lm_head.LayerNorm.weight
+        lm_predictions.lm_head.LayerNorm.bias
     """
 
     def __init__(
         self,
+        hidden_size,
+        vocab_size,
+        layer_norm_eps,
+    ):
+
+        super().__init__()
+
+        self.dense = nn.Linear(
+            hidden_size,
+            hidden_size,
+        )
+
+        self.LayerNorm = nn.LayerNorm(
+            hidden_size,
+            eps=layer_norm_eps,
+        )
+
+        self.decoder = nn.Linear(
+            hidden_size,
+            vocab_size,
+            bias=False,
+        )
+
+        self.bias = nn.Parameter(
+            torch.zeros(vocab_size)
+        )
+
+        self.decoder.bias = self.bias
+
+    def forward(self, hidden_states):
+
+        # Under BF16/FP16 autocast, the backbone output can have a
+        # different dtype from the manually reconstructed head.
+        # Explicitly align the input with the dense layer.
+        hidden_states = hidden_states.to(
+            dtype=self.dense.weight.dtype
+        )
+
+        hidden_states = self.dense(hidden_states)
+        hidden_states = torch.nn.functional.gelu(hidden_states)
+
+        # LayerNorm must receive the same dtype as its parameters.
+        hidden_states = hidden_states.to(
+            dtype=self.LayerNorm.weight.dtype
+        )
+        hidden_states = self.LayerNorm(hidden_states)
+
+        # The decoder shares its weight with the input embeddings.
+        # Match the decoder dtype explicitly before matmul.
+        hidden_states = hidden_states.to(
+            dtype=self.decoder.weight.dtype
+        )
+
+        return self.decoder(hidden_states)
+
+# ============================================================
+# FULL DEBERTA MLM MODEL
+# ============================================================
+
+class DebertaV3ForMLM(nn.Module):
+
+    def __init__(
+        self,
+        config,
+    ):
+
+        super().__init__()
+
+        self.config = config
+
+        # ----------------------------------------------------
+        # Backbone
+        # ----------------------------------------------------
+
+        self.deberta = DebertaV2Model(
+            config
+        )
+
+        # ----------------------------------------------------
+        # Original MLM head
+        # ----------------------------------------------------
+
+        self.lm_predictions = (
+            OriginalDebertaV3MLMHead(
+                hidden_size=config.hidden_size,
+                vocab_size=config.vocab_size,
+                layer_norm_eps=config.layer_norm_eps,
+            )
+        )
+
+    def tie_weights(self):
+
+        # ----------------------------------------------------
+        # Tie decoder to input embeddings
+        # ----------------------------------------------------
+
+        self.lm_predictions.decoder.weight = (
+            self.deberta
+            .embeddings
+            .word_embeddings
+            .weight
+        )
+
+    def forward(
+        self,
+        input_ids=None,
+        attention_mask=None,
+        token_type_ids=None,
+        labels=None,
+        **kwargs,
+    ):
+
+        outputs = self.deberta(
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+            token_type_ids=token_type_ids,
+        )
+
+        sequence_output = (
+            outputs.last_hidden_state
+        )
+
+        logits = (
+            self.lm_predictions(
+                sequence_output
+            )
+        )
+
+        loss = None
+
+        if labels is not None:
+
+            loss_fct = nn.CrossEntropyLoss(
+                ignore_index=-100
+            )
+
+            # Compute CE in FP32. This is important for the 128100-class
+            # DeBERTa vocabulary because BF16/FP16 logits can overflow
+            # during the softmax/log-sum-exp operation.
+            loss = loss_fct(
+                logits.float().reshape(-1, logits.size(-1)),
+                labels.reshape(-1),
+            )
+
+        return {
+            "loss": loss,
+            "logits": logits,
+        }
+
+
+# ============================================================
+# LOAD ORIGINAL CHECKPOINT
+# ============================================================
+
+def load_deberta_model():
+
+    print(
+        "\nLoading DeBERTa-v3 checkpoint..."
+    )
+
+    config = AutoConfig.from_pretrained(
+        MODEL_ID
+    )
+
+    tokenizer = AutoTokenizer.from_pretrained(
+        MODEL_ID,
+        use_fast=False,
+    )
+
+    print(
+        f"Tokenizer vocabulary : "
+        f"{len(tokenizer)}"
+    )
+
+    print(
+        f"Model vocabulary     : "
+        f"{config.vocab_size}"
+    )
+
+    print(
+        f"Model type           : "
+        f"{config.model_type}"
+    )
+
+    print(
+        f"Hidden size          : "
+        f"{config.hidden_size}"
+    )
+
+    # --------------------------------------------------------
+    # IMPORTANT:
+    #
+    # The checkpoint vocabulary is 128100.
+    # --------------------------------------------------------
+
+    if config.vocab_size != 128100:
+
+        raise RuntimeError(
+            "Unexpected DeBERTa vocabulary size."
+        )
+
+    # --------------------------------------------------------
+    # Load backbone
+    # --------------------------------------------------------
+
+    print(
+        "\nLoading DeBERTa backbone..."
+    )
+
+    backbone = DebertaV2Model.from_pretrained(
+        MODEL_ID,
+        config=config,
+    )
+
+    # --------------------------------------------------------
+    # Create complete MLM model
+    # --------------------------------------------------------
+
+    print(
+        "\nConstructing original MLM head..."
+    )
+
+    model = DebertaV3ForMLM(
+        config
+    )
+
+    # Replace newly initialized backbone
+    # with pretrained backbone.
+
+    model.deberta = backbone
+
+    # --------------------------------------------------------
+    # Load raw checkpoint
+    # --------------------------------------------------------
+
+    print(
+        "\nLoading raw checkpoint..."
+    )
+
+    state_dict = torch.load(
+        backbone.name_or_path
+        if False
+        else _find_checkpoint_file(),
+        map_location="cpu",
+        weights_only=True,
+    )
+
+    print(
+        f"Checkpoint parameters: "
+        f"{len(state_dict)}"
+    )
+
+    # --------------------------------------------------------
+    # Required original MLM parameters
+    # --------------------------------------------------------
+
+    required = [
+
+        "lm_predictions.lm_head.bias",
+
+        "lm_predictions.lm_head.dense.weight",
+
+        "lm_predictions.lm_head.dense.bias",
+
+        "lm_predictions.lm_head.LayerNorm.weight",
+
+        "lm_predictions.lm_head.LayerNorm.bias",
+    ]
+
+    print(
+        "\nChecking pretrained MLM head..."
+    )
+
+    for key in required:
+
+        if key not in state_dict:
+
+            raise RuntimeError(
+                f"Missing checkpoint key: {key}"
+            )
+
+        print(
+            f"Found: {key}"
+        )
+
+    # --------------------------------------------------------
+    # Restore MLM head
+    # --------------------------------------------------------
+
+    head = model.lm_predictions
+
+    head.bias.data.copy_(
+        state_dict[
+            "lm_predictions.lm_head.bias"
+        ]
+    )
+
+    head.dense.weight.data.copy_(
+        state_dict[
+            "lm_predictions.lm_head.dense.weight"
+        ]
+    )
+
+    head.dense.bias.data.copy_(
+        state_dict[
+            "lm_predictions.lm_head.dense.bias"
+        ]
+    )
+
+    head.LayerNorm.weight.data.copy_(
+        state_dict[
+            "lm_predictions.lm_head.LayerNorm.weight"
+        ]
+    )
+
+    head.LayerNorm.bias.data.copy_(
+        state_dict[
+            "lm_predictions.lm_head.LayerNorm.bias"
+        ]
+    )
+
+    # --------------------------------------------------------
+    # Tie decoder
+    # --------------------------------------------------------
+
+    model.tie_weights()
+
+    print(
+        "\nOriginal DeBERTa-v3 MLM head restored."
+    )
+
+    print(
+        "Decoder tied to input embeddings."
+    )
+
+    # --------------------------------------------------------
+    # Verify
+    # --------------------------------------------------------
+
+    decoder_weight = (
+        model
+        .lm_predictions
+        .decoder
+        .weight
+    )
+
+    embedding_weight = (
+        model
+        .deberta
+        .embeddings
+        .word_embeddings
+        .weight
+    )
+
+    if decoder_weight.data_ptr() != (
+        embedding_weight.data_ptr()
+    ):
+
+        raise RuntimeError(
+            "Decoder and embeddings are not tied."
+        )
+
+    print(
+        "Decoder/embedding weight tying: OK"
+    )
+
+    return model, tokenizer, config
+
+
+# ============================================================
+# FIND CHECKPOINT
+# ============================================================
+
+def _find_checkpoint_file():
+
+    snapshot_root = Path(
+        "D:/Shreyas/hf_cache/hub/"
+        "models--microsoft--deberta-v3-base/"
+        "snapshots"
+    )
+
+    if not snapshot_root.exists():
+
+        raise FileNotFoundError(
+            f"HF snapshot directory not found:\n"
+            f"{snapshot_root}"
+        )
+
+    snapshots = [
+        p
+        for p in snapshot_root.iterdir()
+        if p.is_dir()
+    ]
+
+    if not snapshots:
+
+        raise FileNotFoundError(
+            "No DeBERTa-v3 snapshot found."
+        )
+
+    # Prefer pytorch_model.bin because
+    # this is the checkpoint you inspected.
+
+    for snapshot in snapshots:
+
+        candidate = (
+            snapshot
+            / "pytorch_model.bin"
+        )
+
+        if candidate.exists():
+
+            return candidate
+
+    # Fallback
+
+    for snapshot in snapshots:
+
+        candidate = (
+            snapshot
+            / "model.safetensors"
+        )
+
+        if candidate.exists():
+
+            raise RuntimeError(
+                "Only safetensors checkpoint found. "
+                "This script expects the inspected "
+                "pytorch_model.bin checkpoint."
+            )
+
+    raise FileNotFoundError(
+        "No model checkpoint found."
+    )
+
+
+# ============================================================
+# VALIDATION COLLATOR
+# ============================================================
+
+class DeterministicMLMCollator:
+
+    def __init__(
+        self,
         tokenizer,
-        mlm_probability=0.15,
+        probability=0.15,
     ):
 
         self.tokenizer = tokenizer
 
-        self.mlm_probability = (
-            mlm_probability
-        )
+        self.probability = probability
 
     def __call__(self, examples):
-
-        # ----------------------------------------------------
-        # Padding
-        # ----------------------------------------------------
 
         batch = self.tokenizer.pad(
             examples,
@@ -694,50 +718,42 @@ class DeterministicMLMDataCollator:
         )
 
         # ----------------------------------------------------
-        # Special token mask
+        # Build special token mask
         # ----------------------------------------------------
 
-        special_tokens_mask = (
-            torch.zeros_like(
-                input_ids,
-                dtype=torch.bool,
-            )
+        special_mask = torch.zeros_like(
+            input_ids,
+            dtype=torch.bool,
         )
 
         for row in range(
             input_ids.size(0)
         ):
 
-            tokens = (
-                input_ids[row].tolist()
-            )
+            ids = input_ids[
+                row
+            ].tolist()
 
             mask = (
                 self.tokenizer
                 .get_special_tokens_mask(
-                    tokens,
+                    ids,
                     already_has_special_tokens=True,
                 )
             )
 
-            special_tokens_mask[row] = (
+            special_mask[row] = (
                 torch.tensor(
                     mask,
                     dtype=torch.bool,
                 )
             )
 
-        # ----------------------------------------------------
-        # Ignore special tokens
-        # ----------------------------------------------------
-
         labels[
-            special_tokens_mask
+            special_mask
         ] = -100
 
-        # ----------------------------------------------------
-        # Ignore padding
-        # ----------------------------------------------------
+        # Padding
 
         if (
             self.tokenizer.pad_token_id
@@ -757,123 +773,129 @@ class DeterministicMLMDataCollator:
             input_ids.size(0)
         ):
 
-            valid_positions = (
-                torch.where(
-                    labels[row] != -100
-                )[0]
-            )
+            valid = torch.where(
+                labels[row] != -100
+            )[0]
 
-            if (
-                len(valid_positions)
-                == 0
-            ):
+            if len(valid) == 0:
 
                 continue
 
-            num_to_mask = max(
+            count = max(
                 1,
                 int(
-                    len(valid_positions)
-                    * self.mlm_probability
+                    len(valid)
+                    * self.probability
                 ),
             )
 
-            selected_positions = (
-                valid_positions[
-                    :num_to_mask
-                ]
-            )
-
-            # Ignore all non-selected
-            # positions.
+            selected = valid[:count]
 
             labels[row, :] = -100
 
-            # Keep original tokens
-            # as MLM targets.
-
             labels[
                 row,
-                selected_positions
+                selected
             ] = input_ids[
                 row,
-                selected_positions
+                selected
             ]
-
-            # Replace selected tokens
-            # with MASK.
 
             input_ids[
                 row,
-                selected_positions
-            ] = (
-                self.tokenizer
-                .mask_token_id
-            )
+                selected
+            ] = self.tokenizer.mask_token_id
 
-        batch["input_ids"] = (
-            input_ids
-        )
+        batch["input_ids"] = input_ids
 
-        batch["labels"] = (
-            labels
-        )
+        batch["labels"] = labels
 
         return batch
 
 
 # ============================================================
-# CUSTOM TRAINER
+# MODEL SANITY TEST
 # ============================================================
 
-class DAPTTrainer(Trainer):
+def test_model(
+    model,
+    tokenizer,
+    dataset,
+):
 
-    """
-    Trainer allowing separate collators
-    for training and validation.
-    """
+    print(
+        "\n" + "=" * 70
+    )
 
-    def __init__(
-        self,
-        *args,
-        train_collator=None,
-        eval_collator=None,
-        **kwargs,
-    ):
+    print(
+        "DEBERTA MLM SANITY TEST"
+    )
 
-        super().__init__(
-            *args,
-            **kwargs,
+    print(
+        "=" * 70
+    )
+
+    example = dataset[0]
+
+    collator = DeterministicMLMCollator(
+        tokenizer
+    )
+
+    batch = collator(
+        [example]
+    )
+
+    device = (
+        "cuda"
+        if torch.cuda.is_available()
+        else "cpu"
+    )
+
+    # The compatibility/sanity test is deliberately FP32.
+    # Mixed precision is enabled only by Trainer during real DAPT.
+    model = model.to(
+        device=device,
+        dtype=torch.float32,
+    )
+
+    batch = {
+        k: v.to(device)
+        for k, v in batch.items()
+    }
+
+    model.eval()
+
+    with torch.no_grad():
+
+        outputs = model(
+            **batch
         )
 
-        self.train_collator = (
-            train_collator
+    loss = outputs["loss"]
+
+    print(
+        f"Sanity-test loss: "
+        f"{loss.item():.6f}"
+    )
+
+    print(
+        f"Finite: "
+        f"{torch.isfinite(loss).item()}"
+    )
+
+    if not torch.isfinite(loss):
+
+        raise RuntimeError(
+            "DeBERTa MLM sanity test failed."
         )
 
-        self.eval_collator = (
-            eval_collator
-        )
+    print(
+        "DeBERTa MLM sanity test PASSED."
+    )
 
-    def get_train_dataloader(self):
+    print("=" * 70)
 
-        self.data_collator = (
-            self.train_collator
-        )
-
-        return super().get_train_dataloader()
-
-    def get_eval_dataloader(
-        self,
-        eval_dataset=None,
-    ):
-
-        self.data_collator = (
-            self.eval_collator
-        )
-
-        return super().get_eval_dataloader(
-            eval_dataset
-        )
+    return model
 
 
 # ============================================================
@@ -900,18 +922,15 @@ def calculate_perplexity(loss):
 
 
 # ============================================================
-# SAVE EXPERIMENT RESULTS
+# RESULTS
 # ============================================================
 
-def save_experiment_results(
+def save_results(
     args,
-    model_id,
     output_dir,
     initial_eval,
-    initial_perplexity,
-    train_metrics,
     final_eval,
-    final_perplexity,
+    train_metrics,
 ):
 
     RESULTS_BASE.mkdir(
@@ -919,9 +938,64 @@ def save_experiment_results(
         exist_ok=True,
     )
 
+    initial_loss = (
+        initial_eval.get(
+            "eval_loss"
+        )
+    )
+
+    final_loss = (
+        final_eval.get(
+            "eval_loss"
+        )
+    )
+
+    initial_ppl = (
+        calculate_perplexity(
+            initial_loss
+        )
+    )
+
+    final_ppl = (
+        calculate_perplexity(
+            final_loss
+        )
+    )
+
+    loss_improvement = None
+
+    if (
+        initial_loss is not None
+        and final_loss is not None
+        and math.isfinite(initial_loss)
+        and math.isfinite(final_loss)
+    ):
+
+        loss_improvement = (
+            initial_loss
+            - final_loss
+        )
+
+    ppl_reduction = None
+
+    if (
+        initial_ppl is not None
+        and final_ppl is not None
+        and initial_ppl > 0
+    ):
+
+        ppl_reduction = (
+            (
+                initial_ppl
+                - final_ppl
+            )
+            / initial_ppl
+            * 100
+        )
+
     result_file = (
         RESULTS_BASE
-        / f"{args.model}_"
+        / f"deberta_"
         f"{args.max_train_samples or 'full'}_"
         f"seed{args.seed}.json"
     )
@@ -930,134 +1004,62 @@ def save_experiment_results(
 
         "project": "MindAdapt-XAI",
 
-        "experiment": (
-            "Domain-Adaptive Pretraining"
-        ),
+        "model": MODEL_ID,
 
-        "timestamp": (
-            datetime.now()
-            .isoformat()
-        ),
+        "timestamp":
+            datetime.now().isoformat(),
 
-        "model": {
+        "training_samples":
+            args.max_train_samples,
 
-            "name": args.model,
+        "validation_samples":
+            args.max_validation_samples,
 
-            "huggingface_id": model_id,
+        "learning_rate":
+            args.learning_rate,
 
-        },
+        "mlm_probability":
+            MLM_PROBABILITY,
 
-        "dataset": {
+        "train_batch_size":
+            TRAIN_BATCH_SIZE,
 
-            "type": (
-                "pre-tokenized"
-            ),
+        "gradient_accumulation_steps":
+            GRADIENT_ACCUMULATION_STEPS,
 
-            "train_dataset": (
-                str(TRAIN_DATASET)
-            ),
+        "effective_batch_size":
+            TRAIN_BATCH_SIZE
+            * GRADIENT_ACCUMULATION_STEPS,
 
-            "validation_dataset": (
-                str(VALIDATION_DATASET)
-            ),
+        "bf16":
+            args.bf16,
 
-            "max_train_samples": (
-                args.max_train_samples
-            ),
+        "fp16":
+            args.fp16,
 
-            "max_validation_samples": (
-                args.max_validation_samples
-            ),
+        "initial_loss":
+            initial_loss,
 
-        },
+        "final_loss":
+            final_loss,
 
-        "configuration": {
+        "initial_perplexity":
+            initial_ppl,
 
-            "max_length": MAX_LENGTH,
+        "final_perplexity":
+            final_ppl,
 
-            "mlm_probability": (
-                MLM_PROBABILITY
-            ),
+        "loss_improvement":
+            loss_improvement,
 
-            "train_batch_size": (
-                TRAIN_BATCH_SIZE
-            ),
+        "perplexity_reduction_percent":
+            ppl_reduction,
 
-            "eval_batch_size": (
-                EVAL_BATCH_SIZE
-            ),
+        "training_metrics":
+            train_metrics,
 
-            "gradient_accumulation_steps": (
-                GRADIENT_ACCUMULATION_STEPS
-            ),
-
-            "effective_batch_size": (
-                TRAIN_BATCH_SIZE
-                * GRADIENT_ACCUMULATION_STEPS
-            ),
-
-            "learning_rate": (
-                args.learning_rate
-            ),
-
-            "weight_decay": (
-                WEIGHT_DECAY
-            ),
-
-            "warmup_ratio": (
-                WARMUP_RATIO
-            ),
-
-            "num_train_epochs": (
-                args.num_train_epochs
-            ),
-
-            "seed": args.seed,
-
-            "fp16": (
-                args.fp16
-            ),
-
-            "bf16": (
-                args.bf16
-            ),
-
-            "tf32": True,
-
-            "dataloader_workers": (
-                args.num_workers
-            ),
-
-            "pre_tokenized": True,
-
-        },
-
-        "initial_validation": {
-
-            "metrics": initial_eval,
-
-            "perplexity": (
-                initial_perplexity
-            ),
-
-        },
-
-        "training": train_metrics,
-
-        "final_validation": {
-
-            "metrics": final_eval,
-
-            "perplexity": (
-                final_perplexity
-            ),
-
-        },
-
-        "output_directory": str(
-            output_dir
-        ),
-
+        "output_directory":
+            str(output_dir),
     }
 
     with open(
@@ -1070,14 +1072,95 @@ def save_experiment_results(
             results,
             f,
             indent=4,
+            allow_nan=False,
             default=str,
         )
 
-    print(
-        f"\nExperiment results saved to:"
-        f"\n{result_file}"
+    return result_file
+
+def save_deberta_model_safely(model, tokenizer, output_dir):
+    """
+    Save the custom DeBERTa-v3 MLM model without safetensors
+    shared-memory errors.
+
+    The DeBERTa MLM decoder intentionally shares weights with
+    the input embeddings, so safetensors can reject the model.
+    """
+
+    print("\nSaving final DeBERTa-v3 DAPT model...")
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # --------------------------------------------------------
+    # Save configuration
+    # --------------------------------------------------------
+
+    model.config.save_pretrained(
+        str(output_dir)
     )
 
+    # --------------------------------------------------------
+    # Save tokenizer
+    # --------------------------------------------------------
+
+    tokenizer.save_pretrained(
+        str(output_dir)
+    )
+
+    # --------------------------------------------------------
+    # Get state dictionary
+    # --------------------------------------------------------
+
+    state_dict = model.state_dict()
+
+    # --------------------------------------------------------
+    # IMPORTANT:
+    # Clone shared tensors so PyTorch serialization does not
+    # depend on the original shared storage.
+    # --------------------------------------------------------
+
+    safe_state_dict = {}
+
+    for name, tensor in state_dict.items():
+
+        if torch.is_tensor(tensor):
+
+            safe_state_dict[name] = (
+                tensor.detach()
+                .cpu()
+                .clone()
+            )
+
+        else:
+
+            safe_state_dict[name] = tensor
+
+    # --------------------------------------------------------
+    # Save using PyTorch
+    # --------------------------------------------------------
+
+    model_file = (
+        output_dir /
+        "pytorch_model.bin"
+    )
+
+    torch.save(
+        safe_state_dict,
+        model_file
+    )
+
+    print(
+        "\nDeBERTa model saved successfully."
+    )
+
+    print(
+        f"Model file:\n{model_file}"
+    )
+
+    print(
+        f"Tokenizer/config:\n{output_dir}"
+    )
 
 # ============================================================
 # MAIN
@@ -1087,10 +1170,6 @@ def main():
 
     args = parse_args()
 
-    # --------------------------------------------------------
-    # HEADER
-    # --------------------------------------------------------
-
     print("=" * 70)
 
     print(
@@ -1098,55 +1177,25 @@ def main():
     )
 
     print(
-        "Domain-Adaptive Pretraining"
-    )
-
-    print(
-        "PRE-TOKENIZED DATASET MODE"
+        "DeBERTa-v3 Original MLM DAPT"
     )
 
     print("=" * 70)
-
-    # --------------------------------------------------------
-    # SEED
-    # --------------------------------------------------------
 
     initialize_seed(
         args.seed
     )
 
-    # --------------------------------------------------------
-    # GPU
-    # --------------------------------------------------------
-
     print_gpu_information()
 
     if not torch.cuda.is_available():
 
-        print(
-            "\nWARNING: CUDA is unavailable."
+        raise RuntimeError(
+            "CUDA is required for this DAPT experiment."
         )
 
     # --------------------------------------------------------
-    # MODEL
-    # --------------------------------------------------------
-
-    model_id = MODELS[
-        args.model
-    ]
-
-    print(
-        f"\nSelected model: "
-        f"{args.model}"
-    )
-
-    print(
-        f"Hugging Face model: "
-        f"{model_id}"
-    )
-
-    # --------------------------------------------------------
-    # OUTPUT DIRECTORY
+    # Output
     # --------------------------------------------------------
 
     if args.output_dir:
@@ -1168,8 +1217,8 @@ def main():
 
         output_dir = (
             OUTPUT_BASE
-            / args.model
-            / f"{sample_name}_seed{args.seed}"
+            / sample_name
+            / f"seed{args.seed}"
         )
 
     output_dir.mkdir(
@@ -1178,147 +1227,69 @@ def main():
     )
 
     # --------------------------------------------------------
-    # TOKENIZER
+    # Model
+    # --------------------------------------------------------
+
+    model, tokenizer, config = (
+        load_deberta_model()
+    )
+
+    # --------------------------------------------------------
+    # Dataset
     # --------------------------------------------------------
 
     print(
-        "\nLoading tokenizer..."
+        "\nLoading pre-tokenized training dataset..."
     )
 
-    tokenizer = (
-        AutoTokenizer.from_pretrained(
-            model_id,
-            use_fast=True,
-        )
+    train_dataset = load_from_disk(
+        str(TRAIN_DATASET)
     )
 
     print(
-        f"Tokenizer vocabulary size: "
-        f"{len(tokenizer):,}"
+        f"Full training dataset: "
+        f"{len(train_dataset):,}"
     )
 
-    print(
-        f"PAD token ID: "
-        f"{tokenizer.pad_token_id}"
-    )
+    if args.max_train_samples:
 
-    print(
-        f"MASK token ID: "
-        f"{tokenizer.mask_token_id}"
-    )
-
-    # --------------------------------------------------------
-    # MODEL
-    # --------------------------------------------------------
-
-    print(
-        "\nLoading model..."
-    )
-
-    config = AutoConfig.from_pretrained(
-        model_id
-    )
-
-    # --------------------------------------------------------
-    # DeBERTa compatibility
-    # --------------------------------------------------------
-
-    if args.model == "deberta":
-
-        config.legacy = False
-
-    model = (
-        AutoModelForMaskedLM
-        .from_pretrained(
-            model_id,
-            config=config,
-        )
-    )
-
-    # --------------------------------------------------------
-    # MODEL INFORMATION
-    # --------------------------------------------------------
-
-    print(
-        "\nModel loaded successfully."
-    )
-
-    print(
-        f"Model parameters: "
-        f"{sum(p.numel() for p in model.parameters()):,}"
-    )
-
-    # --------------------------------------------------------
-    # Gradient checkpointing
-    #
-    # Disabled here for speed.
-    #
-    # RTX 4090 has enough VRAM for the
-    # selected batch configuration.
-    # --------------------------------------------------------
-
-    # model.gradient_checkpointing_enable()
-
-    # --------------------------------------------------------
-    # TRAIN DATASET
-    # --------------------------------------------------------
-
-    train_dataset = (
-        load_tokenized_dataset(
-            TRAIN_DATASET,
-            "training",
-        )
-    )
-
-    # --------------------------------------------------------
-    # VALIDATION DATASET
-    # --------------------------------------------------------
-
-    validation_dataset = (
-        load_tokenized_dataset(
-            VALIDATION_DATASET,
-            "validation",
-        )
-    )
-
-    # --------------------------------------------------------
-    # DATASET SUBSETTING
-    # --------------------------------------------------------
-
-    if (
-        args.max_train_samples
-        is not None
-    ):
-
-        sample_count = min(
+        count = min(
             args.max_train_samples,
             len(train_dataset),
         )
 
-        train_dataset = (
-            train_dataset.select(
-                range(sample_count)
-            )
+        train_dataset = train_dataset.select(
+            range(count)
         )
 
     print(
-        f"\nUsing training examples: "
+        f"Using training examples: "
         f"{len(train_dataset):,}"
     )
 
-    if (
-        args.max_validation_samples
-        is not None
-    ):
+    print(
+        "\nLoading pre-tokenized validation dataset..."
+    )
 
-        validation_count = min(
+    validation_dataset = load_from_disk(
+        str(VALIDATION_DATASET)
+    )
+
+    print(
+        f"Full validation dataset: "
+        f"{len(validation_dataset):,}"
+    )
+
+    if args.max_validation_samples:
+
+        count = min(
             args.max_validation_samples,
             len(validation_dataset),
         )
 
         validation_dataset = (
             validation_dataset.select(
-                range(validation_count)
+                range(count)
             )
         )
 
@@ -1327,86 +1298,44 @@ def main():
         f"{len(validation_dataset):,}"
     )
 
-    # --------------------------------------------------------
-    # VALIDATE TOKENIZED DATASET
-    # --------------------------------------------------------
-
-    validate_tokenized_dataset(
-        train_dataset,
-        tokenizer,
-        "training",
+    print(
+        "\nDataset columns:"
     )
 
-    validate_tokenized_dataset(
+    print(
+        train_dataset.column_names
+    )
+
+    # --------------------------------------------------------
+    # Sanity test
+    # --------------------------------------------------------
+
+    model = test_model(
+        model,
+        tokenizer,
         validation_dataset,
-        tokenizer,
-        "validation",
     )
 
     # --------------------------------------------------------
-    # FILTER
+    # Collators
     # --------------------------------------------------------
-
-    print(
-        "\nChecking training examples..."
-    )
-
-    train_dataset = (
-        filter_short_examples(
-            train_dataset,
-            tokenizer,
-        )
-    )
-
-    print(
-        "\nChecking validation examples..."
-    )
-
-    validation_dataset = (
-        filter_short_examples(
-            validation_dataset,
-            tokenizer,
-        )
-    )
-
-    # --------------------------------------------------------
-    # TRAINING MLM COLLATOR
-    # --------------------------------------------------------
-
-    print(
-        "\nCreating training MLM collator..."
-    )
 
     train_collator = (
         DataCollatorForLanguageModeling(
             tokenizer=tokenizer,
             mlm=True,
-            mlm_probability=(
-                MLM_PROBABILITY
-            ),
+            mlm_probability=MLM_PROBABILITY,
         )
-    )
-
-    # --------------------------------------------------------
-    # VALIDATION MLM COLLATOR
-    # --------------------------------------------------------
-
-    print(
-        "Creating deterministic "
-        "validation MLM collator..."
     )
 
     validation_collator = (
-        DeterministicMLMDataCollator(
-            tokenizer=tokenizer,
-            mlm_probability=(
-                MLM_PROBABILITY
-            ),
+        DeterministicMLMCollator(
+            tokenizer
         )
     )
 
     # --------------------------------------------------------
-    # TRAINING STEPS
+    # Training steps
     # --------------------------------------------------------
 
     effective_batch_size = (
@@ -1422,7 +1351,7 @@ def main():
         ),
     )
 
-    total_training_steps = max(
+    total_steps = max(
         1,
         math.ceil(
             updates_per_epoch
@@ -1433,35 +1362,29 @@ def main():
     warmup_steps = max(
         1,
         int(
-            total_training_steps
+            total_steps
             * WARMUP_RATIO
         ),
     )
 
     # --------------------------------------------------------
-    # TRAINING ARGUMENTS
+    # Precision
     # --------------------------------------------------------
 
-    print(
-        "\nCreating training configuration..."
+    use_bf16 = (
+        args.bf16
+        and torch.cuda.is_bf16_supported()
+        and not args.fp16
     )
 
-    if args.fp16 and args.bf16:
+    use_fp16 = (
+        args.fp16
+        and not use_bf16
+    )
 
-        raise ValueError(
-            "Do not use --fp16 and --bf16 "
-            "at the same time."
-        )
-
-    if (
-        args.bf16
-        and not torch.cuda.is_bf16_supported()
-    ):
-
-        raise ValueError(
-            "BF16 was requested but the "
-            "current GPU does not support BF16."
-        )
+    # --------------------------------------------------------
+    # Training arguments
+    # --------------------------------------------------------
 
     training_args = TrainingArguments(
 
@@ -1493,60 +1416,31 @@ def main():
 
         warmup_steps=warmup_steps,
 
-        fp16=(
-            args.fp16
-            and torch.cuda.is_available()
-            and not args.bf16
-        ),
+        bf16=use_bf16,
 
-        bf16=(
-            args.bf16
-            and torch.cuda.is_available()
-        ),
+        fp16=use_fp16,
 
         tf32=True,
 
-        # ----------------------------------------------------
-        # IMPORTANT:
-        #
-        # Gradient checkpointing is disabled
-        # for maximum training speed.
-        # ----------------------------------------------------
-
         gradient_checkpointing=False,
 
-        logging_steps=10,
+        logging_steps=100,
 
         eval_strategy="steps",
 
         eval_steps=args.eval_steps,
 
-        save_strategy="steps",
+        save_strategy="no",
 
-        save_steps=args.save_steps,
+       # save_steps=args.save_steps,
 
-        save_total_limit=2,
+       # save_total_limit=2,
 
         report_to="none",
 
-        # ----------------------------------------------------
-        # CPU DATA LOADING
-        # ----------------------------------------------------
-
-        dataloader_num_workers=(
-            args.num_workers
-        ),
+        dataloader_num_workers=4,
 
         dataloader_pin_memory=True,
-
-        dataloader_persistent_workers=(
-            args.num_workers > 0
-        ),
-
-        # ----------------------------------------------------
-        # Dataset already contains the
-        # required model inputs.
-        # ----------------------------------------------------
 
         remove_unused_columns=False,
 
@@ -1561,38 +1455,28 @@ def main():
         data_seed=args.seed,
 
         load_best_model_at_end=False,
-
     )
 
     # --------------------------------------------------------
-    # TRAINER
+    # Trainer
     # --------------------------------------------------------
 
-    trainer = DAPTTrainer(
-
+    trainer = Trainer(
         model=model,
-
         args=training_args,
-
         train_dataset=train_dataset,
-
         eval_dataset=validation_dataset,
-
         processing_class=tokenizer,
-
-        train_collator=train_collator,
-
-        eval_collator=validation_collator,
-
+        data_collator=train_collator,
     )
 
     # --------------------------------------------------------
-    # CONFIGURATION DISPLAY
+    # Configuration
     # --------------------------------------------------------
 
-    print()
-
-    print("=" * 70)
+    print(
+        "\n" + "=" * 70
+    )
 
     print(
         "DAPT CONFIGURATION"
@@ -1602,12 +1486,7 @@ def main():
 
     print(
         f"Model                 : "
-        f"{args.model}"
-    )
-
-    print(
-        f"Sequence length       : "
-        f"{MAX_LENGTH}"
+        f"{MODEL_ID}"
     )
 
     print(
@@ -1621,94 +1500,82 @@ def main():
     )
 
     print(
-        f"Batch size             : "
+        f"Sequence length       : "
+        f"{MAX_LENGTH}"
+    )
+
+    print(
+        f"Batch size            : "
         f"{TRAIN_BATCH_SIZE}"
     )
 
     print(
-        f"Gradient accumulation  : "
+        f"Gradient accumulation : "
         f"{GRADIENT_ACCUMULATION_STEPS}"
     )
 
     print(
-        f"Effective batch size   : "
+        f"Effective batch size  : "
         f"{effective_batch_size}"
     )
 
     print(
-        f"Learning rate          : "
+        f"Learning rate         : "
         f"{args.learning_rate}"
     )
 
     print(
-        f"MLM probability        : "
-        f"{MLM_PROBABILITY * 100:.0f}%"
+        f"MLM probability       : "
+        f"{MLM_PROBABILITY}"
     )
 
     print(
-        f"FP16                   : "
-        f"{training_args.fp16}"
+        f"BF16                  : "
+        f"{use_bf16}"
     )
 
     print(
-        f"BF16                   : "
-        f"{training_args.bf16}"
+        f"FP16                  : "
+        f"{use_fp16}"
     )
 
     print(
-        f"TF32                   : "
-        f"{training_args.tf32}"
+        f"Gradient checkpointing: False"
     )
 
     print(
-        f"Gradient checkpointing : "
-        f"{training_args.gradient_checkpointing}"
-    )
-
-    print(
-        f"CPU workers            : "
-        f"{args.num_workers}"
-    )
-
-    print(
-        "Pre-tokenized dataset : "
-        "True"
-    )
-
-    print(
-        f"Warmup steps           : "
+        f"Warmup steps          : "
         f"{warmup_steps}"
     )
 
     print(
-        f"Total training steps   : "
-        f"{total_training_steps}"
+        f"Total training steps  : "
+        f"{total_steps:,}"
     )
 
     print(
-        f"Random seed            : "
-        f"{args.seed}"
-    )
-
-    print(
-        f"Output directory       : "
+        f"Output                : "
         f"{output_dir}"
     )
 
     print("=" * 70)
 
     # --------------------------------------------------------
-    # INITIAL VALIDATION
+    # Initial validation
     # --------------------------------------------------------
 
     print(
-        "\nRunning validation "
-        "BEFORE training..."
+        "\nRunning validation BEFORE DAPT..."
     )
 
-    initial_eval = (
-        trainer.evaluate()
+    # Temporarily use deterministic evaluator
+    # instead of Trainer's dynamic collator.
+
+    trainer.data_collator = (
+        validation_collator
     )
+
+    initial_eval = trainer.evaluate()
 
     initial_loss = (
         initial_eval.get(
@@ -1716,190 +1583,37 @@ def main():
         )
     )
 
-    initial_perplexity = (
+    initial_ppl = (
         calculate_perplexity(
             initial_loss
         )
     )
 
     print(
-        "\nInitial validation results:"
+        "\nInitial validation:"
     )
 
     print(
         initial_eval
     )
 
-    if (
-        initial_perplexity
-        is not None
-    ):
-
-        print(
-            f"Initial perplexity: "
-            f"{initial_perplexity:.4f}"
-        )
-
-    else:
-
-        print(
-            "Initial perplexity: "
-            "unavailable"
-        )
-
-    # --------------------------------------------------------
-    # STOP INVALID VALIDATION
-    # --------------------------------------------------------
+    print(
+        f"Initial perplexity: "
+        f"{initial_ppl}"
+    )
 
     if (
         initial_loss is None
-        or not math.isfinite(
-            initial_loss
-        )
+        or not math.isfinite(initial_loss)
     ):
 
-        print(
-            "\n" + "=" * 70
-        )
-
-        print(
-            "ERROR: INVALID "
-            "INITIAL VALIDATION LOSS"
-        )
-
-        print(
-            "=" * 70
-        )
-
-        print(
-            "Validation loss is NaN "
-            "or infinite BEFORE training."
-        )
-
-        print(
-            "\nTraining has been stopped."
-        )
-
-        print(
-            "This prevents wasting GPU "
-            "time on an invalid experiment."
-        )
-
-        print(
-            "=" * 70
-        )
-
-        return
-
-    # --------------------------------------------------------
-    # TRAIN
-    # --------------------------------------------------------
-
-    print(
-        "\nStarting DAPT training...\n"
-    )
-
-    train_result = (
-        trainer.train()
-    )
-
-    # --------------------------------------------------------
-    # FINAL VALIDATION
-    # --------------------------------------------------------
-
-    print(
-        "\nRunning final validation..."
-    )
-
-    final_eval = (
-        trainer.evaluate()
-    )
-
-    final_loss = (
-        final_eval.get(
-            "eval_loss"
-        )
-    )
-
-    final_perplexity = (
-        calculate_perplexity(
-            final_loss
-        )
-    )
-
-    print(
-        "\nFinal validation results:"
-    )
-
-    print(
-        final_eval
-    )
-
-    if (
-        final_perplexity
-        is not None
-    ):
-
-        print(
-            f"Final perplexity: "
-            f"{final_perplexity:.4f}"
-        )
-
-    else:
-
-        print(
-            "Final perplexity: "
-            "unavailable"
+        raise RuntimeError(
+            "Initial validation loss is "
+            "NaN/Inf. Training aborted."
         )
 
     # --------------------------------------------------------
-    # SAVE MODEL
-    # --------------------------------------------------------
-
-    print(
-        "\nSaving model..."
-    )
-
-    trainer.save_model(
-        str(output_dir)
-    )
-
-    tokenizer.save_pretrained(
-        str(output_dir)
-    )
-
-    # --------------------------------------------------------
-    # SAVE RESULTS
-    # --------------------------------------------------------
-
-    save_experiment_results(
-
-        args=args,
-
-        model_id=model_id,
-
-        output_dir=output_dir,
-
-        initial_eval=initial_eval,
-
-        initial_perplexity=(
-            initial_perplexity
-        ),
-
-        train_metrics=(
-            train_result.metrics
-        ),
-
-        final_eval=final_eval,
-
-        final_perplexity=(
-            final_perplexity
-        ),
-
-    )
-
-    # --------------------------------------------------------
-    # FINAL SUMMARY
+    # Training
     # --------------------------------------------------------
 
     print(
@@ -1907,35 +1621,268 @@ def main():
     )
 
     print(
-        "DAPT TRAINING COMPLETED"
+        "STARTING DeBERTa-v3 DAPT"
+    )
+
+    print("=" * 70)
+
+    # Restore dynamic training collator
+
+    trainer.data_collator = (
+        train_collator
+    )
+
+    train_result = trainer.train()
+
+    # --------------------------------------------------------
+    # Final validation
+    # --------------------------------------------------------
+
+    print(
+        "\nRunning final validation..."
+    )
+
+    trainer.data_collator = (
+        validation_collator
+    )
+
+    final_eval = trainer.evaluate()
+
+    final_loss = (
+        final_eval.get(
+            "eval_loss"
+        )
+    )
+
+    final_ppl = (
+        calculate_perplexity(
+            final_loss
+        )
+    )
+
+    # --------------------------------------------------------
+    # Improvement
+    # --------------------------------------------------------
+
+    loss_improvement = None
+
+    if (
+        final_loss is not None
+        and math.isfinite(final_loss)
+    ):
+
+        loss_improvement = (
+            initial_loss
+            - final_loss
+        )
+
+    ppl_reduction = None
+
+    if (
+        initial_ppl is not None
+        and final_ppl is not None
+    ):
+
+        ppl_reduction = (
+            (
+                initial_ppl
+                - final_ppl
+            )
+            / initial_ppl
+            * 100
+        )
+
+    # --------------------------------------------------------
+    # Display
+    # --------------------------------------------------------
+
+    print(
+        "\n" + "=" * 70
     )
 
     print(
-        "=" * 70
+        "DAPT IMPROVEMENT"
+    )
+
+    print("=" * 70)
+
+    print(
+        f"Initial loss       : "
+        f"{initial_loss:.4f}"
+    )
+
+    if (
+        final_loss is not None
+        and math.isfinite(final_loss)
+    ):
+
+        print(
+            f"Final loss         : "
+            f"{final_loss:.4f}"
+        )
+
+    else:
+
+        print(
+            "Final loss         : NaN / unavailable"
+        )
+
+    if loss_improvement is not None:
+
+        print(
+            f"Loss improvement   : "
+            f"{loss_improvement:.4f}"
+        )
+
+    else:
+
+        print(
+            "Loss improvement   : unavailable"
+        )
+
+    print(
+        f"Initial perplexity : "
+        f"{initial_ppl:.4f}"
+        if initial_ppl is not None
+        else
+        "Initial perplexity : unavailable"
     )
 
     print(
-        "\nTraining metrics:"
+        f"Final perplexity   : "
+        f"{final_ppl:.4f}"
+        if final_ppl is not None
+        else
+        "Final perplexity   : unavailable"
+    )
+
+    if ppl_reduction is not None:
+
+        print(
+            f"Perplexity reduction: "
+            f"{ppl_reduction:.2f}%"
+        )
+
+    else:
+
+        print(
+            "Perplexity reduction: unavailable"
+        )
+
+    print("=" * 70)
+
+    # --------------------------------------------------------
+    # Numerical stability check
+    # --------------------------------------------------------
+
+    if (
+        final_loss is None
+        or not math.isfinite(final_loss)
+    ):
+
+        print(
+            "\n" + "=" * 70
+        )
+
+        print(
+            "DAPT FAILED: NUMERICAL INSTABILITY"
+        )
+
+        print("=" * 70)
+
+        print(
+            "The final validation loss is NaN/Inf."
+        )
+
+        print(
+            "The model will NOT be saved as "
+            "a valid DAPT model."
+        )
+
+        print(
+            "\nTraining metrics:"
+        )
+
+        print(
+            train_result.metrics
+        )
+
+        # Save diagnostic result
+
+        result_file = save_results(
+            args,
+            output_dir,
+            initial_eval,
+            final_eval,
+            train_result.metrics,
+        )
+
+        print(
+            f"\nDiagnostic results saved to:"
+            f"\n{result_file}"
+        )
+
+        print("=" * 70)
+
+        return
+
+    # --------------------------------------------------------
+    # Save model
+    # --------------------------------------------------------
+
+    print(
+        "\nSaving final DeBERTa-v3 DAPT model..."
+    )
+
+    save_deberta_model_safely(
+    model=trainer.model,
+    tokenizer=tokenizer,
+    output_dir=output_dir,
+    )
+    # --------------------------------------------------------
+    # Save results
+    # --------------------------------------------------------
+
+    result_file = save_results(
+        args,
+        output_dir,
+        initial_eval,
+        final_eval,
+        train_result.metrics,
     )
 
     print(
-        train_result.metrics
+        f"\nResults saved to:"
+        f"\n{result_file}"
+    )
+
+    # --------------------------------------------------------
+    # Final summary
+    # --------------------------------------------------------
+
+    print(
+        "\n" + "=" * 70
     )
 
     print(
-        "\nFinal validation metrics:"
+        "DeBERTa-v3 DAPT COMPLETED"
+    )
+
+    print("=" * 70)
+
+    print(
+        f"\nTraining samples:"
+        f" {len(train_dataset):,}"
     )
 
     print(
-        final_eval
+        f"Final loss:"
+        f" {final_loss:.4f}"
     )
 
     print(
-        f"\nFinal perplexity: "
-        f"{final_perplexity:.4f}"
-        if final_perplexity
-        is not None
-        else "\nFinal perplexity: unavailable"
+        f"Final perplexity:"
+        f" {final_ppl:.4f}"
     )
 
     print(

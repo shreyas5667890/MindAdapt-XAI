@@ -1,0 +1,1726 @@
+[
+    {
+        "status": "success",
+        "category": "depression_detection",
+        "file": "data\\downstream\\depression_detection\\Jillian_Depression_detection_reddit\\test.jsonl",
+        "dataset_name": "Jillian_Depression_detection_reddit",
+        "filename": "test.jsonl",
+        "rows": 1547,
+        "columns": 3,
+        "column_names": [
+            "output",
+            "input",
+            "instruction"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "output": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 3
+            },
+            "input": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 1542
+            },
+            "instruction": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 1
+            }
+        },
+        "possible_text_columns": [
+            "output",
+            "input",
+            "instruction"
+        ],
+        "text_statistics": {
+            "output": {
+                "average_characters": 7.475759534583064,
+                "median_characters": 6.0,
+                "minimum_characters": 0,
+                "maximum_characters": 9,
+                "average_words": 0.9993535875888817,
+                "median_words": 1.0,
+                "empty_strings": 1
+            },
+            "input": {
+                "average_characters": 358.15384615384613,
+                "median_characters": 109.0,
+                "minimum_characters": 7,
+                "maximum_characters": 9983,
+                "average_words": 73.70265029088559,
+                "median_words": 22.0,
+                "empty_strings": 0
+            },
+            "instruction": {
+                "average_characters": 99.0,
+                "median_characters": 99.0,
+                "minimum_characters": 99,
+                "maximum_characters": 99,
+                "average_words": 15.0,
+                "median_words": 15.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "output"
+        ],
+        "label_distributions": {
+            "output": {
+                "unique_values": 3,
+                "distribution": {
+                    "normal": 783,
+                    "depressed": 763,
+                    "": 1
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 5,
+            "text_column_duplicates": {
+                "output": 1544,
+                "input": 5,
+                "instruction": 1546
+            }
+        },
+        "samples": [
+            {
+                "output": "depressed",
+                "input": "my doctor think that sertaline is better for anxiety but my fatigue specialist insists that citalopram is anyone with real life experience of either or both happy to share their opinion thanks",
+                "instruction": "Find whether the text belongs to depression or not? Please choose an answer from {depressed/normal}"
+            },
+            {
+                "output": "depressed",
+                "input": "must be depression fr",
+                "instruction": "Find whether the text belongs to depression or not? Please choose an answer from {depressed/normal}"
+            },
+            {
+                "output": "depressed",
+                "input": "this ha ruined my life the only thing keeping me from killing myself is my baby boy his mother manipulates me she s emotionally abusive and i don t know how to stand up to her i can t i m so afraid she ll take him away from me i can t keep doing this and i can t kill myself but i think i will i think he ll be better off without me i m a mess my finance are a mess my emotion i can barely take care of my own thing i m in so much turmoil i constantly fantasize about offing myself and every few day i sit there with a gun to my head and i just can t do it i think of my boy and then the pain is worse fyi we were engaged and shit fell apart for good last year october we still live together because we have a lease on a house and housing right now is a bitch nothing available so i m trapped here",
+                "instruction": "Find whether the text belongs to depression or not? Please choose an answer from {depressed/normal}"
+            },
+            {
+                "output": "depressed",
+                "input": "i am no job no career suffering from severe depression and anxiety for year therapy med nothing help suffered emotionaly since teenage now m here all alone no one close totally done with life and thinking to end it thank u for reading",
+                "instruction": "Find whether the text belongs to depression or not? Please choose an answer from {depressed/normal}"
+            },
+            {
+                "output": "normal",
+                "input": "endearingevania i sure wish i could go with you guy tmrw but a per usual school interferes",
+                "instruction": "Find whether the text belongs to depression or not? Please choose an answer from {depressed/normal}"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_detection",
+        "file": "data\\downstream\\depression_detection\\Jillian_Depression_detection_reddit\\train.jsonl",
+        "dataset_name": "Jillian_Depression_detection_reddit",
+        "filename": "train.jsonl",
+        "rows": 6184,
+        "columns": 3,
+        "column_names": [
+            "output",
+            "input",
+            "instruction"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "output": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 2
+            },
+            "input": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 6127
+            },
+            "instruction": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 1
+            }
+        },
+        "possible_text_columns": [
+            "output",
+            "input",
+            "instruction"
+        ],
+        "text_statistics": {
+            "output": {
+                "average_characters": 7.4878719275549805,
+                "median_characters": 6.0,
+                "minimum_characters": 6,
+                "maximum_characters": 9,
+                "average_words": 1.0,
+                "median_words": 1.0,
+                "empty_strings": 0
+            },
+            "input": {
+                "average_characters": 362.1919469598965,
+                "median_characters": 110.0,
+                "minimum_characters": 3,
+                "maximum_characters": 19822,
+                "average_words": 74.88308538163001,
+                "median_words": 22.0,
+                "empty_strings": 0
+            },
+            "instruction": {
+                "average_characters": 99.0,
+                "median_characters": 99.0,
+                "minimum_characters": 99,
+                "maximum_characters": 99,
+                "average_words": 15.0,
+                "median_words": 15.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "output"
+        ],
+        "label_distributions": {
+            "output": {
+                "unique_values": 2,
+                "distribution": {
+                    "normal": 3117,
+                    "depressed": 3067
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 57,
+            "text_column_duplicates": {
+                "output": 6182,
+                "input": 57,
+                "instruction": 6183
+            }
+        },
+        "samples": [
+            {
+                "output": "depressed",
+                "input": "my throat is always closed up and today it feel like someone ha their hand on my neck i get burning skin and twitch in my eye and so many other thing it make the mental battle that i go through 0 time harder i wish i could have a day off",
+                "instruction": "Find whether the text belongs to depression or not? Please choose an answer from {depressed/normal}"
+            },
+            {
+                "output": "depressed",
+                "input": "just realized that urdu word for depression is dil shakistagi the defeat of heart the feeling that whatever war you were fighting for sanity are lost your wall are broken and now you need a rescue whoever coined it really knew what it felt like",
+                "instruction": "Find whether the text belongs to depression or not? Please choose an answer from {depressed/normal}"
+            },
+            {
+                "output": "depressed",
+                "input": "yay it s time to fuck depressed depressed adjective low in spirit sad especially affected by psychological depression vertically flattened having the central part lower than the margin http t co pldmsm zxz",
+                "instruction": "Find whether the text belongs to depression or not? Please choose an answer from {depressed/normal}"
+            },
+            {
+                "output": "depressed",
+                "input": "i need someone to calm me down i have a stutter and a couple day ago my best friend friend wa making fun of somebody with a stutter cause he s not aware i have one ever since then i realized how easy it is for people to talk behind people s back ever since then i ve wondered if anyone make fun of behind my back and i ve been taking individual people asking myself do i think they d make fun of me on one of my post regarding this someone said they went through this and ended up getting psychosis and paranoia that s one of my biggest fear and a i read that i almost had a panic attack and that wa like 0 minute ago and i still have that panic attack feeling and my vision feel very messed up and fuzzy like how a panic attack would be i m terrified this mean i m going crazy and i can t shake this feeling now that i m scared it mean i m going crazy i m thinking about it more i know anyone can be made fun of and i m no different am i going crazy i didn t have any ocd fear a this thought popped up it s only now since someone commented that and i m so freaked out can anyone help",
+                "instruction": "Find whether the text belongs to depression or not? Please choose an answer from {depressed/normal}"
+            },
+            {
+                "output": "depressed",
+                "input": "i have been suffering from an eating disorder anorexia anorexia nervosa since i wa yo i m in my early 0 now about a month ago i had an issue with my chinese takeout that heighten not only my ed but my anxiety level too i constantly fear that everything i eat will cause stomach ache or make me sick so i m cautious to eat anything anymore i have slowly been on the road to recovery with my ed so this made me take step back rather than moving forward it ha also caused me to lose sleep at night and when i do end up sleeping i wake up with awful anxiety my anxiety ha been overwhelming because a day doe not go by where i m not excessively panicking i can t even go out of my house without breaking down it is so bad that i only ever feel safe in my own room i feel like i m trapped in this on going cycle with no kind of exit i am desperate to find a solution to my problem but therapy ha not worked for me nor medication i have no idea what i need to do to better my food anxiety and general anxiety i do my absolute best to not think about it all of my issue but it s so damn hard when my body say otherwise ha anyone suffered from this did you find anything that helped alleviate your anxiety or ed any helpful advice is welcome",
+                "instruction": "Find whether the text belongs to depression or not? Please choose an answer from {depressed/normal}"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_detection",
+        "file": "data\\downstream\\depression_detection\\Moriacrafter_test_DepressionDetection_json\\test.jsonl",
+        "dataset_name": "Moriacrafter_test_DepressionDetection_json",
+        "filename": "test.jsonl",
+        "rows": 1546,
+        "columns": 3,
+        "column_names": [
+            "output",
+            "input",
+            "instruction"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "output": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 2
+            },
+            "input": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 1541
+            },
+            "instruction": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 1
+            }
+        },
+        "possible_text_columns": [
+            "output",
+            "input",
+            "instruction"
+        ],
+        "text_statistics": {
+            "output": {
+                "average_characters": 7.494178525226391,
+                "median_characters": 6.0,
+                "minimum_characters": 6,
+                "maximum_characters": 9,
+                "average_words": 1.0,
+                "median_words": 1.0,
+                "empty_strings": 0
+            },
+            "input": {
+                "average_characters": 359.1921086675291,
+                "median_characters": 108.0,
+                "minimum_characters": 7,
+                "maximum_characters": 9983,
+                "average_words": 73.85381630012937,
+                "median_words": 21.0,
+                "empty_strings": 0
+            },
+            "instruction": {
+                "average_characters": 98.0,
+                "median_characters": 98.0,
+                "minimum_characters": 98,
+                "maximum_characters": 98,
+                "average_words": 15.0,
+                "median_words": 15.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "output"
+        ],
+        "label_distributions": {
+            "output": {
+                "unique_values": 2,
+                "distribution": {
+                    "normal": 776,
+                    "depressed": 770
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 5,
+            "text_column_duplicates": {
+                "output": 1544,
+                "input": 5,
+                "instruction": 1545
+            }
+        },
+        "samples": [
+            {
+                "output": "depressed",
+                "input": "my doctor think that sertaline is better for anxiety but my fatigue specialist insists that citalopram is anyone with real life experience of either or both happy to share their opinion thanks",
+                "instruction": "Find whether the text belong to depression or not? Please choose an answer from {depressed/normal}"
+            },
+            {
+                "output": "normal",
+                "input": "slideshare s embed code is annoying me sorry about the tiny embed fail",
+                "instruction": "Find whether the text belong to depression or not? Please choose an answer from {depressed/normal}"
+            },
+            {
+                "output": "depressed",
+                "input": "this ha ruined my life the only thing keeping me from killing myself is my baby boy his mother manipulates me she s emotionally abusive and i don t know how to stand up to her i can t i m so afraid she ll take him away from me i can t keep doing this and i can t kill myself but i think i will i think he ll be better off without me i m a mess my finance are a mess my emotion i can barely take care of my own thing i m in so much turmoil i constantly fantasize about offing myself and every few day i sit there with a gun to my head and i just can t do it i think of my boy and then the pain is worse fyi we were engaged and shit fell apart for good last year october we still live together because we have a lease on a house and housing right now is a bitch nothing available so i m trapped here",
+                "instruction": "Find whether the text belong to depression or not? Please choose an answer from {depressed/normal}"
+            },
+            {
+                "output": "depressed",
+                "input": "i am no job no career suffering from severe depression and anxiety for year therapy med nothing help suffered emotionaly since teenage now m here all alone no one close totally done with life and thinking to end it thank u for reading",
+                "instruction": "Find whether the text belong to depression or not? Please choose an answer from {depressed/normal}"
+            },
+            {
+                "output": "normal",
+                "input": "anyone else having problem accessing ttb i cant get on",
+                "instruction": "Find whether the text belong to depression or not? Please choose an answer from {depressed/normal}"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_detection",
+        "file": "data\\downstream\\depression_detection\\ShreyaR_DepressionDetection\\train.jsonl",
+        "dataset_name": "ShreyaR_DepressionDetection",
+        "filename": "train.jsonl",
+        "rows": 7731,
+        "columns": 2,
+        "column_names": [
+            "clean_text",
+            "is_depression"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "clean_text": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 7650
+            },
+            "is_depression": {
+                "dtype": "int64",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 2
+            }
+        },
+        "possible_text_columns": [
+            "clean_text"
+        ],
+        "text_statistics": {
+            "clean_text": {
+                "average_characters": 361.38300349243303,
+                "median_characters": 110.0,
+                "minimum_characters": 3,
+                "maximum_characters": 19822,
+                "average_words": 74.647393610141,
+                "median_words": 22.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "is_depression"
+        ],
+        "label_distributions": {
+            "is_depression": {
+                "unique_values": 2,
+                "distribution": {
+                    "0": 3900,
+                    "1": 3831
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 81,
+            "text_column_duplicates": {
+                "clean_text": 81
+            }
+        },
+        "samples": [
+            {
+                "clean_text": "we understand that most people who reply immediately to an op with an invitation to talk privately mean only to help but this type of response usually lead to either disappointment or disaster it usually work out quite differently here than when you say pm me anytime in a casual social context we have huge admiration and appreciation for the goodwill and good citizenship of so many of you who support others here and flag inappropriate content even more so because we know that so many of you are struggling yourselves we re hard at work behind the scene on more information and resource to make it easier to give and get quality help here this is just a small start our new wiki page explains in detail why it s much better to respond in public comment at least until you ve gotten to know someone it will be maintained at r depression wiki private contact and the full text of the current version is below summary anyone who while acting a a helper invite or accepts private contact i e pm chat or any kind of offsite communication early in the conversion is showing either bad intention or bad judgement either way it s unwise to trust them pm me anytime seems like a kind and generous offer and it might be perfectly well meaning but unless and until a solid rapport ha been established it s just not a wise idea here are some point to consider before you offer or accept an invitation to communicate privately by posting supportive reply publicly you ll help more people than just the op if your response are of good quality you ll educate and inspire other helper the 9 90 rule http en wikipedia org wiki rule internet culture applies here a much a it doe anywhere else on the internet people who are struggling with serious mental health issue often justifiably have a low tolerance for disappointment and a high level of ever changing emotional need unless the helper is able to make a 00 commitment to be there for them in every way for a long a necessary offering a personal inbox a a resource is likely to do more harm than good this is why mental health crisis line responder usually don t give their name and caller aren t allowed to request specific responder it s much healthier and safer for the caller to develop a relationship with the agency a a whole analogously it s much safer and healthier for our ops to develop a relationship with the community a a whole even trained responder are generally not allowed to work high intensity situation alone it s partly about availability but it s mostly about wider perspective and preventing compassion fatigue if a helper get in over their head with someone whose mental health issue including suicidality which is often comorbid with depression escalate in a pm conversation it s much harder for others including the r depression and r suicidewatch moderator to help contrary to common assumption moderator can t see or police pm in our observation over many year the people who say pm me the most are consistently the one with the least understanding of mental health issue and mental health support we all have gap in our knowledge and in our ability to communicate effectively community input mitigates these limitation there s no reason why someone who s truly here to help would want to hide their response from community scrutiny if helper are concerned about their own privacy keep in mind that self disclosure when used supportively is more about the feeling than the detail and that we have no problem here with the use of alt throwaway account and have no restriction on account age or karma we all know the internet is used by some people to exploit or abuse others these people do want to hide their deceptive and manipulative response from everyone except their victim there are many of them who specifically target those who are vulnerable because of mental health issue if a helper invite an op to talk privately and give them a good supportive experience they ve primed that person to be more vulnerable to abuser this sort of cognitive priming tends to be particularly effective when someone s in a state of mental health crisis when people rely more on heuristic than critical reasoning if ops want to talk privately posting on a wide open anonymous forum like reddit might not be the best option although we don t recommend it we do allow ops to request private contact when asking for support if you want to do this please keep your expectation realistic and to have a careful look at the history of anyone who offer to pm before opening up to them",
+                "is_depression": "1"
+            },
+            {
+                "clean_text": "welcome to r depression s check in post a place to take a moment and share what is going on and how you are doing if you have an accomplishment you want to talk about these shouldn t be standalone post in the sub a they violate the role model rule but are welcome here or are having a tough time but prefer not to make your own post this is a place you can share our subreddit rule are located in the sidebar you can also always access them at r depression about rule since all of them exist for important safety reason we ask everyone here to read and follow them please click report on any harmful content you see here we always want to know and deal a soon a we can we also have several wikis there for help with finding and giving support r depression wiki what is depression provides guidance about what is and isn t a depressive disorder guidance on the complex nature of the illness that are usually grouped under the depression label and redirect information for common off topic issue r depression wiki giving help offer information on the nature and value of peer support for mental health issue in general and lot of guidance for learning what is and isn t usually helpful in giving peer support ysk that the type of rule violation that we most frequently see interfering with people getting safe and relevant support here are people breaking the private contact rule you should never trust anyone who try to get you into a private conversation in response to a post here see r depression wiki private contact i m here to help post this show that you don t understand the most basic principle of peer support especially selectivity the giving help wiki explains more about this role modelling i e achievement or advice post this is an expert free zone that s what peer support mean rule we know that internet culture celebrate not just bragging about your achievement but bragging about your good intention nothing like that is ever acceptable here content that s more about making a statement or casually polling the sub than seeking personal support or in a comment giving it rule and 0 off topic post about difficult situation or circumstance including interpersonal loss grief sadness anger and other difficult emotion are not mental illness the what is depression wiki ha suggestion for other place to post about these issue which are 00 valid and serious but inappropriate here",
+                "is_depression": "1"
+            },
+            {
+                "clean_text": "anyone else instead of sleeping more when depressed stay up all night to avoid the next day from coming sooner may be the social anxiety in me but life is so much more peaceful when everyone else is asleep and not expecting thing of you",
+                "is_depression": "1"
+            },
+            {
+                "clean_text": "i ve kind of stuffed around a lot in my life delaying the inevitable of having to work a job and be a responsible adult and i m but the longest i ve ever held a job wa 9 month it wasn t that i m lazy i wa always doing other thing i enjoy but i know now unemployment ha caused most of my depression recently i just feel utterly hopeless when i think soon enough i ll have to move out on my own in some shitty house working a job i couldn t care le about to me it just seems like the perfect recipe to depression",
+                "is_depression": "1"
+            },
+            {
+                "clean_text": "sleep is my greatest and most comforting escape whenever i wake up these day the literal very first emotion i feel is just misery and reminding myself of all my problem i can t even have a single second to myself it s like waking up everyday is just welcoming yourself back to hell",
+                "is_depression": "1"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_detection",
+        "file": "data\\downstream\\depression_detection\\thePixel42_depression_detection\\test.jsonl",
+        "dataset_name": "thePixel42_depression_detection",
+        "filename": "test.jsonl",
+        "rows": 60000,
+        "columns": 2,
+        "column_names": [
+            "text",
+            "label"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "text": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 60000
+            },
+            "label": {
+                "dtype": "int64",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 2
+            }
+        },
+        "possible_text_columns": [
+            "text"
+        ],
+        "text_statistics": {
+            "text": {
+                "average_characters": 752.36725,
+                "median_characters": 338.0,
+                "minimum_characters": 7,
+                "maximum_characters": 40106,
+                "average_words": 142.67346666666666,
+                "median_words": 64.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "label"
+        ],
+        "label_distributions": {
+            "label": {
+                "unique_values": 2,
+                "distribution": {
+                    "1": 30109,
+                    "0": 29891
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 0,
+            "text_column_duplicates": {
+                "text": 0
+            }
+        },
+        "samples": [
+            {
+                "text": "i'm tired of my life and i'm not sure what to do or who i can trust. 19 (f).i don't really know what i'm looking for by posting here. i'm not sure if i would call what i'm feeling \"depression,\" but i'm certainly feeling overwhelmed, sad, lonely, and stressed out. i'm at a loss and this is really a last chance effort to understand what's going on inside me.\n\nwhen i was 13, i was sexually and emotionally abused by my 16 year old boyfriend. when i was 14, i developed chronic migraines that developed into 24/7 pain. 15, i dealt with suicidal boyfriends/friends, repressed memories of my sexually abusive past, and developed a habit of cutting. 16, my grades tanked from emotional and physical stress, my migraines got worse and were uncontrollable, and my friends deserted me when i couldn't be their \"counselor\" anymore. i started seeing my own counselor and started battling my cutting habit. 17-18, i left school and finished up my senior year online. i worked hard to get into my dream school and i thought that when i went off to university things would get better.\n\nfreshmen year i dealt with being used sexually by guys, and i fell back into my \"counselor\" role with my friends. i was the one taking care of the drunks at parties and making sure people got home safe. even when i tried to relax and enjoy the parties myself, i always found myself fighting the buzz so that everyone else wouldn't fall apart or get into trouble. i was the one everyone talked to about their problems. suicide, abuse, family problems, social problems-- it was expected of me to fix everything and i gladly took that role because it made me feel important and necessary.\nhowever, this past may something bad happened. i was drinking with a few friends-- people that i've know all year-- and i was convinced to come back to one of their places. this was the first time i didn't feel like i needed to watch everyone, so i let myself drink a lot. i wasn't super drunk or messy, but i was inebriated. consequently, he took advantage of that and my friend raped me. \nthe aftermath wasn't pretty either. my group of friends-- the ones i spent all my time with throughout the year-- deserted me. when they found out what happened, they freaked out and didn't know how to handle it-- so they stopped talking to me and left me alone. there was only one friend who stayed by me and nursed me back to health. later though, i found out he had feelings for me and i felt like the only reason why he cared was so he could eventually get in my pants. \n\nthis past summer was really hard. because it happened so close to the end of term, the whole summer i couldn't get over what happened. basically those 3 months were spent repressing my emotions and letting it fester. i was stagnate because i wasn't with anyone who knew or could help. i was dealing with the rape and the rejection of my friends.\n\nsophomore year started and i found out my friend, the one who took care of me when i was raped, was suicidal. really suicidal. and i was the only one he was talking to about this-- because of that, i was also the only one getting his emotional backlash when he was recovering. it got to the point where i had to get the school involved he was sent to the hospital for a week. that was 2 weeks ago. \n\nnow i just feel lost. i'm really stressed out and i think about cutting all the time. in the past year, i've only relapsed once and i feel myself slipping again. my friends have apologized for how they acted last year and i'm grateful for that, however, i still feel left out and alone. i'm just being worn away and i want it all to slow down. i'm tired. i'm so tired. \n\nupdate: i do not appreciate any messages that try to convince me that i was not raped or say that i should, \"stop being a pussy.\" fuck you.",
+                "label": "1"
+            },
+            {
+                "text": "33, heartbroken and alone, with no future hope of happinessrant, sorry. (throwaway account as i am embarrassed)\n\nmy so who i have been with since i was 19, dumped me 8 months ago, i am female 33. we have no kids, we planned on having them when we moved to back to my home country, which we did 1 year ago. i have basically be living in temporary accommodation since then, as he said it would be a temporary thing until we sorted out our personal issues.  i reluctantly agreed, even though it has been a living hell for me. but it has given me time to sort out my issues so it probably was the right thing.\n\ni have tried to contact him recently, but he doesn't want to know me anymore, basically he said he has no love for me, and wishes i would fuck away off. i pretty sure he has started to see someone else too. \n\ni have respected his need for space over the past 8 months, but now i think that has just allowed for him to  forget me, and to dismiss all our plans we had together. i actually do not want to live without him. my whole existence has been built on us having this life we planned here. i have no friends, no meaningful job, no children, i basically put my life on hold when i chose to live with him overseas. \n\ni am devastated not only as he doesn't love me anymore, but because i can not stop loving him, thus i cant see the point to it all. i don't want to live without him, and cant see that i can have any meaningful life without him.",
+                "label": "1"
+            },
+            {
+                "text": "let's see what else i can cram in with two days left best week ever bois ☑️ my cat and dog died ☑️ the person i loved revealed she didnt love me back ☑️ the people i thought were my closest friends bullied me ☑️ died on my 7/8 with one pot to max 8/8feels good man",
+                "label": "0"
+            },
+            {
+                "text": "day 40, ending it all anyway, nothing happened in my life, i’m probably going to end these updates pretty soon, probably on the new years or something like that. people don’t usually tend to read these so there is no point of continuing it if i don’t have anything to talk about, i’ll probably just update you on the interesting things that is probably not going to happen in my life",
+                "label": "0"
+            },
+            {
+                "text": "guys the results are here.. megathiccc is best user on this sub..\n\n🙂🤌😔",
+                "label": "0"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_detection",
+        "file": "data\\downstream\\depression_detection\\thePixel42_depression_detection\\train.jsonl",
+        "dataset_name": "thePixel42_depression_detection",
+        "filename": "train.jsonl",
+        "rows": 140000,
+        "columns": 2,
+        "column_names": [
+            "text",
+            "label"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "text": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 139994
+            },
+            "label": {
+                "dtype": "int64",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 2
+            }
+        },
+        "possible_text_columns": [
+            "text"
+        ],
+        "text_statistics": {
+            "text": {
+                "average_characters": 750.0762214285714,
+                "median_characters": 340.0,
+                "minimum_characters": 5,
+                "maximum_characters": 39901,
+                "average_words": 142.2927642857143,
+                "median_words": 64.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "label"
+        ],
+        "label_distributions": {
+            "label": {
+                "unique_values": 2,
+                "distribution": {
+                    "0": 70109,
+                    "1": 69891
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 6,
+            "text_column_duplicates": {
+                "text": 6
+            }
+        },
+        "samples": [
+            {
+                "text": "bruh why can’t i have a normal dream every fucking night i’m always in this weird ass situation in a place that doesn’t exist and most of the time i end up dying like can i just have a normal dream for once instead of a nightmare every night",
+                "label": "0"
+            },
+            {
+                "text": "my school doesn’t block facebook on the wifi but it does block indeed so the teachers can go on there all they want but so help me if i wanna look for a job in my down time",
+                "label": "0"
+            },
+            {
+                "text": "day 430 of recommending songs i like to r/teenagers://youtu.be/biyl9bcp6w4\n\nhow has your day been so far?",
+                "label": "0"
+            },
+            {
+                "text": "i made it through christmashey,\n\nmy name is edmond, and i made it through another family holiday. seems normal to most, but not me. my home is usually filled with friends,and family. catching up, eating dinner, sharing stories, drinking, it was always the place to be. my parents really were good hosts.\n\nback in 2017, my stepdad who i considered my blood father passed away from a heart defect, and it shook my family down to its core. my mom was alone, and scared. my fiancee decided we should move in to help her with the bills, and to make sure she had a safe, and consistent place to grieve, versus her having to move out of the home. \n\ni remember thanksgiving 2017 vividly. i snuck out of the house filled with family, to go see my pops. he usually did the same first, to get his after meal smoke and drink his coke on the porch, then i'd follow and just chat with him. this time he wasn't there. it hurt, a lot more then i could have imagined. same thing happened on christmas. it was like i couldn't accept he was gone\n\nthat following april, in 2018, my grandmother passed away. that was more devastating for my mother more then anything, stacy and i were there for her. that following holiday season, hardly anyone showed up. it was really disappointing to my mother, but we were together and that's really all that mattered. i still sat outside, with my pops' memory.\n\nmay 2019 my mother had a major stroke that put her permanently into a nursing facility. she lost her ability to speak, and can't move her right side at all. this hit me harder than a bullet. for months now i have changed. changed into this broken man that can't see a future. everyday it just seems to get worse, and have thought of opting out.\n\nthis holiday season was non existent, and nobody came. this house is a empty bottle of what it used to be. echoed memories of seasons past haunt this place. we decided to go over to my fiancee's family's house for christmas this year, and seemed like a good idea at first. when i got there, i just felt like a burden, and not welcomed. so i left and just came back to this empty house and watched tv. \n\nthe pain of not having family, and the feeling of being alone is terrible. there's times that i just start crying and going into dark places. tonight, however, i just kept busy. for some reason i wanted to journal a bit, and then decided to go into reddit, and found this place. figured it might be a good place to vent.\n\nwith the current support system i have, i'll manage i believe. but knowing if it isn't enough, i can come here, and for that, thank you. and thank you for giving my situation a read. \n\ni hope everyone else here made it through the holidays as well.\n\nedmond~",
+                "label": "1"
+            },
+            {
+                "text": "is this a bad situation so my ex contacted me and we been talking a lot recently (about a week) and got along great and i noticed she changed a lot and i think i have feelings for her again. we were talking the other night and we both agreed that if we started dating now instead of when we originally did we would be in a much better situation and we both knew what we did wrong and could like do better in a relationship if we got back together and she gave off some vibes that she likes me but i’m not 100% sure",
+                "label": "0"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_severity",
+        "file": "data\\downstream\\depression_severity\\gaurkumarsoni_Depression_Severity_Dataset\\test.jsonl",
+        "dataset_name": "gaurkumarsoni_Depression_Severity_Dataset",
+        "filename": "test.jsonl",
+        "rows": 356,
+        "columns": 2,
+        "column_names": [
+            "text",
+            "label"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "text": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 356
+            },
+            "label": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 4
+            }
+        },
+        "possible_text_columns": [
+            "text",
+            "label"
+        ],
+        "text_statistics": {
+            "text": {
+                "average_characters": 436.10674157303373,
+                "median_characters": 407.0,
+                "minimum_characters": 32,
+                "maximum_characters": 1263,
+                "average_words": 83.26685393258427,
+                "median_words": 79.0,
+                "empty_strings": 0
+            },
+            "label": {
+                "average_characters": 6.817415730337078,
+                "median_characters": 7.0,
+                "minimum_characters": 4,
+                "maximum_characters": 8,
+                "average_words": 1.0,
+                "median_words": 1.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "label"
+        ],
+        "label_distributions": {
+            "label": {
+                "unique_values": 4,
+                "distribution": {
+                    "minimum": 273,
+                    "moderate": 31,
+                    "severe": 30,
+                    "mild": 22
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 0,
+            "text_column_duplicates": {
+                "text": 0,
+                "label": 352
+            }
+        },
+        "samples": [
+            {
+                "text": "i don’t bother with people and frequently ghost them or cancel plans last minute whereas before i was a very loving and sociable person. i generally don’t trust anybody, and i fret that people i am very close to are secretly horrid and manipulative and going to stab me in the back. so basically, my reactions to the world have regressed back to as if i were still there and interacting with those people. all this began to develop months after i left that bad situation. for ages i was normal.",
+                "label": "minimum"
+            },
+            {
+                "text": "I've always hated nail files. Somehow that's a part of this. God. I'm confused by it all. It's a feeling to recall it that I've carried my whole life but never understood like a cloud.",
+                "label": "minimum"
+            },
+            {
+                "text": "The current study explores the experience of young adults aged 18 - 40 years who have previously been in foster care or had involvement with the Department of Child Safety/Protection and remained with their biological family. If you have a spare 10 - 25 minutes and are willing to participate it would be greatly appreciated. Please click on the link below for more information around how the process works and how your confidentiality will be protected. Thank you kindly for your assistance, as your experience will be valuable in guiding research and clinical interventions for those in the foster care system. <url>",
+                "label": "minimum"
+            },
+            {
+                "text": "It’s only happened 3/4 times recently but I’ve been putting off having sex and I’m constantly worried that my girlfriend doesn’t think I’m into her or that I’m losing interest, and so on. I’ve only just mentioned to her that I might be struggling with some form of anxiety. It’s a vicious circle at the moment. It’s almost as if I can’t relax and if I have nothing to worry about I create something to worry about. What do you guys think?",
+                "label": "mild"
+            },
+            {
+                "text": "&#x200B; Here are the skills you don't realize you have, that you can use to succeed tomorrow. &#x200B; Now, maybe you already know that you have certain skills that not many people have, but you view them as negative? Because it's what happened to you in the past that made you learn certain behaviours and adapt a certain way of thinking?",
+                "label": "minimum"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_severity",
+        "file": "data\\downstream\\depression_severity\\gaurkumarsoni_Depression_Severity_Dataset\\train.jsonl",
+        "dataset_name": "gaurkumarsoni_Depression_Severity_Dataset",
+        "filename": "train.jsonl",
+        "rows": 2842,
+        "columns": 2,
+        "column_names": [
+            "text",
+            "label"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "text": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 2827
+            },
+            "label": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 4
+            }
+        },
+        "possible_text_columns": [
+            "text",
+            "label"
+        ],
+        "text_statistics": {
+            "text": {
+                "average_characters": 447.9595355383533,
+                "median_characters": 421.0,
+                "minimum_characters": 6,
+                "maximum_characters": 1639,
+                "average_words": 85.65939479239972,
+                "median_words": 80.0,
+                "empty_strings": 0
+            },
+            "label": {
+                "average_characters": 6.7899366643209005,
+                "median_characters": 7.0,
+                "minimum_characters": 4,
+                "maximum_characters": 8,
+                "average_words": 1.0,
+                "median_words": 1.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "label"
+        ],
+        "label_distributions": {
+            "label": {
+                "unique_values": 4,
+                "distribution": {
+                    "minimum": 2063,
+                    "moderate": 323,
+                    "mild": 232,
+                    "severe": 224
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 14,
+            "text_column_duplicates": {
+                "text": 15,
+                "label": 2838
+            }
+        },
+        "samples": [
+            {
+                "text": "so i finally got tired of being anxious and depressed, crying daily, not leaving the house a few months ago and decided it was time to see a doctor again. I would only leave to work, and couldnt hold a job very long due to the anxiety(eventually stop going after successfully alienating myself from everyone) and went to see a psychiatrist. He started me on 40mg of fluoxetine and 50mg atenolol a day with 1mg lorazepam 3x daily as needed. I averaged about 2 of the lorazepam a day, some days 3 some days 1 or even 0, and 1 time i took 4(christmas with the family, not all at once but over the course of the evening) I went back after about 2 and a half months and he increased my atenolol to 100mg and switched me to .5mg alprazolam 1x a day(from the past i knew this wouldnt be an effective dose but he wouldnt listen) For the 2 and a half months i felt like i was leading a normal life, doing well in school, seeing friends again, working, going on dates(have a girlfriend who understands my anxiety and we met when  i was drinking to deal with it so this is the worst shes ever seen me and wants me to find a new doctor) interacting with my family and not hiding in my room all day. With the switch to xanax ive gone back to my old ways of hiding away, crying, not eating, and have almsot purchased cigarettes again(quit smoking about 10 months ago).",
+                "label": "mild"
+            },
+            {
+                "text": "My best friend died last year, of a rare type of bacteria that killed him very quickly, a contagious disease. He was a year younger than me. I am still relatively young but also starting to get old, my age is in between somewhere. I can feel the medicine starting to work and I am not as anxious now. I have been typing for over half an hour.",
+                "label": "minimum"
+            },
+            {
+                "text": "And I'll get an intense feeling of impending doom. It lasts for less than a minute and then I'll fall back asleep. It usually happens during naps. I thought it was a seizure when it first happened. Has this happened to anyone else?",
+                "label": "moderate"
+            },
+            {
+                "text": "I am employed full time. I have money, but I am trying to put all my money (minus transit pass, medication, and toiletries) towards an accelerated debt re-payment plan and get debt free by spring  so I can get a lease. I need affordable options. What are some healthy things I can eat that are cost effective when you don't have access to a fridge? I  have a small locker at work.",
+                "label": "minimum"
+            },
+            {
+                "text": "So I've had PTSD a few years now, coming up on a decade as of December 2018, and in the last year or so I've undergone a lot of change, for the best. I figured since I've found these things to be very important in my fight against this, that I'd share them here. First thing first is to mention therapy. You've got to do it, and it's going to fucking hurt. Medication is also important if you need it.",
+                "label": "minimum"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_severity",
+        "file": "data\\downstream\\depression_severity\\gaurkumarsoni_Depression_Severity_Dataset\\validation.jsonl",
+        "dataset_name": "gaurkumarsoni_Depression_Severity_Dataset",
+        "filename": "validation.jsonl",
+        "rows": 355,
+        "columns": 2,
+        "column_names": [
+            "text",
+            "label"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "text": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 355
+            },
+            "label": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 4
+            }
+        },
+        "possible_text_columns": [
+            "text",
+            "label"
+        ],
+        "text_statistics": {
+            "text": {
+                "average_characters": 456.9464788732394,
+                "median_characters": 431.0,
+                "minimum_characters": 132,
+                "maximum_characters": 1354,
+                "average_words": 87.71830985915493,
+                "median_words": 84.0,
+                "empty_strings": 0
+            },
+            "label": {
+                "average_characters": 6.729577464788733,
+                "median_characters": 7.0,
+                "minimum_characters": 4,
+                "maximum_characters": 8,
+                "average_words": 1.0,
+                "median_words": 1.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "label"
+        ],
+        "label_distributions": {
+            "label": {
+                "unique_values": 4,
+                "distribution": {
+                    "minimum": 251,
+                    "moderate": 40,
+                    "mild": 36,
+                    "severe": 28
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 0,
+            "text_column_duplicates": {
+                "text": 0,
+                "label": 351
+            }
+        },
+        "samples": [
+            {
+                "text": "<url> Story's in the link if interested. All I will say here - thanks for reading and considering, and if there's anything I can do to make this more comfortable on you (answer questions, try to clear up any confusion, etc), I'll do the best I can. One thing I will say, also: I know for the food issue that the food pantry/bank subreddits exist, and will try them if I have to. It's just that I'm trying to put that off for a little if I can.",
+                "label": "minimum"
+            },
+            {
+                "text": "I'm livid....this only proves to me that you can't trust ANYONE not even your friggin therapist. She exploited me...pushing me to do this program wasn't to help me but she  did it for herself to try to get a raise, promotion or something. What should I do? I wrote an email to the administrator but I feel like I need to do more....I want the other participants of this program to be notified IMMEDIATELY that their sessions where they talk about very difficult/painful things, things that they don't like talking about, are being used for training purposes and God knows what else. Update: That asshole “therapist” was in fact promoted after pushing people to do this  dumb and unethical program...People that play dirty and use people get ahead.",
+                "label": "minimum"
+            },
+            {
+                "text": "I didn’t realize before my brother had kids just how high pitch they can get. I don’t have kids nor do I want them. I’m expected to be around them 24/7 and when they’re all losing their shit, all I want to do is crawl into a hole and hide away. I’m constantly on edge because I’m constantly being startled or scared, there’s a lot of yelling and screaming and crying, and it’s only the end of day 3 of a two week vacation. Sorry for the long post, I don’t have anyone to talk to about this until January when I see my therapist next.",
+                "label": "moderate"
+            },
+            {
+                "text": "Ask a local representative for help? What are some steps I can take that I haven't yet? I'm scared, and so .... almost annoyed of dealing with this, he was served a protective order way back in October 2017. Also...how has he repeatedly had so much success with the police? It honestly baffles me, which is why I wonder whether he's paying them off (he told me he'd done this while we were together, although that could've been a fear tactic).",
+                "label": "moderate"
+            },
+            {
+                "text": "Hi everybody, I'm a 22 year old male who has had extreme depression and anxiety issues since I was 12 years old. I was also a competitive swimmer growing up and these issues started flaring up when I was moved into an age group with a very strict and demanding groups. 1.5 hour swimming sessions (4k yards) 6 days a week with a 30 minute dryland practice everyday or every other day, I believe. I had swam maybe one meet before getting placed into this group and was completely overwhelmed.",
+                "label": "mild"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_severity",
+        "file": "data\\downstream\\depression_severity\\jordanfan_depression_severity_all\\test.jsonl",
+        "dataset_name": "jordanfan_depression_severity_all",
+        "filename": "test.jsonl",
+        "rows": 3242,
+        "columns": 3,
+        "column_names": [
+            "text",
+            "labels",
+            "__index_level_0__"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "text": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 3242
+            },
+            "labels": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 4
+            },
+            "__index_level_0__": {
+                "dtype": "int64",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 3242
+            }
+        },
+        "possible_text_columns": [
+            "text",
+            "labels"
+        ],
+        "text_statistics": {
+            "text": {
+                "average_characters": 663.8769278223319,
+                "median_characters": 402.0,
+                "minimum_characters": 4,
+                "maximum_characters": 12304,
+                "average_words": 130.94046884639113,
+                "median_words": 81.0,
+                "empty_strings": 0
+            },
+            "labels": {
+                "average_characters": 5.850709438618137,
+                "median_characters": 6.0,
+                "minimum_characters": 4,
+                "maximum_characters": 8,
+                "average_words": 1.0,
+                "median_words": 1.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "labels"
+        ],
+        "label_distributions": {
+            "labels": {
+                "unique_values": 4,
+                "distribution": {
+                    "severe": 1065,
+                    "mild": 1049,
+                    "minimum": 642,
+                    "moderate": 486
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 0,
+            "text_column_duplicates": {
+                "text": 0,
+                "labels": 3238
+            }
+        },
+        "samples": [
+            {
+                "text": "Three quarters of an answer is better than an answer and a half. Say more by saying less.",
+                "labels": "minimum",
+                "__index_level_0__": "40447"
+            },
+            {
+                "text": "Everyone uses what I offer and then leaves. I have been told, well those people suck, do not worry about them. Then that oerson does it too. But it is not those peoplr. I see others interacting, get included, get asked about. No one thinks about me. No one misses me. I was always the one reaching iut ti the people I knew. No one ever had time for me. So I stopped reaching out to anyone. And no one tried to get a hold of me. No one will miss me. They have proven that. Tired of being disposable",
+                "labels": "severe",
+                "__index_level_0__": "24041"
+            },
+            {
+                "text": "I got arrested, and I've lost all my motivation... need advice : [removed]",
+                "labels": "moderate",
+                "__index_level_0__": "9395"
+            },
+            {
+                "text": "i regret to inform you that i be awake",
+                "labels": "moderate",
+                "__index_level_0__": "35155"
+            },
+            {
+                "text": "I do not know what to do. I have been depressed and anxious for about 6 months now. The last time I was depressed I was a 16 year old kid who was scared about what was to come in life. I cut my wrist when my parents were not home. My brother took me to the hospital. I did not have any friends at the time. I did not talk much with my family either. I somehow picked my self up and started working out and focusing on school. I got better. I was completely out of depression. But it is back now and the working out and focussing on work thing does not work anymore. I am very angry about covid. I only got to stay 6 months away from home in my college where I had full freedom, before it was all stolen away and I had to come back home. My house is comfortable and I have the privilege of privacy in my own room, good food, etc. I had a boyfriend when the pandemic started. We were incredibly close. I loved him more than anything in the world and I know he loved me too. When the pandemic started we were not able to meet. So we texted a lot. We were also horny so we sexted a lot too. The sexts got extreme over a few weeks when one day he made up a sext story about raping me. That scared the shit out of me. I trusted him with anything and everything and this was the last thing I expected from him. I told him that and he apologized but the story kept eating me. If he could think all that then he might do it too? I told myself and him that we love each other and just need some time to get over this. But I could not get over it, I tried to continue loving him but it was gone. I was repulsed by the very touch of him. I had to break up. I started talking to a guy who I used to hook up with. We started hooking up again and we got very close. But the whole staying at home thing was getting the best of me and I became very irritable and I picked on small things and fought a lot. One of those fights got intense and he told me we were done. I could not take it. I could not fathom the thought of being alone again. I did not have any other people who I could be remotely close with. I fought more and begged him and fought more. In one of the fights he told me that he only cared about the sex and everything else was just stupid. That hurt me because I had started to fall for him and I wanted to date him. I cried some more and told myself to stay away. But two days later he texts me asking me to be his girlfriend. He apologized for the things he said and told me that he did not mean any of it. I said yes. we have been dating for a month now and I am not a big fan. He is busy all day with work and gaming at night. He barely texts me and even when he does, there is nothing interesting to talk about. Even if we do manage to find a good topic, it feels like he is fighting with me or he just makes jokes on my expense.All of my college work is online and due to these relationship problems and being cooped up in my room, I have not been able to learn much or do good work. I am only getting mediocre marks and doing work just to get it over with. I have days when I am uncontrollably crying all the time. Today is one such day. I also have anxiety now. it is very new and scary and exhausting. I do not know how to deal with it. A couple of good things happen every now and then but I am never able to appreciate them. I keep crying about how everything sucks in life. I want someone to help me. I want someone to pick me up and tell me it is going to be okay and that they love me. I do not know where I am going with my career either. My family have started to pressure me into getting married and I do not want to ever get married. I have to move out as soon as I graduate which means I need money. I am working as an intern and getting a little bit of money but If I want to move out soon I will have to make so much more money. The depression and anxiety is sucking the life out of me. All my energy is being used up to stay sane and eat and sleep regularly. I have no energy left to be creative with my work. I keep missing my first boyfriend every now and then. I keep having thoughts about going back to him even tho I cannot stand being intimate with him just because we had some very good times together. He made me feel safe and happy until it ended. I want to learn how to be alone and happy. But I keep seeking support and attention. Dating apps are not helping because everyone is way too horny. I have two girlfriends who I talk to every now and then and I have told them everything and they have helped loads. But I cannot seem to be happy. I cannot continue crying to them, it will get very annoying for them. Thank you so much for reading this, I feel better typing all this out but I still have no idea what to do to make myself appreciate whatever is available to me. I tried a couple sessions of therapy which did not help much but I cannot afford more. I have to save money to move out and my family cannot help because they will not understand mental issues.I am trying my best to get into hobbies and work out and socialize with people. I just want to learn to enjoy being alone and have energy to do good work. I also want to have good friendships and relationships. I do not want to die, I want things to get better.If you have any advice as to how to handle myself when I am crying uncontrollably hating everybody and calling myself an ugly stupid piece of shit, please let me know. Thank you :) Everything that is happening is either sad or boring or scary.",
+                "labels": "mild",
+                "__index_level_0__": "20694"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_severity",
+        "file": "data\\downstream\\depression_severity\\jordanfan_depression_severity_all\\train.jsonl",
+        "dataset_name": "jordanfan_depression_severity_all",
+        "filename": "train.jsonl",
+        "rows": 23336,
+        "columns": 3,
+        "column_names": [
+            "text",
+            "labels",
+            "__index_level_0__"
+        ],
+        "missing_values_total": 1,
+        "columns_analysis": {
+            "text": {
+                "dtype": "str",
+                "missing": 1,
+                "missing_percentage": 0.0042852245457661985,
+                "unique_values": 23335
+            },
+            "labels": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 4
+            },
+            "__index_level_0__": {
+                "dtype": "int64",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 23336
+            }
+        },
+        "possible_text_columns": [
+            "text",
+            "labels"
+        ],
+        "text_statistics": {
+            "text": {
+                "average_characters": 659.9415923894412,
+                "median_characters": 401.0,
+                "minimum_characters": 0,
+                "maximum_characters": 27390,
+                "average_words": 129.98911552965376,
+                "median_words": 79.0,
+                "empty_strings": 1
+            },
+            "labels": {
+                "average_characters": 5.834418923551594,
+                "median_characters": 6.0,
+                "minimum_characters": 4,
+                "maximum_characters": 8,
+                "average_words": 1.0,
+                "median_words": 1.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "labels"
+        ],
+        "label_distributions": {
+            "labels": {
+                "unique_values": 4,
+                "distribution": {
+                    "severe": 7761,
+                    "mild": 7621,
+                    "minimum": 4530,
+                    "moderate": 3424
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 0,
+            "text_column_duplicates": {
+                "text": 0,
+                "labels": 23332
+            }
+        },
+        "samples": [
+            {
+                "text": "Hi everyone, I'm giving writing a go to try and cope with my PTSD. I was recommended to start a blog on an app called Vocal, you get paid per 1000 views, but that doesn't really matter to me, it'd be a cool bonus though. This blog is for people who need someone to relate to, so maybe they don't feel alone anymore or that they feel as if someone can understand them. I've only started today but any support would be so appreciated, a blog is the only way of helping myself and helping others at the same time, I have one post up at the moment but I'm going to write as many as I can.",
+                "labels": "minimum",
+                "__index_level_0__": "2797"
+            },
+            {
+                "text": "I lack a support system. My mom is dead. My father lives over a thousand miles away and does not care about me. My ex gf left months ago. I now have limited/no friends. Okay now my sad story is over. I do not know what to do. I thought making money and working hard would make me happy and make the people around me happy. Hint: it does not. I guess I am lonely. I want to have someone in my life that will talk to me and care about me. I want to care about them. I guess I want to have a purpose or someone to share life with. Today I watched the sunset. I wish I had someone to share that with. I start to think the world is better without me and what is the point? All I have now is my career. I admit I probably pushed others away or did not understand their problems. Now I am alone. Now I am sad. :( I fear I am becoming depressed (Male 26)",
+                "labels": "mild",
+                "__index_level_0__": "21250"
+            },
+            {
+                "text": "Like I am missing something When I have no will to live it feels like there is a hole in my heart",
+                "labels": "severe",
+                "__index_level_0__": "23610"
+            },
+            {
+                "text": "I used to be very passionate about helping people. I had so much optimism and good will in me, knowing that I am not an expert I still hoped that I could cheer people up. I remeber trying to put words together so they would not sound cheesy but also be understanding. Sometimes you do not know what to say. What could you anwser to a question like \"what is the point of it all if we are going to die anyway?\"? At first, you get stunned. But then you say that life has it is good sides and bad times make us appreciate them more amd we should use the one shot we have at life. I remember giving such anwsers almost automatically, without really thinking about it. It seemed obvious, right?&amp;#x200B;Flashback to now, I had a suicide attempt 3 months ago and got stuck in a psych ward for a while. I got out by not speaking about my thoughts, I guess doctors thought that if I do not talk about something, I do not think about it. But to be honest, suicide never left my mind. I think about it every day. I want it. I crave it&amp;#x200B;I got results of my end of high school exams. I did very well, far better than I anticipated. The moment I saw the results I realised I hoped they would be awful. That way I would have an excuse and more bravery to end it all I am not sure why I am writing this here. To be honest, attempts at trying to comfort make me sick. I feel like puking every time I see another \"You matter \". Even those of you with the best intentions will be able to write a comment like \"I know it is hard, it will be better. Blah blah blah\" which will make me roll my eyes. Even if someone means well, how can you not get annoyed hearing the same things over and over?&amp;#x200B;In a week I am going to another psych ward. I have exactly 0 faith in it. I have been going to therapy since I was 4, my number of therapists has entered double digits. Truth be told, therapists do not have any magical recepies for fixing you. You hear from them the exactly same bullshit you would see if you googled \"motivational quotes for depressed people\"&amp;#x200B;I guess the only reason why I am writing this is because I cannot really talk about it to my friends. they would mean well and tell me the same things as everyone but I really do not want them to see the type of anger those cheesy lines invoke in me. Tonight I will probably tie and untie nooses out of boredom whishing I had enough courage to try again&amp;#x200B;If for some crazy reason any masochist will decide to comment on that post, I am sorry in advance. I will be very angry and irritated because everything you can say I have heard millions of times. you are better off spending your energy on someone else I used to be a supporter like you guys. it is a lie though",
+                "labels": "severe",
+                "__index_level_0__": "27606"
+            },
+            {
+                "text": "At first, I could still do some short work but by 2015, it was a no go. I applied for SSI and SSDI in Dec, 2015. Denial after denial. I had a lawyer. Final hearing in front of the ALJ was April 3rd, 2018.",
+                "labels": "moderate",
+                "__index_level_0__": "1622"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_severity",
+        "file": "data\\downstream\\depression_severity\\jordanfan_depression_severity_all\\validation.jsonl",
+        "dataset_name": "jordanfan_depression_severity_all",
+        "filename": "validation.jsonl",
+        "rows": 5835,
+        "columns": 3,
+        "column_names": [
+            "text",
+            "labels",
+            "__index_level_0__"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "text": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 5835
+            },
+            "labels": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 4
+            },
+            "__index_level_0__": {
+                "dtype": "int64",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 5835
+            }
+        },
+        "possible_text_columns": [
+            "text",
+            "labels"
+        ],
+        "text_statistics": {
+            "text": {
+                "average_characters": 657.3802913453299,
+                "median_characters": 400.0,
+                "minimum_characters": 1,
+                "maximum_characters": 15757,
+                "average_words": 129.70162810625536,
+                "median_words": 78.0,
+                "empty_strings": 0
+            },
+            "labels": {
+                "average_characters": 5.816795201371037,
+                "median_characters": 6.0,
+                "minimum_characters": 4,
+                "maximum_characters": 8,
+                "average_words": 1.0,
+                "median_words": 1.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "labels"
+        ],
+        "label_distributions": {
+            "labels": {
+                "unique_values": 4,
+                "distribution": {
+                    "mild": 1977,
+                    "severe": 1843,
+                    "minimum": 1145,
+                    "moderate": 870
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 0,
+            "text_column_duplicates": {
+                "text": 0,
+                "labels": 5831
+            }
+        },
+        "samples": [
+            {
+                "text": "Idk what to do I have not been paying attention and its really messing with my mental health. I lie to my parents and say works going fine but its not the truth. I got into a fight a while back in grade 10 decided to leave school. I just feel anxious all the time but I want to do better I am about to fail high school",
+                "labels": "severe",
+                "__index_level_0__": "29908"
+            },
+            {
+                "text": "I finally washed my hair after almost 10 months. The thing that helped was on one day I sat down and untangled my matted hair with my hand as much as I could instead of reaching for the comb directly. It took me an hour. Listening to a podcast helped. The next day I used a comb. I think I did this about twice in those 10 months. it is not some great achievement. But I wanted to record this to remind myself of the hell I have gone through. My brain is such that as I am slowly coming out of the fog I berating mysef for the lost time forgetting that I was heavily depressed. Please be kind towards yourself everyone who is suffering here. tip for tangled hair",
+                "labels": "mild",
+                "__index_level_0__": "21016"
+            },
+            {
+                "text": "Just need to vent this out I guess, but was also wondering if anyone here can relate.A few years ago I was suicidal, and NEARLY followed through, but I convinced myself not to. I was in school at the time and hated it, so I wanted to see what life had to offer afterwards. Now I wish Id done it. I am in this weird place where I think about death and dying every day, but I lack the willpower to actually do it. I think about my brother, and what I could be missing out on, I wonder if there is something waiting out there for me that I do not want to miss.I wish i did not care. I wish I saw no brightness in my future, and I wish I was numb enough to end my life. But I am not, and so, I am stuck. I wish I was actively suicidal",
+                "labels": "mild",
+                "__index_level_0__": "13737"
+            },
+            {
+                "text": "I have wanted to disappear for most of my existence. I craved a time when I did not feel that way for so long that I do not remember most of what happened in the meantime. Every year the trauma of my existence is compounded and more cemented and the good times become a distant forced recollection. I do not want to die, I just do not want to live with mental illness and I do not get a choice in the matter. I am just supposed to accept and make the best of it because life is a gift. I wish I could give this shit away. Trade my 90+ years of shit for someone is 20 years of bliss. I would rather beg for life than for death. The worst part about it is the forced existence at the hands of those who mean well but will never understand. I am so tired of climbing out of a fucking hole that gets deeper and darker every time I am there. I am so tired of people comparing my value to my accolades like that changes how fucking hard it is to exists. I used to feel all alone, it was easier then. Now it is my value to others that is suppose to make my suffering worthwhile. I hate having people to care about and all the social hoops I have to jump through to maintain my needs. I do not think people get it at all. When you are so removed from the constant barrage of suicidal ideation how can you. I do not WANT TO FUCKING DIE. that is not the problem. I just do not want to suffer. If my therapist points that out to me one more time as if that makes it somehow better I am going to lose my shit. What is the difference between wanting to be pain-free without a cure for your pain and wanting to die? Sure, they are not the same but they are eerily similar. it is just fucking semantics. I would really like to see where this shit goes in 30 years. I would like to be a centenarian and make it to 2100. I would like to be sane when I get there. it is just so fucking hard to imagine that there will ever be a good chunk of time where I would actually like to be present in the meantime. If you made it this far, thanks for reading. Please do not give me a pep talk. I just wanted a safe place to put this. The worst part about being suicidal",
+                "labels": "severe",
+                "__index_level_0__": "29550"
+            },
+            {
+                "text": "Update: It's 9:51 PM. I've finished all of NGNL - Season 1... but not my paper. 😭  https://t.co/ozQytaPAmW",
+                "labels": "minimum",
+                "__index_level_0__": "40299"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_severity",
+        "file": "data\\downstream\\depression_severity\\paper_Luyen_Sang_Depression_Severity_Dataset_pred\\test.jsonl",
+        "dataset_name": "paper_Luyen_Sang_Depression_Severity_Dataset_pred",
+        "filename": "test.jsonl",
+        "rows": 356,
+        "columns": 4,
+        "column_names": [
+            "text",
+            "label",
+            "token_length",
+            "pred"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "text": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 356
+            },
+            "label": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 4
+            },
+            "token_length": {
+                "dtype": "int64",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 131
+            },
+            "pred": {
+                "dtype": "int64",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 2
+            }
+        },
+        "possible_text_columns": [
+            "text",
+            "label"
+        ],
+        "text_statistics": {
+            "text": {
+                "average_characters": 436.10674157303373,
+                "median_characters": 407.0,
+                "minimum_characters": 32,
+                "maximum_characters": 1263,
+                "average_words": 83.26685393258427,
+                "median_words": 79.0,
+                "empty_strings": 0
+            },
+            "label": {
+                "average_characters": 6.817415730337078,
+                "median_characters": 7.0,
+                "minimum_characters": 4,
+                "maximum_characters": 8,
+                "average_words": 1.0,
+                "median_words": 1.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "label"
+        ],
+        "label_distributions": {
+            "label": {
+                "unique_values": 4,
+                "distribution": {
+                    "minimum": 273,
+                    "moderate": 31,
+                    "severe": 30,
+                    "mild": 22
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 0,
+            "text_column_duplicates": {
+                "text": 0,
+                "label": 352
+            }
+        },
+        "samples": [
+            {
+                "text": "<url> Resume: <url> Thank you! !",
+                "label": "minimum",
+                "token_length": "12",
+                "pred": "0"
+            },
+            {
+                "text": "Nevermind, turning it up loud. Drown everything else out. Bump. Bump. Bump.",
+                "label": "minimum",
+                "token_length": "23",
+                "pred": "1"
+            },
+            {
+                "text": "3. Not wanting it to happen So.... Just drunk? ... Or dissociation? Is there a way to tell?",
+                "label": "minimum",
+                "token_length": "24",
+                "pred": "0"
+            },
+            {
+                "text": "idk why I'm doing this. I guess I just am. Maybe it will help someone else. IDK... <url>",
+                "label": "minimum",
+                "token_length": "27",
+                "pred": "0"
+            },
+            {
+                "text": "any way. I'll do the procedure. I always do. cheers if you read this. I'm just saying my frustrations out into the void.",
+                "label": "minimum",
+                "token_length": "30",
+                "pred": "0"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_severity",
+        "file": "data\\downstream\\depression_severity\\paper_Luyen_Sang_Depression_Severity_Dataset_pred\\validation.jsonl",
+        "dataset_name": "paper_Luyen_Sang_Depression_Severity_Dataset_pred",
+        "filename": "validation.jsonl",
+        "rows": 355,
+        "columns": 4,
+        "column_names": [
+            "text",
+            "label",
+            "token_length",
+            "pred"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "text": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 355
+            },
+            "label": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 4
+            },
+            "token_length": {
+                "dtype": "int64",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 124
+            },
+            "pred": {
+                "dtype": "int64",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 2
+            }
+        },
+        "possible_text_columns": [
+            "text",
+            "label"
+        ],
+        "text_statistics": {
+            "text": {
+                "average_characters": 456.9464788732394,
+                "median_characters": 431.0,
+                "minimum_characters": 132,
+                "maximum_characters": 1354,
+                "average_words": 87.71830985915493,
+                "median_words": 84.0,
+                "empty_strings": 0
+            },
+            "label": {
+                "average_characters": 6.729577464788733,
+                "median_characters": 7.0,
+                "minimum_characters": 4,
+                "maximum_characters": 8,
+                "average_words": 1.0,
+                "median_words": 1.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "label"
+        ],
+        "label_distributions": {
+            "label": {
+                "unique_values": 4,
+                "distribution": {
+                    "minimum": 251,
+                    "moderate": 40,
+                    "mild": 36,
+                    "severe": 28
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 0,
+            "text_column_duplicates": {
+                "text": 0,
+                "label": 351
+            }
+        },
+        "samples": [
+            {
+                "text": "One night, early, early into this, we were kind of flirting. He suggested we shower together. I was scared. Uncomfortable. Not sure.",
+                "label": "minimum",
+                "token_length": "32",
+                "pred": "0"
+            },
+            {
+                "text": "I need to see that list. I can not make a decision based on evidence I can not see. Please include that list as evidence. I very much want to see it. **",
+                "label": "minimum",
+                "token_length": "37",
+                "pred": "1"
+            },
+            {
+                "text": "I ask out of hope that someone will understand the situation. Its temporary but greatly needed right now/  Thanks guys ! 85301 <url> prime pantry-  <url>",
+                "label": "minimum",
+                "token_length": "40",
+                "pred": "0"
+            },
+            {
+                "text": "My wrists start to itch. My bruises from rock climbing and martial arts remind me of other, past bruises. Nightmares. I had such a fucking nightmare last night. Nightmare on top of nightmare.",
+                "label": "minimum",
+                "token_length": "40",
+                "pred": "1"
+            },
+            {
+                "text": "Holy crap, this is long. Migraine ramble. Thanks to any who have read all of this. I can give verification of my claims to anyone who needs it. (EDITED TO ADD: wishlist link above.)",
+                "label": "minimum",
+                "token_length": "46",
+                "pred": "1"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_severity",
+        "file": "data\\downstream\\depression_severity\\siyangliu_Depression_Severity_Dataset\\test.jsonl",
+        "dataset_name": "siyangliu_Depression_Severity_Dataset",
+        "filename": "test.jsonl",
+        "rows": 356,
+        "columns": 2,
+        "column_names": [
+            "text",
+            "label"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "text": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 356
+            },
+            "label": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 4
+            }
+        },
+        "possible_text_columns": [
+            "text",
+            "label"
+        ],
+        "text_statistics": {
+            "text": {
+                "average_characters": 436.10674157303373,
+                "median_characters": 407.0,
+                "minimum_characters": 32,
+                "maximum_characters": 1263,
+                "average_words": 83.26685393258427,
+                "median_words": 79.0,
+                "empty_strings": 0
+            },
+            "label": {
+                "average_characters": 6.817415730337078,
+                "median_characters": 7.0,
+                "minimum_characters": 4,
+                "maximum_characters": 8,
+                "average_words": 1.0,
+                "median_words": 1.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "label"
+        ],
+        "label_distributions": {
+            "label": {
+                "unique_values": 4,
+                "distribution": {
+                    "minimum": 273,
+                    "moderate": 31,
+                    "severe": 30,
+                    "mild": 22
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 0,
+            "text_column_duplicates": {
+                "text": 0,
+                "label": 352
+            }
+        },
+        "samples": [
+            {
+                "text": "i don’t bother with people and frequently ghost them or cancel plans last minute whereas before i was a very loving and sociable person. i generally don’t trust anybody, and i fret that people i am very close to are secretly horrid and manipulative and going to stab me in the back. so basically, my reactions to the world have regressed back to as if i were still there and interacting with those people. all this began to develop months after i left that bad situation. for ages i was normal.",
+                "label": "minimum"
+            },
+            {
+                "text": "I've always hated nail files. Somehow that's a part of this. God. I'm confused by it all. It's a feeling to recall it that I've carried my whole life but never understood like a cloud.",
+                "label": "minimum"
+            },
+            {
+                "text": "The current study explores the experience of young adults aged 18 - 40 years who have previously been in foster care or had involvement with the Department of Child Safety/Protection and remained with their biological family. If you have a spare 10 - 25 minutes and are willing to participate it would be greatly appreciated. Please click on the link below for more information around how the process works and how your confidentiality will be protected. Thank you kindly for your assistance, as your experience will be valuable in guiding research and clinical interventions for those in the foster care system. <url>",
+                "label": "minimum"
+            },
+            {
+                "text": "It’s only happened 3/4 times recently but I’ve been putting off having sex and I’m constantly worried that my girlfriend doesn’t think I’m into her or that I’m losing interest, and so on. I’ve only just mentioned to her that I might be struggling with some form of anxiety. It’s a vicious circle at the moment. It’s almost as if I can’t relax and if I have nothing to worry about I create something to worry about. What do you guys think?",
+                "label": "mild"
+            },
+            {
+                "text": "&#x200B; Here are the skills you don't realize you have, that you can use to succeed tomorrow. &#x200B; Now, maybe you already know that you have certain skills that not many people have, but you view them as negative? Because it's what happened to you in the past that made you learn certain behaviours and adapt a certain way of thinking?",
+                "label": "minimum"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_severity",
+        "file": "data\\downstream\\depression_severity\\siyangliu_Depression_Severity_Dataset\\train.jsonl",
+        "dataset_name": "siyangliu_Depression_Severity_Dataset",
+        "filename": "train.jsonl",
+        "rows": 2842,
+        "columns": 2,
+        "column_names": [
+            "text",
+            "label"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "text": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 2827
+            },
+            "label": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 4
+            }
+        },
+        "possible_text_columns": [
+            "text",
+            "label"
+        ],
+        "text_statistics": {
+            "text": {
+                "average_characters": 447.9595355383533,
+                "median_characters": 421.0,
+                "minimum_characters": 6,
+                "maximum_characters": 1639,
+                "average_words": 85.65939479239972,
+                "median_words": 80.0,
+                "empty_strings": 0
+            },
+            "label": {
+                "average_characters": 6.7899366643209005,
+                "median_characters": 7.0,
+                "minimum_characters": 4,
+                "maximum_characters": 8,
+                "average_words": 1.0,
+                "median_words": 1.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "label"
+        ],
+        "label_distributions": {
+            "label": {
+                "unique_values": 4,
+                "distribution": {
+                    "minimum": 2063,
+                    "moderate": 323,
+                    "mild": 232,
+                    "severe": 224
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 14,
+            "text_column_duplicates": {
+                "text": 15,
+                "label": 2838
+            }
+        },
+        "samples": [
+            {
+                "text": "so i finally got tired of being anxious and depressed, crying daily, not leaving the house a few months ago and decided it was time to see a doctor again. I would only leave to work, and couldnt hold a job very long due to the anxiety(eventually stop going after successfully alienating myself from everyone) and went to see a psychiatrist. He started me on 40mg of fluoxetine and 50mg atenolol a day with 1mg lorazepam 3x daily as needed. I averaged about 2 of the lorazepam a day, some days 3 some days 1 or even 0, and 1 time i took 4(christmas with the family, not all at once but over the course of the evening) I went back after about 2 and a half months and he increased my atenolol to 100mg and switched me to .5mg alprazolam 1x a day(from the past i knew this wouldnt be an effective dose but he wouldnt listen) For the 2 and a half months i felt like i was leading a normal life, doing well in school, seeing friends again, working, going on dates(have a girlfriend who understands my anxiety and we met when  i was drinking to deal with it so this is the worst shes ever seen me and wants me to find a new doctor) interacting with my family and not hiding in my room all day. With the switch to xanax ive gone back to my old ways of hiding away, crying, not eating, and have almsot purchased cigarettes again(quit smoking about 10 months ago).",
+                "label": "mild"
+            },
+            {
+                "text": "My best friend died last year, of a rare type of bacteria that killed him very quickly, a contagious disease. He was a year younger than me. I am still relatively young but also starting to get old, my age is in between somewhere. I can feel the medicine starting to work and I am not as anxious now. I have been typing for over half an hour.",
+                "label": "minimum"
+            },
+            {
+                "text": "And I'll get an intense feeling of impending doom. It lasts for less than a minute and then I'll fall back asleep. It usually happens during naps. I thought it was a seizure when it first happened. Has this happened to anyone else?",
+                "label": "moderate"
+            },
+            {
+                "text": "I am employed full time. I have money, but I am trying to put all my money (minus transit pass, medication, and toiletries) towards an accelerated debt re-payment plan and get debt free by spring  so I can get a lease. I need affordable options. What are some healthy things I can eat that are cost effective when you don't have access to a fridge? I  have a small locker at work.",
+                "label": "minimum"
+            },
+            {
+                "text": "So I've had PTSD a few years now, coming up on a decade as of December 2018, and in the last year or so I've undergone a lot of change, for the best. I figured since I've found these things to be very important in my fight against this, that I'd share them here. First thing first is to mention therapy. You've got to do it, and it's going to fucking hurt. Medication is also important if you need it.",
+                "label": "minimum"
+            }
+        ]
+    },
+    {
+        "status": "success",
+        "category": "depression_severity",
+        "file": "data\\downstream\\depression_severity\\siyangliu_Depression_Severity_Dataset\\validation.jsonl",
+        "dataset_name": "siyangliu_Depression_Severity_Dataset",
+        "filename": "validation.jsonl",
+        "rows": 355,
+        "columns": 2,
+        "column_names": [
+            "text",
+            "label"
+        ],
+        "missing_values_total": 0,
+        "columns_analysis": {
+            "text": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 355
+            },
+            "label": {
+                "dtype": "str",
+                "missing": 0,
+                "missing_percentage": 0.0,
+                "unique_values": 4
+            }
+        },
+        "possible_text_columns": [
+            "text",
+            "label"
+        ],
+        "text_statistics": {
+            "text": {
+                "average_characters": 456.9464788732394,
+                "median_characters": 431.0,
+                "minimum_characters": 132,
+                "maximum_characters": 1354,
+                "average_words": 87.71830985915493,
+                "median_words": 84.0,
+                "empty_strings": 0
+            },
+            "label": {
+                "average_characters": 6.729577464788733,
+                "median_characters": 7.0,
+                "minimum_characters": 4,
+                "maximum_characters": 8,
+                "average_words": 1.0,
+                "median_words": 1.0,
+                "empty_strings": 0
+            }
+        },
+        "possible_label_columns": [
+            "label"
+        ],
+        "label_distributions": {
+            "label": {
+                "unique_values": 4,
+                "distribution": {
+                    "minimum": 251,
+                    "moderate": 40,
+                    "mild": 36,
+                    "severe": 28
+                }
+            }
+        },
+        "duplicates": {
+            "duplicate_rows": 0,
+            "text_column_duplicates": {
+                "text": 0,
+                "label": 351
+            }
+        },
+        "samples": [
+            {
+                "text": "<url> Story's in the link if interested. All I will say here - thanks for reading and considering, and if there's anything I can do to make this more comfortable on you (answer questions, try to clear up any confusion, etc), I'll do the best I can. One thing I will say, also: I know for the food issue that the food pantry/bank subreddits exist, and will try them if I have to. It's just that I'm trying to put that off for a little if I can.",
+                "label": "minimum"
+            },
+            {
+                "text": "I'm livid....this only proves to me that you can't trust ANYONE not even your friggin therapist. She exploited me...pushing me to do this program wasn't to help me but she  did it for herself to try to get a raise, promotion or something. What should I do? I wrote an email to the administrator but I feel like I need to do more....I want the other participants of this program to be notified IMMEDIATELY that their sessions where they talk about very difficult/painful things, things that they don't like talking about, are being used for training purposes and God knows what else. Update: That asshole “therapist” was in fact promoted after pushing people to do this  dumb and unethical program...People that play dirty and use people get ahead.",
+                "label": "minimum"
+            },
+            {
+                "text": "I didn’t realize before my brother had kids just how high pitch they can get. I don’t have kids nor do I want them. I’m expected to be around them 24/7 and when they’re all losing their shit, all I want to do is crawl into a hole and hide away. I’m constantly on edge because I’m constantly being startled or scared, there’s a lot of yelling and screaming and crying, and it’s only the end of day 3 of a two week vacation. Sorry for the long post, I don’t have anyone to talk to about this until January when I see my therapist next.",
+                "label": "moderate"
+            },
+            {
+                "text": "Ask a local representative for help? What are some steps I can take that I haven't yet? I'm scared, and so .... almost annoyed of dealing with this, he was served a protective order way back in October 2017. Also...how has he repeatedly had so much success with the police? It honestly baffles me, which is why I wonder whether he's paying them off (he told me he'd done this while we were together, although that could've been a fear tactic).",
+                "label": "moderate"
+            },
+            {
+                "text": "Hi everybody, I'm a 22 year old male who has had extreme depression and anxiety issues since I was 12 years old. I was also a competitive swimmer growing up and these issues started flaring up when I was moved into an age group with a very strict and demanding groups. 1.5 hour swimming sessions (4k yards) 6 days a week with a 30 minute dryland practice everyday or every other day, I believe. I had swam maybe one meet before getting placed into this group and was completely overwhelmed.",
+                "label": "mild"
+            }
+        ]
+    }
+]

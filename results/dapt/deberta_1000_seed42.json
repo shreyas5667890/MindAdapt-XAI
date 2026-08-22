@@ -1,0 +1,29 @@
+{
+    "project": "MindAdapt-XAI",
+    "model": "microsoft/deberta-v3-base",
+    "timestamp": "2026-08-22T14:23:08.925770",
+    "training_samples": 1000,
+    "validation_samples": 1000,
+    "learning_rate": 1e-05,
+    "mlm_probability": 0.15,
+    "train_batch_size": 4,
+    "gradient_accumulation_steps": 4,
+    "effective_batch_size": 16,
+    "bf16": true,
+    "fp16": false,
+    "initial_loss": 16.273727416992188,
+    "final_loss": 8.214278221130371,
+    "initial_perplexity": 11683958.808158873,
+    "final_perplexity": 3693.3095095531853,
+    "loss_improvement": 8.059449195861816,
+    "perplexity_reduction_percent": 99.96838991329741,
+    "training_metrics": {
+        "train_runtime": 54.5566,
+        "train_samples_per_second": 18.33,
+        "train_steps_per_second": 1.155,
+        "total_flos": 0.0,
+        "train_loss": 36.39560081845238,
+        "epoch": 1.0
+    },
+    "output_directory": "models\\dapt\\deberta\\1000\\seed42"
+}

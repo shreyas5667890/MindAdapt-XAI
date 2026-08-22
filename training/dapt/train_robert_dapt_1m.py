@@ -218,6 +218,13 @@ def parse_args():
         default=None,
     )
 
+    parser.add_argument(
+        "--resume_from_checkpoint",
+        type=str,
+        default=None,
+
+    )
+
     return parser.parse_args()
 
 
@@ -315,70 +322,48 @@ class DeterministicMLMDataCollator:
             return_tensors="pt",
         )
 
-        input_ids = (
-            batch["input_ids"].clone()
+        # Remove special_tokens_mask from model inputs.
+        # We calculate it ourselves below.
+        batch.pop("special_tokens_mask", None)
+
+        input_ids = batch["input_ids"].clone()
+
+        labels = input_ids.clone()
+
+        special_tokens_mask = torch.zeros_like(
+            input_ids,
+            dtype=torch.bool,
         )
 
-        labels = (
-            input_ids.clone()
-        )
+        for row in range(input_ids.size(0)):
 
-        special_tokens_mask = (
-            torch.zeros_like(
-                input_ids,
+            tokens = input_ids[row].tolist()
+
+            mask = self.tokenizer.get_special_tokens_mask(
+                tokens,
+                already_has_special_tokens=True,
+            )
+
+            special_tokens_mask[row] = torch.tensor(
+                mask,
                 dtype=torch.bool,
             )
-        )
 
-        for row in range(
-            input_ids.size(0)
-        ):
+        labels[special_tokens_mask] = -100
 
-            tokens = (
-                input_ids[row].tolist()
-            )
-
-            mask = (
-                self.tokenizer
-                .get_special_tokens_mask(
-                    tokens,
-                    already_has_special_tokens=True,
-                )
-            )
-
-            special_tokens_mask[row] = (
-                torch.tensor(
-                    mask,
-                    dtype=torch.bool,
-                )
-            )
-
-        labels[
-            special_tokens_mask
-        ] = -100
-
-        if (
-            self.tokenizer.pad_token_id
-            is not None
-        ):
+        if self.tokenizer.pad_token_id is not None:
 
             labels[
-                input_ids
-                == self.tokenizer.pad_token_id
+                input_ids == self.tokenizer.pad_token_id
             ] = -100
 
-        for row in range(
-            input_ids.size(0)
-        ):
+        for row in range(input_ids.size(0)):
 
-            valid_positions = (
-                torch.where(
-                    labels[row] != -100
-                )[0]
-            )
+            valid_positions = torch.where(
+                labels[row] != -100
+            )[0]
 
             if len(valid_positions) == 0:
-
                 continue
 
             num_to_mask = max(
@@ -389,11 +374,9 @@ class DeterministicMLMDataCollator:
                 ),
             )
 
-            selected_positions = (
-                valid_positions[
-                    :num_to_mask
-                ]
-            )
+            selected_positions = valid_positions[
+                :num_to_mask
+            ]
 
             labels[row, :] = -100
 
@@ -408,10 +391,7 @@ class DeterministicMLMDataCollator:
             input_ids[
                 row,
                 selected_positions
-            ] = (
-                self.tokenizer
-                .mask_token_id
-            )
+            ] = self.tokenizer.mask_token_id
 
         batch["input_ids"] = input_ids
 
@@ -842,7 +822,7 @@ def main():
 
         report_to="none",
 
-        remove_unused_columns=False,
+        remove_unused_columns=True,
 
         optim="adamw_torch",
 
@@ -1022,8 +1002,8 @@ def main():
         "\nStarting DAPT training..."
     )
 
-    train_result = (
-        trainer.train()
+    train_result = trainer.train(
+        resume_from_checkpoint=args.resume_from_checkpoint
     )
 
     # ========================================================

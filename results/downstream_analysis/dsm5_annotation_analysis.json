@@ -1,0 +1,596 @@
+{
+    "source_file": "data\\downstream\\dsm5_symptoms\\Jeol0519_redsm5_depression\\redsm5_annotations.csv",
+    "original_annotations": 2058,
+    "original_unique_posts": 1477,
+    "original_unique_sentences": 1896,
+    "target_symptoms": [
+        "DEPRESSED_MOOD",
+        "ANHEDONIA",
+        "APPETITE_CHANGE",
+        "SLEEP_ISSUES",
+        "PSYCHOMOTOR",
+        "FATIGUE",
+        "WORTHLESSNESS",
+        "COGNITIVE_ISSUES",
+        "SUICIDAL_THOUGHTS"
+    ],
+    "excluded_labels": [
+        "SPECIAL_CASE"
+    ],
+    "target_annotations": 1966,
+    "original_symptom_distribution": {
+        "DEPRESSED_MOOD": {
+            "annotations": 491,
+            "percentage": 23.8581
+        },
+        "ANHEDONIA": {
+            "annotations": 209,
+            "percentage": 10.1555
+        },
+        "APPETITE_CHANGE": {
+            "annotations": 70,
+            "percentage": 3.4014
+        },
+        "SLEEP_ISSUES": {
+            "annotations": 166,
+            "percentage": 8.0661
+        },
+        "PSYCHOMOTOR": {
+            "annotations": 52,
+            "percentage": 2.5267
+        },
+        "FATIGUE": {
+            "annotations": 194,
+            "percentage": 9.4266
+        },
+        "WORTHLESSNESS": {
+            "annotations": 459,
+            "percentage": 22.3032
+        },
+        "COGNITIVE_ISSUES": {
+            "annotations": 119,
+            "percentage": 5.7823
+        },
+        "SUICIDAL_THOUGHTS": {
+            "annotations": 206,
+            "percentage": 10.0097
+        }
+    },
+    "status_distribution": {
+        "1": {
+            "count": 1631,
+            "percentage": 79.2517
+        },
+        "0": {
+            "count": 427,
+            "percentage": 20.7483
+        }
+    },
+    "unique_sentences_per_symptom": {
+        "DEPRESSED_MOOD": {
+            "annotations": 491,
+            "unique_sentences": 482,
+            "unique_texts": 468
+        },
+        "ANHEDONIA": {
+            "annotations": 209,
+            "unique_sentences": 187,
+            "unique_texts": 182
+        },
+        "APPETITE_CHANGE": {
+            "annotations": 70,
+            "unique_sentences": 70,
+            "unique_texts": 70
+        },
+        "SLEEP_ISSUES": {
+            "annotations": 166,
+            "unique_sentences": 166,
+            "unique_texts": 165
+        },
+        "PSYCHOMOTOR": {
+            "annotations": 52,
+            "unique_sentences": 52,
+            "unique_texts": 52
+        },
+        "FATIGUE": {
+            "annotations": 194,
+            "unique_sentences": 176,
+            "unique_texts": 170
+        },
+        "WORTHLESSNESS": {
+            "annotations": 459,
+            "unique_sentences": 413,
+            "unique_texts": 404
+        },
+        "COGNITIVE_ISSUES": {
+            "annotations": 119,
+            "unique_sentences": 119,
+            "unique_texts": 111
+        },
+        "SUICIDAL_THOUGHTS": {
+            "annotations": 206,
+            "unique_sentences": 206,
+            "unique_texts": 202
+        }
+    },
+    "multi_symptom_analysis": {
+        "one_symptom_sentences": 1759,
+        "multiple_symptom_sentences": 55,
+        "examples": [
+            {
+                "sentence_id": "s_106_89_25",
+                "symptoms": [
+                    "ANHEDONIA",
+                    "WORTHLESSNESS"
+                ],
+                "sentence_text": "I used to love myself and be proud of things I did, I used to be my friend but I just don't feel that way anymore."
+            },
+            {
+                "sentence_id": "s_1141_150_3",
+                "symptoms": [
+                    "COGNITIVE_ISSUES",
+                    "WORTHLESSNESS"
+                ],
+                "sentence_text": "But on average I find I'm making poor decisions."
+            },
+            {
+                "sentence_id": "s_1194_33_2",
+                "symptoms": [
+                    "DEPRESSED_MOOD",
+                    "PSYCHOMOTOR",
+                    "SLEEP_ISSUES"
+                ],
+                "sentence_text": "i just feel really depressed and anxious and i wanna sleep but im not tired so i cant force myself."
+            },
+            {
+                "sentence_id": "s_1255_294_4",
+                "symptoms": [
+                    "SUICIDAL_THOUGHTS",
+                    "WORTHLESSNESS"
+                ],
+                "sentence_text": "I felt completely and utterly worthless and I couldn't wait to die."
+            },
+            {
+                "sentence_id": "s_1287_337_31",
+                "symptoms": [
+                    "DEPRESSED_MOOD",
+                    "WORTHLESSNESS"
+                ],
+                "sentence_text": "I'm scared I'm becoming a huge failure and disappointment to myself."
+            },
+            {
+                "sentence_id": "s_1404_1139_2",
+                "symptoms": [
+                    "FATIGUE",
+                    "SLEEP_ISSUES"
+                ],
+                "sentence_text": "I sleep about 12 hours per night and I'm STILL exhausted during the day."
+            },
+            {
+                "sentence_id": "s_1404_1269_1",
+                "symptoms": [
+                    "FATIGUE",
+                    "SLEEP_ISSUES"
+                ],
+                "sentence_text": "I sleep 21 hours per night and im still always tired."
+            },
+            {
+                "sentence_id": "s_1404_218_6",
+                "symptoms": [
+                    "SUICIDAL_THOUGHTS",
+                    "WORTHLESSNESS"
+                ],
+                "sentence_text": "I dont want to suicide because I would feel guilty."
+            },
+            {
+                "sentence_id": "s_1404_331_7",
+                "symptoms": [
+                    "ANHEDONIA",
+                    "APPETITE_CHANGE"
+                ],
+                "sentence_text": "I eat the same favorite food but I don't enjoy eating it anymore."
+            },
+            {
+                "sentence_id": "s_1404_820_0",
+                "symptoms": [
+                    "ANHEDONIA",
+                    "DEPRESSED_MOOD"
+                ],
+                "sentence_text": "There is nothing I enjoy in life, and the things I might enjoy are impossibl to achieve."
+            },
+            {
+                "sentence_id": "s_1483_166_1",
+                "symptoms": [
+                    "SUICIDAL_THOUGHTS",
+                    "WORTHLESSNESS"
+                ],
+                "sentence_text": "I fail at my attempts"
+            },
+            {
+                "sentence_id": "s_151_12_8",
+                "symptoms": [
+                    "COGNITIVE_ISSUES",
+                    "WORTHLESSNESS"
+                ],
+                "sentence_text": "I sadly could go on and on of the terrible decisions I made."
+            },
+            {
+                "sentence_id": "s_1551_42_6",
+                "symptoms": [
+                    "DEPRESSED_MOOD",
+                    "WORTHLESSNESS"
+                ],
+                "sentence_text": "I feel so hopeless and helpless most days, loneliness and constantly comparing myself to others doesnt help."
+            },
+            {
+                "sentence_id": "s_1580_37_2",
+                "symptoms": [
+                    "COGNITIVE_ISSUES",
+                    "FATIGUE"
+                ],
+                "sentence_text": "I became lethargic, couldn't focus and constantly tired."
+            },
+            {
+                "sentence_id": "s_1601_1053_14",
+                "symptoms": [
+                    "APPETITE_CHANGE",
+                    "FATIGUE"
+                ],
+                "sentence_text": "I lose my appetite, I lose my motivation and my energy."
+            },
+            {
+                "sentence_id": "s_1601_96_18",
+                "symptoms": [
+                    "ANHEDONIA",
+                    "WORTHLESSNESS"
+                ],
+                "sentence_text": "My social skills then dropped to absolute zero, my self-esteem reached an all-time low, and I slowly started secluding myself."
+            },
+            {
+                "sentence_id": "s_1609_497_10",
+                "symptoms": [
+                    "ANHEDONIA",
+                    "DEPRESSED_MOOD"
+                ],
+                "sentence_text": "I just feel like I'm never going to be happy with performing again."
+            },
+            {
+                "sentence_id": "s_1609_878_25",
+                "symptoms": [
+                    "SUICIDAL_THOUGHTS",
+                    "WORTHLESSNESS"
+                ],
+                "sentence_text": "I had three failed suicide attempts. ("
+            },
+            {
+                "sentence_id": "s_1738_394_3",
+                "symptoms": [
+                    "COGNITIVE_ISSUES",
+                    "FATIGUE"
+                ],
+                "sentence_text": "I constantly lose things, can't manage time, can't focus because I'm in a bad mood much of the time, everything is harder to do because I lack the energy."
+            },
+            {
+                "sentence_id": "s_1749_152_20",
+                "symptoms": [
+                    "COGNITIVE_ISSUES",
+                    "WORTHLESSNESS"
+                ],
+                "sentence_text": "I haven't always made the best decisions in life, but I at least had decisions to make and usually knew which ones were right."
+            }
+        ]
+    },
+    "status_by_symptom": {
+        "DEPRESSED_MOOD": {
+            "positive": 377,
+            "negative": 114,
+            "positive_percentage": 76.7821
+        },
+        "ANHEDONIA": {
+            "positive": 159,
+            "negative": 50,
+            "positive_percentage": 76.0766
+        },
+        "APPETITE_CHANGE": {
+            "positive": 48,
+            "negative": 22,
+            "positive_percentage": 68.5714
+        },
+        "SLEEP_ISSUES": {
+            "positive": 112,
+            "negative": 54,
+            "positive_percentage": 67.4699
+        },
+        "PSYCHOMOTOR": {
+            "positive": 35,
+            "negative": 17,
+            "positive_percentage": 67.3077
+        },
+        "FATIGUE": {
+            "positive": 162,
+            "negative": 32,
+            "positive_percentage": 83.5052
+        },
+        "WORTHLESSNESS": {
+            "positive": 389,
+            "negative": 70,
+            "positive_percentage": 84.7495
+        },
+        "COGNITIVE_ISSUES": {
+            "positive": 63,
+            "negative": 56,
+            "positive_percentage": 52.9412
+        },
+        "SUICIDAL_THOUGHTS": {
+            "positive": 194,
+            "negative": 12,
+            "positive_percentage": 94.1748
+        }
+    },
+    "sentence_label_conflicts": {
+        "conflicting_pairs": 2,
+        "examples": [
+            {
+                "sentence_id": "s_1483_30_2",
+                "symptom": "WORTHLESSNESS",
+                "statuses": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "sentence_id": "s_2958_116_21",
+                "symptom": "ANHEDONIA",
+                "statuses": [
+                    0,
+                    1
+                ]
+            }
+        ]
+    },
+    "duplicate_text_analysis": {
+        "unique_texts": 1767,
+        "repeated_texts": 157,
+        "examples": [
+            {
+                "text": "I just don't know what to do.",
+                "count": 9,
+                "sentence_ids": [
+                    "s_151_524_8",
+                    "s_1839_1210_15",
+                    "s_2130_209_1",
+                    "s_2401_22_5",
+                    "s_2415_142_31",
+                    "s_2448_219_5",
+                    "s_702_1018_14",
+                    "s_897_1238_119",
+                    "s_897_1281_16"
+                ],
+                "symptoms": [
+                    "COGNITIVE_ISSUES"
+                ]
+            },
+            {
+                "text": "I hate myself.",
+                "count": 9,
+                "sentence_ids": [
+                    "s_1404_28_0",
+                    "s_1601_880_7",
+                    "s_1899_295_2",
+                    "s_1978_1068_1",
+                    "s_2006_107_7",
+                    "s_2415_2_8",
+                    "s_356_105_1",
+                    "s_697_348_8",
+                    "s_888_447_2"
+                ],
+                "symptoms": [
+                    "WORTHLESSNESS"
+                ]
+            },
+            {
+                "text": "I wanted to cry.",
+                "count": 5,
+                "sentence_ids": [
+                    "s_1044_58_40",
+                    "s_1581_1025_35",
+                    "s_2338_949_14",
+                    "s_2815_1455_66",
+                    "s_2828_750_2"
+                ],
+                "symptoms": [
+                    "DEPRESSED_MOOD"
+                ]
+            },
+            {
+                "text": "I can't find the energy to do anything anymore.",
+                "count": 4,
+                "sentence_ids": [
+                    "s_2455_120_8",
+                    "s_2455_134_7"
+                ],
+                "symptoms": [
+                    "FATIGUE"
+                ]
+            },
+            {
+                "text": "Im always tired.",
+                "count": 4,
+                "sentence_ids": [
+                    "s_1404_105_22",
+                    "s_1404_316_2"
+                ],
+                "symptoms": [
+                    "FATIGUE"
+                ]
+            },
+            {
+                "text": "Then the fatigue , always always tired, body feels heavy - I have a few energy peaks but generally by 5pm, I just want to sleep or feel like Im waiting to sleep.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_258_598_3"
+                ],
+                "symptoms": [
+                    "FATIGUE",
+                    "SLEEP_ISSUES"
+                ]
+            },
+            {
+                "text": "I feel  worthless, hopeless.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_2415_615_3"
+                ],
+                "symptoms": [
+                    "WORTHLESSNESS"
+                ]
+            },
+            {
+                "text": "I'm scared I'm becoming a huge failure and disappointment to myself.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_1287_337_31"
+                ],
+                "symptoms": [
+                    "DEPRESSED_MOOD",
+                    "WORTHLESSNESS"
+                ]
+            },
+            {
+                "text": "I became lethargic, couldn't focus and constantly tired.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_1580_37_2"
+                ],
+                "symptoms": [
+                    "COGNITIVE_ISSUES",
+                    "FATIGUE"
+                ]
+            },
+            {
+                "text": "I feel worthless in general.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_1933_175_27"
+                ],
+                "symptoms": [
+                    "WORTHLESSNESS"
+                ]
+            },
+            {
+                "text": "I feel like I dont blame myself anymore, but I still feel like a lot of the bad shit that happened to me in the past was gonna happen regardless of the choices I made.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_1551_278_1"
+                ],
+                "symptoms": [
+                    "WORTHLESSNESS"
+                ]
+            },
+            {
+                "text": "I feel so worthless, so empty.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_1483_30_2"
+                ],
+                "symptoms": [
+                    "WORTHLESSNESS"
+                ]
+            },
+            {
+                "text": "I feel exactly the same, I don't enjoy anything anymore and I'm too tired to do anything.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_215_54_3"
+                ],
+                "symptoms": [
+                    "ANHEDONIA",
+                    "FATIGUE"
+                ]
+            },
+            {
+                "text": "There is nothing I enjoy in life, and the things I might enjoy are impossibl to achieve.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_1404_820_0"
+                ],
+                "symptoms": [
+                    "ANHEDONIA",
+                    "DEPRESSED_MOOD"
+                ]
+            },
+            {
+                "text": "i just feel really depressed and anxious and i wanna sleep but im not tired so i cant force myself.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_1194_33_2"
+                ],
+                "symptoms": [
+                    "DEPRESSED_MOOD",
+                    "PSYCHOMOTOR",
+                    "SLEEP_ISSUES"
+                ]
+            },
+            {
+                "text": "I want to succeed, but my low confidence tells me that I'm going to fail.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_481_30_32"
+                ],
+                "symptoms": [
+                    "DEPRESSED_MOOD",
+                    "WORTHLESSNESS"
+                ]
+            },
+            {
+                "text": "Now feeling suicidal and worthless.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_993_582_1"
+                ],
+                "symptoms": [
+                    "SUICIDAL_THOUGHTS",
+                    "WORTHLESSNESS"
+                ]
+            },
+            {
+                "text": "I compare myself to my peers and I feel like Im just getting worse.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_1937_101_6"
+                ],
+                "symptoms": [
+                    "WORTHLESSNESS"
+                ]
+            },
+            {
+                "text": "I feel so worthless right now.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_2080_469_1"
+                ],
+                "symptoms": [
+                    "WORTHLESSNESS"
+                ]
+            },
+            {
+                "text": "I feel depressed, worthless and pathetic.",
+                "count": 3,
+                "sentence_ids": [
+                    "s_2415_194_3"
+                ],
+                "symptoms": [
+                    "DEPRESSED_MOOD",
+                    "WORTHLESSNESS"
+                ]
+            }
+        ]
+    },
+    "post_symptom_coverage": {
+        "1": 1253,
+        "2": 163,
+        "3": 29,
+        "4": 3,
+        "5": 1
+    }
+}

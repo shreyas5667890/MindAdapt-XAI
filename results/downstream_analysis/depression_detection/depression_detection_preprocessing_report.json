@@ -1,0 +1,142 @@
+{
+  "project": "MindAdapt-XAI",
+  "task": "Depression Detection",
+  "random_seed": 42,
+  "target_label_mapping": {
+    "0": "Non-depressed",
+    "1": "Depressed"
+  },
+  "source_file_statistics": [
+    {
+      "dataset": "Jillian_Depression_detection_reddit",
+      "file": "data/downstream/depression_detection/Jillian_Depression_detection_reddit/train.jsonl",
+      "original_records": 6184,
+      "empty_text_records": 0,
+      "invalid_label_records": 0,
+      "records_after_basic_cleaning": 6184,
+      "duplicate_text_rows_removed": 57,
+      "final_records": 6127,
+      "label_distribution": {
+        "0": 3112,
+        "1": 3015
+      }
+    },
+    {
+      "dataset": "Jillian_Depression_detection_reddit",
+      "file": "data/downstream/depression_detection/Jillian_Depression_detection_reddit/test.jsonl",
+      "original_records": 1547,
+      "empty_text_records": 0,
+      "invalid_label_records": 1,
+      "records_after_basic_cleaning": 1546,
+      "duplicate_text_rows_removed": 5,
+      "final_records": 1541,
+      "label_distribution": {
+        "0": 781,
+        "1": 760
+      }
+    },
+    {
+      "dataset": "ShreyaR_DepressionDetection",
+      "file": "data/downstream/depression_detection/ShreyaR_DepressionDetection/train.jsonl",
+      "original_records": 7731,
+      "empty_text_records": 0,
+      "invalid_label_records": 0,
+      "records_after_basic_cleaning": 7731,
+      "duplicate_text_rows_removed": 81,
+      "final_records": 7650,
+      "label_distribution": {
+        "0": 3889,
+        "1": 3761
+      }
+    },
+    {
+      "dataset": "thePixel42_depression_detection",
+      "file": "data/downstream/depression_detection/thePixel42_depression_detection/train.jsonl",
+      "original_records": 140000,
+      "empty_text_records": 0,
+      "invalid_label_records": 0,
+      "records_after_basic_cleaning": 140000,
+      "duplicate_text_rows_removed": 44,
+      "final_records": 139956,
+      "label_distribution": {
+        "0": 70070,
+        "1": 69886
+      }
+    },
+    {
+      "dataset": "thePixel42_depression_detection",
+      "file": "data/downstream/depression_detection/thePixel42_depression_detection/test.jsonl",
+      "original_records": 60000,
+      "empty_text_records": 0,
+      "invalid_label_records": 0,
+      "records_after_basic_cleaning": 60000,
+      "duplicate_text_rows_removed": 6,
+      "final_records": 59994,
+      "label_distribution": {
+        "0": 29888,
+        "1": 30106
+      }
+    },
+    {
+      "dataset": "Moriacrafter_test_DepressionDetection_json",
+      "file": "data/downstream/depression_detection/Moriacrafter_test_DepressionDetection_json/test.jsonl",
+      "original_records": 1546,
+      "empty_text_records": 0,
+      "invalid_label_records": 0,
+      "records_after_basic_cleaning": 1546,
+      "duplicate_text_rows_removed": 5,
+      "final_records": 1541,
+      "label_distribution": {
+        "0": 775,
+        "1": 766
+      }
+    }
+  ],
+  "combined_records_before_global_dedup": 216809,
+  "global_duplicate_records_removed": 9230,
+  "final_unique_records": 207579,
+  "final_class_distribution": {
+    "non_depressed": 103826,
+    "depressed": 103753
+  },
+  "text_statistics": {
+    "average_characters": 732.7439240000193,
+    "median_characters": 326.0,
+    "p95_characters": 2644.0,
+    "p99_characters": 5448.0,
+    "average_words": 139.88479566815525,
+    "median_words": 62.0,
+    "p95_words": 507.0
+  },
+  "split_sizes": {
+    "train": 166063,
+    "validation": 20758,
+    "test": 20758
+  },
+  "split_class_distribution": {
+    "train": {
+      "0": 83061,
+      "1": 83002
+    },
+    "validation": {
+      "0": 10382,
+      "1": 10376
+    },
+    "test": {
+      "0": 10383,
+      "1": 10375
+    }
+  },
+  "leakage_check": {
+    "train_validation_overlap": 0,
+    "train_test_overlap": 0,
+    "validation_test_overlap": 0,
+    "passed": true
+  },
+  "output_files": {
+    "combined": "data\\downstream\\depression_detection\\processed\\depression_detection_all.csv",
+    "train": "data\\downstream\\depression_detection\\processed\\depression_detection_train.csv",
+    "validation": "data\\downstream\\depression_detection\\processed\\depression_detection_validation.csv",
+    "test": "data\\downstream\\depression_detection\\processed\\depression_detection_test.csv"
+  }
+}
