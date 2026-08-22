@@ -44,3 +44,9 @@ Multi-label classification involving 9 symptoms.
 ## XAI
 
 Explainable AI will be used to identify important words/phrases contributing to model predictions.
+
+## FOR DOWNLOADING TOKENIZED DATA 
+hf download Lucifer454545/MindAdapt-XAI-MentalReddit `
+"tokenized/modernbert" `
+--repo-type=dataset `
+--local-dir "D:\Shreyas\MindAdapt-XAI\data\processed\tokenized\modernbert"
