@@ -20,8 +20,9 @@ data/processed/*
 checkpoints/*
 *.pt
 *.pth
-*.bin
+.bin
 *.safetensors
+!models/
 
 # Logs
 logs/
