@@ -70,3 +70,6 @@ hf download Lucifer454545/MindAdapt-XAI-MentalReddit `
 
 ## EXECUTION POLICY BYPASS COMMAND
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+## TRAIN MODERNBERT 1M
+python training\dapt\train_dapt_1m.py --model modernbert --max_train_samples 1000000 --max_validation_samples 1000 --bf16 --learning_rate 1e-5
