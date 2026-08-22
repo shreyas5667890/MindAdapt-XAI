@@ -67,3 +67,6 @@ hf download Lucifer454545/MindAdapt-XAI-MentalReddit `
 7. Only if ALL CHECKS PASS
              ↓
 8. Start 1M ModernBERT DAPT
+
+## EXECUTION POLICY BYPASS COMMAND
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
