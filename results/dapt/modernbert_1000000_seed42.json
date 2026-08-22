@@ -1,0 +1,30 @@
+{
+    "project": "MindAdapt-XAI",
+    "model": "modernbert",
+    "huggingface_model": "answerdotai/ModernBERT-base",
+    "training_samples": 1000000,
+    "validation_samples": 1000,
+    "epochs": 1.0,
+    "learning_rate": 1e-05,
+    "max_length": 512,
+    "mlm_probability": 0.15,
+    "train_batch_size": 16,
+    "gradient_accumulation_steps": 1,
+    "effective_batch_size": 16,
+    "bf16": true,
+    "seed": 42,
+    "initial_loss": 5.0341572761535645,
+    "final_loss": 4.559946060180664,
+    "initial_perplexity": 153.57012086208897,
+    "final_perplexity": 95.57832421348051,
+    "training_metrics": {
+        "train_runtime": 6742.7784,
+        "train_samples_per_second": 148.307,
+        "train_steps_per_second": 9.269,
+        "total_flos": 1.6235545745502413e+17,
+        "train_loss": 1.3868215826072692,
+        "epoch": 1.0
+    },
+    "output_directory": "models\\dapt\\modernbert\\1000000_seed42",
+    "timestamp": "2026-08-22T13:23:45.929526"
+}
