@@ -1,13 +1,14 @@
-import os
+import shutil
 from pathlib import Path
 
-from datasets import load_dataset, load_from_disk
+from datasets import load_dataset
 from transformers import AutoTokenizer
 
 
 # ============================================================
 # MindAdapt-XAI
 # ModernBERT Dataset Tokenization
+# 1,000,000 Training Examples
 # ============================================================
 
 MODEL_ID = "answerdotai/ModernBERT-base"
@@ -34,30 +35,28 @@ OUTPUT_BASE = Path(
     "data/processed/tokenized/modernbert"
 )
 
-TRAIN_OUTPUT = (
-    OUTPUT_BASE / "train"
-)
-
-VALIDATION_OUTPUT = (
-    OUTPUT_BASE / "validation"
-)
+TRAIN_OUTPUT = OUTPUT_BASE / "train"
+VALIDATION_OUTPUT = OUTPUT_BASE / "validation"
 
 # ------------------------------------------------------------
-# TOKENIZATION
+# SETTINGS
 # ------------------------------------------------------------
 
 MAX_LENGTH = 512
 
-# Number of CPU processes.
-# Start with 4 on your college PC.
+# Number of CPU processes
 NUM_PROC = 16
 
-# Number of examples processed by each map call.
+# Examples processed per batch
 BATCH_SIZE = 1000
+
+# IMPORTANT:
+# Only tokenize this many training examples
+MAX_TRAIN_SAMPLES = 1_000_000
 
 
 # ============================================================
-# TOKENIZER
+# MAIN
 # ============================================================
 
 def main():
@@ -67,47 +66,56 @@ def main():
     print("ModernBERT Dataset Tokenization")
     print("=" * 70)
 
-    print(
-        f"\nModel: {MODEL_ID}"
-    )
+    print(f"\nModel: {MODEL_ID}")
+    print(f"Maximum sequence length: {MAX_LENGTH}")
+    print(f"CPU processes: {NUM_PROC}")
+    print(f"Batch size: {BATCH_SIZE}")
+    print(f"Training samples: {MAX_TRAIN_SAMPLES:,}")
 
-    print(
-        f"Maximum sequence length: {MAX_LENGTH}"
-    )
+    # ========================================================
+    # DELETE EXISTING TOKENIZED DATA
+    # ========================================================
 
-    print(
-        f"CPU processes: {NUM_PROC}"
-    )
+    if OUTPUT_BASE.exists():
 
-    print(
-        f"Batch size: {BATCH_SIZE}"
-    )
+        print("\n" + "=" * 70)
+        print("DELETING EXISTING MODERNBERT TOKENIZED DATA")
+        print("=" * 70)
 
-    # --------------------------------------------------------
-    # CREATE OUTPUT DIRECTORIES
-    # --------------------------------------------------------
+        print(f"\nDeleting:")
+        print(OUTPUT_BASE)
 
+        shutil.rmtree(OUTPUT_BASE)
+
+        print("\nExisting ModernBERT tokenized data deleted.")
+
+    else:
+
+        print("\nNo existing ModernBERT tokenized dataset found.")
+
+    # Recreate output directory
     OUTPUT_BASE.mkdir(
         parents=True,
-        exist_ok=True,
+        exist_ok=True
     )
 
     # ========================================================
-    # TOKENIZER
+    # LOAD TOKENIZER
     # ========================================================
 
-    print("\nLoading ModernBERT tokenizer...")
+    print("\n" + "=" * 70)
+    print("LOADING MODERNBERT TOKENIZER")
+    print("=" * 70)
 
     tokenizer = AutoTokenizer.from_pretrained(
         MODEL_ID,
         use_fast=True,
     )
 
-    print("Tokenizer loaded successfully.")
+    print("\nTokenizer loaded successfully.")
 
     print(
-        f"Vocabulary size: "
-        f"{len(tokenizer):,}"
+        f"Vocabulary size: {len(tokenizer):,}"
     )
 
     # ========================================================
@@ -124,7 +132,7 @@ def main():
         )
 
     # ========================================================
-    # TRAIN DATASET
+    # LOAD TRAINING DATA
     # ========================================================
 
     print("\n" + "=" * 70)
@@ -137,8 +145,41 @@ def main():
         split="train",
     )
 
+    total_train = len(train_dataset)
+
     print(
-        f"Training examples: "
+        f"\nTotal training examples available: "
+        f"{total_train:,}"
+    )
+
+    # ========================================================
+    # SELECT 1,000,000 EXAMPLES
+    # ========================================================
+
+    if total_train > MAX_TRAIN_SAMPLES:
+
+        print(
+            f"\nSelecting first "
+            f"{MAX_TRAIN_SAMPLES:,} examples..."
+        )
+
+        train_dataset = train_dataset.select(
+            range(MAX_TRAIN_SAMPLES)
+        )
+
+    else:
+
+        print(
+            "\nDataset contains fewer than "
+            f"{MAX_TRAIN_SAMPLES:,} examples."
+        )
+
+        print(
+            "Using the complete training dataset."
+        )
+
+    print(
+        f"\nTraining examples selected: "
         f"{len(train_dataset):,}"
     )
 
@@ -146,64 +187,59 @@ def main():
     # TOKENIZE TRAINING DATA
     # ========================================================
 
-    if TRAIN_OUTPUT.exists():
+    print("\n" + "=" * 70)
+    print("TOKENIZING TRAINING DATA")
+    print("=" * 70)
 
-        print(
-            "\nWARNING:"
-            "\nTokenized training dataset already exists:"
-        )
+    print(
+        f"\nTokenizing {len(train_dataset):,} examples..."
+    )
 
-        print(
-            TRAIN_OUTPUT
-        )
+    print(
+        "\nThis may take some time depending on CPU speed."
+    )
 
-        print(
-            "\nSkipping training tokenization."
-        )
+    tokenized_train = train_dataset.map(
+        tokenize_function,
+        batched=True,
+        batch_size=BATCH_SIZE,
+        num_proc=NUM_PROC,
+        remove_columns=train_dataset.column_names,
+        desc="Tokenizing ModernBERT training data",
+    )
 
-    else:
+    print(
+        "\nTraining tokenization completed."
+    )
 
-        print("\nTokenizing ENTIRE training dataset...")
-
-        print(
-            "\nThis may take a considerable amount of time."
-        )
-
-        tokenized_train = train_dataset.map(
-            tokenize_function,
-            batched=True,
-            batch_size=BATCH_SIZE,
-            num_proc=NUM_PROC,
-            remove_columns=train_dataset.column_names,
-            desc="Tokenizing ModernBERT training data",
-        )
-
-        print(
-            "\nTraining tokenization completed."
-        )
-
-        print(
-            f"Tokenized training examples: "
-            f"{len(tokenized_train):,}"
-        )
-
-        print(
-            "\nSaving tokenized training dataset..."
-        )
-
-        tokenized_train.save_to_disk(
-            str(TRAIN_OUTPUT)
-        )
-
-        print(
-            f"Saved to:\n{TRAIN_OUTPUT}"
-        )
-
-        # Free memory
-        del tokenized_train
+    print(
+        f"Tokenized training examples: "
+        f"{len(tokenized_train):,}"
+    )
 
     # ========================================================
-    # VALIDATION DATASET
+    # SAVE TRAINING DATA
+    # ========================================================
+
+    print(
+        "\nSaving tokenized training dataset..."
+    )
+
+    tokenized_train.save_to_disk(
+        str(TRAIN_OUTPUT)
+    )
+
+    print(
+        f"\nTraining dataset saved to:"
+        f"\n{TRAIN_OUTPUT}"
+    )
+
+    # Free memory
+    del train_dataset
+    del tokenized_train
+
+    # ========================================================
+    # LOAD VALIDATION DATASET
     # ========================================================
 
     print("\n" + "=" * 70)
@@ -217,7 +253,7 @@ def main():
     )
 
     print(
-        f"Validation examples: "
+        f"\nValidation examples: "
         f"{len(validation_dataset):,}"
     )
 
@@ -225,94 +261,79 @@ def main():
     # TOKENIZE VALIDATION DATA
     # ========================================================
 
-    if VALIDATION_OUTPUT.exists():
+    print("\n" + "=" * 70)
+    print("TOKENIZING VALIDATION DATA")
+    print("=" * 70)
 
-        print(
-            "\nWARNING:"
-            "\nTokenized validation dataset already exists:"
-        )
+    tokenized_validation = validation_dataset.map(
+        tokenize_function,
+        batched=True,
+        batch_size=BATCH_SIZE,
+        num_proc=NUM_PROC,
+        remove_columns=validation_dataset.column_names,
+        desc="Tokenizing ModernBERT validation data",
+    )
 
-        print(
-            VALIDATION_OUTPUT
-        )
+    print(
+        "\nValidation tokenization completed."
+    )
 
-        print(
-            "\nSkipping validation tokenization."
-        )
+    print(
+        f"Tokenized validation examples: "
+        f"{len(tokenized_validation):,}"
+    )
 
-    else:
+    # ========================================================
+    # SAVE VALIDATION DATA
+    # ========================================================
 
-        print(
-            "\nTokenizing ENTIRE validation dataset..."
-        )
+    print(
+        "\nSaving tokenized validation dataset..."
+    )
 
-        tokenized_validation = (
-            validation_dataset.map(
-                tokenize_function,
-                batched=True,
-                batch_size=BATCH_SIZE,
-                num_proc=NUM_PROC,
-                remove_columns=(
-                    validation_dataset.column_names
-                ),
-                desc=(
-                    "Tokenizing ModernBERT validation data"
-                ),
-            )
-        )
+    tokenized_validation.save_to_disk(
+        str(VALIDATION_OUTPUT)
+    )
 
-        print(
-            "\nValidation tokenization completed."
-        )
-
-        print(
-            f"Tokenized validation examples: "
-            f"{len(tokenized_validation):,}"
-        )
-
-        print(
-            "\nSaving tokenized validation dataset..."
-        )
-
-        tokenized_validation.save_to_disk(
-            str(VALIDATION_OUTPUT)
-        )
-
-        print(
-            f"Saved to:\n{VALIDATION_OUTPUT}"
-        )
-
-        del tokenized_validation
+    print(
+        f"\nValidation dataset saved to:"
+        f"\n{VALIDATION_OUTPUT}"
+    )
 
     # ========================================================
     # FINAL CHECK
     # ========================================================
 
     print("\n" + "=" * 70)
-    print("TOKENIZATION COMPLETED")
+    print("MODERNBERT TOKENIZATION COMPLETED")
     print("=" * 70)
 
+    print("\nTraining:")
     print(
-        "\nModernBERT tokenized datasets:"
+        f"  Examples: {MAX_TRAIN_SAMPLES:,}"
     )
 
     print(
-        f"\nTRAIN:"
-        f"\n{TRAIN_OUTPUT}"
+        f"  Location: {TRAIN_OUTPUT}"
+    )
+
+    print("\nValidation:")
+    print(
+        f"  Examples: {len(validation_dataset):,}"
     )
 
     print(
-        f"\nVALIDATION:"
-        f"\n{VALIDATION_OUTPUT}"
+        f"  Location: {VALIDATION_OUTPUT}"
     )
 
-    print(
-        "\nYou can now load these datasets directly"
-        "\nfor DAPT without tokenizing again."
-    )
+    print("\nModernBERT tokenized dataset is ready for DAPT.")
 
     print("\n" + "=" * 70)
 
+
+# ============================================================
+# RUN
+# ============================================================
 
 if __name__ == "__main__":
     main()
