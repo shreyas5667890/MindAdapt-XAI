@@ -50,3 +50,20 @@ hf download Lucifer454545/MindAdapt-XAI-MentalReddit `
 "tokenized/modernbert" `
 --repo-type=dataset `
 --local-dir "D:\Shreyas\MindAdapt-XAI\data\processed\tokenized\modernbert"
+
+## SETUP
+1. Run setup_modernbert.ps1
+             ↓
+2. Open NEW PowerShell
+             ↓
+3. Verify Python 3.11
+             ↓
+4. Verify CUDA / RTX 4090
+             ↓
+5. Copy ModernBERT tokenized dataset
+             ↓
+6. Run check_modernbert.py
+             ↓
+7. Only if ALL CHECKS PASS
+             ↓
+8. Start 1M ModernBERT DAPT
