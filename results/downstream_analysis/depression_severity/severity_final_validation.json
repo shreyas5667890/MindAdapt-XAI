@@ -1,0 +1,243 @@
+{
+  "project": "MindAdapt-XAI",
+  "task": "Depression Severity Prediction",
+  "dataset_sizes": {
+    "all": 32395,
+    "train": 22676,
+    "validation": 3240,
+    "test": 6479
+  },
+  "required_columns": [
+    "text",
+    "severity",
+    "severity_id"
+  ],
+  "expected_labels": {
+    "minimum": 0,
+    "mild": 1,
+    "moderate": 2,
+    "severe": 3
+  },
+  "column_validation": {
+    "All": true,
+    "Train": true,
+    "Validation": true,
+    "Test": true
+  },
+  "missing_values": {
+    "All": {
+      "text": 0,
+      "severity": 0,
+      "severity_id": 0
+    },
+    "Train": {
+      "text": 0,
+      "severity": 0,
+      "severity_id": 0
+    },
+    "Validation": {
+      "text": 0,
+      "severity": 0,
+      "severity_id": 0
+    },
+    "Test": {
+      "text": 0,
+      "severity": 0,
+      "severity_id": 0
+    }
+  },
+  "empty_text": {
+    "All": 0,
+    "Train": 0,
+    "Validation": 0,
+    "Test": 0
+  },
+  "duplicates": {
+    "All": {
+      "unique_texts": 32395,
+      "duplicate_records": 0
+    },
+    "Train": {
+      "unique_texts": 22676,
+      "duplicate_records": 0
+    },
+    "Validation": {
+      "unique_texts": 3240,
+      "duplicate_records": 0
+    },
+    "Test": {
+      "unique_texts": 6479,
+      "duplicate_records": 0
+    }
+  },
+  "label_validation": {
+    "All": {
+      "invalid_severity": 0,
+      "invalid_ids": 0,
+      "mapping_errors": 0
+    },
+    "Train": {
+      "invalid_severity": 0,
+      "invalid_ids": 0,
+      "mapping_errors": 0
+    },
+    "Validation": {
+      "invalid_severity": 0,
+      "invalid_ids": 0,
+      "mapping_errors": 0
+    },
+    "Test": {
+      "invalid_severity": 0,
+      "invalid_ids": 0,
+      "mapping_errors": 0
+    }
+  },
+  "class_distribution": {
+    "All": {
+      "minimum": {
+        "id": 0,
+        "count": 6301,
+        "percentage": 19.4505
+      },
+      "mild": {
+        "id": 1,
+        "count": 10647,
+        "percentage": 32.8662
+      },
+      "moderate": {
+        "id": 2,
+        "count": 4778,
+        "percentage": 14.7492
+      },
+      "severe": {
+        "id": 3,
+        "count": 10669,
+        "percentage": 32.9341
+      }
+    },
+    "Train": {
+      "minimum": {
+        "id": 0,
+        "count": 4411,
+        "percentage": 19.4523
+      },
+      "mild": {
+        "id": 1,
+        "count": 7453,
+        "percentage": 32.8673
+      },
+      "moderate": {
+        "id": 2,
+        "count": 3344,
+        "percentage": 14.7469
+      },
+      "severe": {
+        "id": 3,
+        "count": 7468,
+        "percentage": 32.9335
+      }
+    },
+    "Validation": {
+      "minimum": {
+        "id": 0,
+        "count": 630,
+        "percentage": 19.4444
+      },
+      "mild": {
+        "id": 1,
+        "count": 1065,
+        "percentage": 32.8704
+      },
+      "moderate": {
+        "id": 2,
+        "count": 478,
+        "percentage": 14.7531
+      },
+      "severe": {
+        "id": 3,
+        "count": 1067,
+        "percentage": 32.9321
+      }
+    },
+    "Test": {
+      "minimum": {
+        "id": 0,
+        "count": 1260,
+        "percentage": 19.4474
+      },
+      "mild": {
+        "id": 1,
+        "count": 2129,
+        "percentage": 32.86
+      },
+      "moderate": {
+        "id": 2,
+        "count": 956,
+        "percentage": 14.7554
+      },
+      "severe": {
+        "id": 3,
+        "count": 2134,
+        "percentage": 32.9372
+      }
+    }
+  },
+  "text_statistics": {
+    "All": {
+      "average_characters": 660.21,
+      "median_characters": 401.0,
+      "p95_characters": 2147.0,
+      "average_words": 130.1,
+      "median_words": 79.0,
+      "p95_words": 422.3
+    },
+    "Train": {
+      "average_characters": 658.76,
+      "median_characters": 403.0,
+      "p95_characters": 2127.0,
+      "average_words": 129.73,
+      "median_words": 79.0,
+      "p95_words": 419.0
+    },
+    "Validation": {
+      "average_characters": 667.05,
+      "median_characters": 396.0,
+      "p95_characters": 2158.2,
+      "average_words": 131.54,
+      "median_words": 79.0,
+      "p95_words": 425.0
+    },
+    "Test": {
+      "average_characters": 661.89,
+      "median_characters": 398.0,
+      "p95_characters": 2231.0,
+      "average_words": 130.68,
+      "median_words": 78.0,
+      "p95_words": 435.0
+    }
+  },
+  "source_distribution": {
+    "jordanfan": 32395
+  },
+  "leakage_check": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "split_size_check": {
+    "all_records": 32395,
+    "split_records": 32395,
+    "passed": true
+  },
+  "integrity_checks": {
+    "columns_valid": true,
+    "no_missing_required_values": true,
+    "no_empty_text": true,
+    "no_duplicate_texts": true,
+    "labels_valid": true,
+    "leakage_check": true,
+    "split_sizes_valid": true,
+    "has_examples": true
+  },
+  "overall_pass": true
+}

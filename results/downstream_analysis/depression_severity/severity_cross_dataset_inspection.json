@@ -1,0 +1,71 @@
+{
+  "datasets_inspected": [
+    "siyangliu",
+    "jordanfan",
+    "gaurkumarsoni"
+  ],
+  "dataset_statistics": {
+    "siyangliu": {
+      "records": 3553,
+      "unique_texts": 3532,
+      "duplicate_records": 21,
+      "missing_text": 0,
+      "missing_labels": 0,
+      "severity_distribution": {
+        "minimum": 2587,
+        "moderate": 394,
+        "mild": 290,
+        "severe": 282
+      }
+    },
+    "jordanfan": {
+      "records": 32413,
+      "unique_texts": 32404,
+      "duplicate_records": 9,
+      "missing_text": 1,
+      "missing_labels": 0,
+      "severity_distribution": {
+        "severe": 10669,
+        "mild": 10647,
+        "minimum": 6317,
+        "moderate": 4780
+      }
+    },
+    "gaurkumarsoni": {
+      "records": 3553,
+      "unique_texts": 3532,
+      "duplicate_records": 21,
+      "missing_text": 0,
+      "missing_labels": 0,
+      "severity_distribution": {
+        "minimum": 2587,
+        "moderate": 394,
+        "mild": 290,
+        "severe": 282
+      }
+    }
+  },
+  "pairwise_overlap": [
+    {
+      "dataset_a": "siyangliu",
+      "dataset_b": "jordanfan",
+      "unique_texts_a": 3532,
+      "unique_texts_b": 32404,
+      "overlap": 3532
+    },
+    {
+      "dataset_a": "siyangliu",
+      "dataset_b": "gaurkumarsoni",
+      "unique_texts_a": 3532,
+      "unique_texts_b": 3532,
+      "overlap": 3532
+    },
+    {
+      "dataset_a": "jordanfan",
+      "dataset_b": "gaurkumarsoni",
+      "unique_texts_a": 32404,
+      "unique_texts_b": 3532,
+      "overlap": 3532
+    }
+  ]
+}

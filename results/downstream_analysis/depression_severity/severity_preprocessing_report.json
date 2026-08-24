@@ -1,0 +1,137 @@
+{
+  "project": "MindAdapt-XAI",
+  "task": "Depression Severity Prediction",
+  "random_seed": 42,
+  "label_mapping": {
+    "minimum": 0,
+    "mild": 1,
+    "moderate": 2,
+    "severe": 3
+  },
+  "sources_used": [
+    "siyangliu",
+    "jordanfan",
+    "gaurkumarsoni"
+  ],
+  "excluded_sources": {
+    "paper-Luyen-Sang": "No local data files found during inspection."
+  },
+  "source_statistics": {
+    "siyangliu": {
+      "records": 3553,
+      "unique_texts": 3532
+    },
+    "jordanfan": {
+      "records": 32413,
+      "unique_texts": 32404
+    },
+    "gaurkumarsoni": {
+      "records": 3553,
+      "unique_texts": 3532
+    }
+  },
+  "cleaning": {
+    "original_records": 39519,
+    "empty_text_removed": 9,
+    "invalid_labels_removed": 0
+  },
+  "combined_records_before_dedup": 39510,
+  "final_unique_records": 32395,
+  "duplicate_text_groups": 3541,
+  "duplicate_records_collapsed": 7115,
+  "exact_duplicate_groups": 3539,
+  "conflicting_text_groups": 0,
+  "final_distribution": {
+    "minimum": {
+      "count": 6301,
+      "percentage": 19.4505
+    },
+    "mild": {
+      "count": 10647,
+      "percentage": 32.8662
+    },
+    "moderate": {
+      "count": 4778,
+      "percentage": 14.7492
+    },
+    "severe": {
+      "count": 10669,
+      "percentage": 32.9341
+    }
+  },
+  "split_sizes": {
+    "train": 22676,
+    "validation": 3240,
+    "test": 6479
+  },
+  "split_distribution": {
+    "train": {
+      "minimum": {
+        "count": 4411,
+        "percentage": 19.4523
+      },
+      "mild": {
+        "count": 7453,
+        "percentage": 32.8673
+      },
+      "moderate": {
+        "count": 3344,
+        "percentage": 14.7469
+      },
+      "severe": {
+        "count": 7468,
+        "percentage": 32.9335
+      }
+    },
+    "validation": {
+      "minimum": {
+        "count": 630,
+        "percentage": 19.4444
+      },
+      "mild": {
+        "count": 1065,
+        "percentage": 32.8704
+      },
+      "moderate": {
+        "count": 478,
+        "percentage": 14.7531
+      },
+      "severe": {
+        "count": 1067,
+        "percentage": 32.9321
+      }
+    },
+    "test": {
+      "minimum": {
+        "count": 1260,
+        "percentage": 19.4474
+      },
+      "mild": {
+        "count": 2129,
+        "percentage": 32.86
+      },
+      "moderate": {
+        "count": 956,
+        "percentage": 14.7554
+      },
+      "severe": {
+        "count": 2134,
+        "percentage": 32.9372
+      }
+    }
+  },
+  "leakage_check": {
+    "train_validation_overlap": 0,
+    "train_test_overlap": 0,
+    "validation_test_overlap": 0,
+    "passed": true
+  },
+  "outputs": {
+    "all": "data\\downstream\\depression_severity\\processed\\depression_severity_all.csv",
+    "train": "data\\downstream\\depression_severity\\processed\\depression_severity_train.csv",
+    "validation": "data\\downstream\\depression_severity\\processed\\depression_severity_validation.csv",
+    "test": "data\\downstream\\depression_severity\\processed\\depression_severity_test.csv",
+    "conflicts": "data\\downstream\\depression_severity\\processed\\severity_conflicting_annotations.csv",
+    "label_mapping": "results\\downstream_analysis\\depression_severity\\severity_label_mapping.json"
+  }
+}
