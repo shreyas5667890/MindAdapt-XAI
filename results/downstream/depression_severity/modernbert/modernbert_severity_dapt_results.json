@@ -1,0 +1,136 @@
+{
+    "project": "MindAdapt-XAI",
+    "task": "Depression Severity Prediction",
+    "model": "modernbert",
+    "base_model": "answerdotai/ModernBERT-base",
+    "training_mode": "DAPT",
+    "resumed_training": false,
+    "resume_checkpoint": null,
+    "dapt_checkpoint": "models\\dapt\\modernbert\\1000000_seed42",
+    "dapt_weights": "models\\dapt\\modernbert\\1000000_seed42\\model.safetensors",
+    "num_labels": 4,
+    "label_mapping": {
+        "minimum": 0,
+        "mild": 1,
+        "moderate": 2,
+        "severe": 3
+    },
+    "loss": "CrossEntropyLoss",
+    "sequence_length": 512,
+    "train_examples": 22676,
+    "validation_examples": 3240,
+    "test_examples": 6479,
+    "learning_rate": 1e-05,
+    "epochs": 3,
+    "train_batch_size": 8,
+    "eval_batch_size": 8,
+    "gradient_accumulation_steps": 4,
+    "effective_batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup_steps": 127,
+    "seed": 42,
+    "training_metrics": {
+        "train_runtime": 749.071,
+        "train_samples_per_second": 90.816,
+        "train_steps_per_second": 2.84,
+        "total_flos": 2.3181396163117056e+16,
+        "train_loss": 2.0609006823426297,
+        "epoch": 3.0
+    },
+    "validation_metrics": {
+        "eval_loss": 0.505387544631958,
+        "eval_accuracy": 0.7774691358024691,
+        "eval_macro_f1": 0.7920323728102905,
+        "eval_weighted_f1": 0.7767768125072613,
+        "eval_macro_precision": 0.7890243226834168,
+        "eval_macro_recall": 0.7954974386356841,
+        "eval_minimum_f1": 0.852963818321786,
+        "eval_minimum_precision": 0.828101644245142,
+        "eval_minimum_recall": 0.8793650793650793,
+        "eval_mild_f1": 0.7466793168880456,
+        "eval_mild_precision": 0.7545541706615532,
+        "eval_mild_recall": 0.7389671361502348,
+        "eval_moderate_f1": 0.8308977035490606,
+        "eval_moderate_precision": 0.8291666666666667,
+        "eval_moderate_recall": 0.8326359832635983,
+        "eval_severe_f1": 0.7375886524822695,
+        "eval_severe_precision": 0.7442748091603053,
+        "eval_severe_recall": 0.7310215557638238,
+        "eval_confusion_matrix": [
+            [
+                554,
+                12,
+                48,
+                16
+            ],
+            [
+                26,
+                787,
+                11,
+                241
+            ],
+            [
+                64,
+                5,
+                398,
+                11
+            ],
+            [
+                25,
+                239,
+                23,
+                780
+            ]
+        ],
+        "eval_runtime": 8.4026,
+        "eval_samples_per_second": 385.596,
+        "eval_steps_per_second": 48.199,
+        "epoch": 3.0
+    },
+    "test_metrics": {
+        "accuracy": 0.7728044451304213,
+        "macro_f1": 0.7897960664088137,
+        "weighted_f1": 0.7716613717405406,
+        "macro_precision": 0.7850871343135769,
+        "macro_recall": 0.7952379131380025,
+        "minimum_f1": 0.8595548733691482,
+        "minimum_precision": 0.8320950965824666,
+        "minimum_recall": 0.8888888888888888,
+        "mild_f1": 0.7433962264150943,
+        "mild_precision": 0.7465656087162482,
+        "mild_recall": 0.7402536402066698,
+        "moderate_f1": 0.8379772961816305,
+        "moderate_precision": 0.8268839103869654,
+        "moderate_recall": 0.8493723849372385,
+        "severe_f1": 0.7182558696693819,
+        "severe_precision": 0.7348039215686275,
+        "severe_recall": 0.7024367385192127,
+        "confusion_matrix": [
+            [
+                1120,
+                16,
+                94,
+                30
+            ],
+            [
+                56,
+                1576,
+                17,
+                480
+            ],
+            [
+                101,
+                12,
+                812,
+                31
+            ],
+            [
+                69,
+                507,
+                59,
+                1499
+            ]
+        ]
+    },
+    "output_directory": "models\\downstream\\depression_severity\\modernbert\\dapt_1000000_seed42"
+}

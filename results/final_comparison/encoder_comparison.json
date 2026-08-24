@@ -1,0 +1,79 @@
+{
+    "project": "MindAdapt-XAI",
+    "selection_method": "Mean Macro-F1 across all three downstream tasks",
+    "comparison": {
+        "roberta": {
+            "model_name": "RoBERTa",
+            "complete": false,
+            "tasks": {
+                "depression_detection": {
+                    "macro_f1": null,
+                    "weighted_f1": null,
+                    "accuracy": 0.9875228827440024
+                },
+                "depression_severity": {
+                    "macro_f1": 0.8022907118562628,
+                    "weighted_f1": 0.7845645504569516,
+                    "accuracy": 0.7787037037037037
+                },
+                "dsm5_symptoms": {
+                    "macro_f1": 0.7038388414672112,
+                    "weighted_f1": 0.7277509732299527,
+                    "accuracy": null
+                }
+            },
+            "mean_macro_f1": null,
+            "mean_weighted_f1": null
+        },
+        "deberta": {
+            "model_name": "DeBERTa-v3",
+            "complete": false,
+            "tasks": {
+                "depression_detection": null,
+                "depression_severity": null,
+                "dsm5_symptoms": {
+                    "macro_f1": 0.0,
+                    "weighted_f1": 0.0,
+                    "accuracy": null
+                }
+            },
+            "mean_macro_f1": null,
+            "mean_weighted_f1": null
+        },
+        "modernbert": {
+            "model_name": "ModernBERT",
+            "complete": false,
+            "tasks": {
+                "depression_detection": {
+                    "macro_f1": null,
+                    "weighted_f1": null,
+                    "accuracy": 0.9897870700452838
+                },
+                "depression_severity": {
+                    "macro_f1": 0.7897960664088137,
+                    "weighted_f1": 0.7716613717405406,
+                    "accuracy": 0.7774691358024691
+                },
+                "dsm5_symptoms": {
+                    "macro_f1": 0.7536355573527659,
+                    "weighted_f1": 0.7616738284182014,
+                    "accuracy": null
+                }
+            },
+            "mean_macro_f1": null,
+            "mean_weighted_f1": null
+        }
+    },
+    "complete_candidates": [],
+    "selected_encoder": null,
+    "missing_results": [
+        {
+            "model": "deberta",
+            "task": "depression_detection"
+        },
+        {
+            "model": "deberta",
+            "task": "depression_severity"
+        }
+    ]
+}

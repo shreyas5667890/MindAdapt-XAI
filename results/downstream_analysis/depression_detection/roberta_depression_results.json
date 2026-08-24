@@ -1,0 +1,74 @@
+{
+  "project": "MindAdapt-XAI",
+  "task": "Depression Detection",
+  "model": "roberta",
+  "huggingface_model": "roberta-base",
+  "training_mode": "DAPT",
+  "seed": 42,
+  "sequence_length": 512,
+  "learning_rate": 2e-05,
+  "epochs": 3,
+  "train_batch_size": 16,
+  "gradient_accumulation": 2,
+  "train_metrics": {
+    "train_runtime": 2277.4476,
+    "train_samples_per_second": 218.749,
+    "train_steps_per_second": 6.837,
+    "total_flos": 1.2095777614780032e+17,
+    "train_loss": 0.11585122261892623,
+    "epoch": 3.0
+  },
+  "validation_metrics": {
+    "eval_loss": 0.06514732539653778,
+    "eval_model_preparation_time": 0.002,
+    "eval_accuracy": 0.9875228827440024,
+    "eval_precision": 0.9865345772819083,
+    "eval_recall": 0.9885312259059368,
+    "eval_f1": 0.9875318923602754,
+    "eval_roc_auc": 0.9991495320172644,
+    "eval_pr_auc": 0.9992055929710736,
+    "eval_specificity": 0.9865151223271046,
+    "eval_true_negative": 10242,
+    "eval_false_positive": 140,
+    "eval_false_negative": 119,
+    "eval_true_positive": 10257,
+    "eval_confusion_matrix": [
+      [
+        10242,
+        140
+      ],
+      [
+        119,
+        10257
+      ]
+    ],
+    "eval_runtime": 27.1533,
+    "eval_samples_per_second": 764.475,
+    "eval_steps_per_second": 95.569,
+    "epoch": 3.0
+  },
+  "test_metrics": {
+    "accuracy": 0.9884863667019944,
+    "precision": 0.9878706199460916,
+    "recall": 0.9891084337349397,
+    "f1": 0.9884891393343929,
+    "roc_auc": 0.9991095593004784,
+    "pr_auc": 0.9990753533038008,
+    "specificity": 0.9878647789656169,
+    "true_negative": 10257,
+    "false_positive": 126,
+    "false_negative": 113,
+    "true_positive": 10262,
+    "confusion_matrix": [
+      [
+        10257,
+        126
+      ],
+      [
+        113,
+        10262
+      ]
+    ]
+  },
+  "model_output": "models\\downstream\\depression_detection\\roberta\\seed42"
+}

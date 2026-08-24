@@ -1,0 +1,8 @@
+model,model_name,task,task_name,result_file,accuracy,macro_f1,micro_f1,weighted_f1,macro_precision,micro_precision,macro_recall,micro_recall,hamming_loss,exact_match_accuracy
+roberta,RoBERTa,depression_detection,Depression Detection,results\downstream_analysis\depression_detection\roberta_depression_results.json,0.9875228827440024,,,,,,,,,
+modernbert,ModernBERT,depression_detection,Depression Detection,results\downstream_analysis\depression_detection\modernbert_depression_results.json,0.9897870700452838,,,,,,,,,
+roberta,RoBERTa,depression_severity,Depression Severity,results\downstream\depression_severity\roberta\roberta_severity_dapt_results.json,0.7787037037037037,0.8022907118562628,,0.7845645504569516,0.7960331415918861,,0.8115553282842054,,,
+modernbert,ModernBERT,depression_severity,Depression Severity,results\downstream\depression_severity\modernbert\modernbert_severity_dapt_results.json,0.7774691358024691,0.7897960664088137,,0.7716613717405406,0.7850871343135769,,0.7952379131380025,,,
+roberta,RoBERTa,dsm5_symptoms,DSM-5 Symptoms,results\downstream\dsm5\roberta\roberta_dsm5_weighted_results.json,,0.7038388414672112,0.7213675213675214,0.7277509732299527,0.5732145064307402,0.5844875346260388,0.932551440329218,0.9419642857142857,0.06332556332556333,0.5559440559440559
+deberta,DeBERTa-v3,dsm5_symptoms,DSM-5 Symptoms,results\downstream\dsm5\deberta\deberta_dsm5_base_results.json,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.08702408702408702,0.24125874125874125
+modernbert,ModernBERT,dsm5_symptoms,DSM-5 Symptoms,results\downstream\dsm5\modernbert\modernbert_dsm5_weighted_results.json,,0.7536355573527659,0.7593984962406015,0.7616738284182014,0.6711352651963108,0.6558441558441559,0.8765126848460182,0.9017857142857143,0.04972804972804973,0.6118881118881119

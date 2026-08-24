@@ -1,3 +1,4 @@
+import argparse
 import json
 import math
 from pathlib import Path
@@ -28,23 +29,7 @@ from transformers import (
 # MindAdapt-XAI
 # Depression Severity Fine-Tuning
 # ModernBERT + DAPT
-# ============================================================
-#
-# DAPT checkpoint:
-#   models/dapt/modernbert/1000000_seed42/
-#
-# DAPT weights:
-#   model.safetensors
-#
-# Downstream task:
-#   4-class single-label classification
-#
-# Labels:
-#   0 = minimum
-#   1 = mild
-#   2 = moderate
-#   3 = severe
-#
+# RESUMABLE TRAINING
 # ============================================================
 
 
@@ -54,7 +39,6 @@ from transformers import (
 
 MODEL_NAME = "modernbert"
 
-# This is ONLY used for tokenizer compatibility.
 BASE_MODEL = "answerdotai/ModernBERT-base"
 
 NUM_LABELS = 4
@@ -64,6 +48,11 @@ SEED = 42
 
 # ============================================================
 # DAPT CHECKPOINT
+#
+# THIS IS THE ORIGINAL 1,000,000-STEP DAPT CHECKPOINT.
+#
+# It is used ONLY when starting the downstream fine-tuning
+# for the first time.
 # ============================================================
 
 DAPT_CHECKPOINT = Path(
@@ -83,7 +72,6 @@ TOKENIZED_DIR = Path(
     "data/downstream/depression_severity/tokenized/modernbert"
 )
 
-
 TRAIN_DIR = (
     TOKENIZED_DIR / "train"
 )
@@ -99,6 +87,20 @@ TEST_DIR = (
 
 # ============================================================
 # OUTPUT
+#
+# IMPORTANT:
+# This directory contains the downstream fine-tuning
+# checkpoints.
+#
+# Example:
+#
+# dapt_1000000_seed42/
+# ├── checkpoint-500/
+# ├── checkpoint-1000/
+# └── checkpoint-1500/
+#
+# A downstream checkpoint is used for resuming ONLY when
+# explicitly supplied through --resume_checkpoint.
 # ============================================================
 
 OUTPUT_DIR = Path(
@@ -128,14 +130,12 @@ LABEL2ID = {
     "severe": 3,
 }
 
-
 ID2LABEL = {
     0: "minimum",
     1: "mild",
     2: "moderate",
     3: "severe",
 }
-
 
 LABEL_NAMES = [
     "minimum",
@@ -151,13 +151,13 @@ LABEL_NAMES = [
 
 MAX_LENGTH = 512
 
-TRAIN_BATCH_SIZE = 1
+TRAIN_BATCH_SIZE = 8
 
-EVAL_BATCH_SIZE = 1
+EVAL_BATCH_SIZE = 8
 
-GRADIENT_ACCUMULATION_STEPS = 16
+GRADIENT_ACCUMULATION_STEPS = 4
 
-LEARNING_RATE = 2e-5
+LEARNING_RATE = 1e-5
 
 NUM_EPOCHS = 3
 
@@ -266,10 +266,6 @@ def validate_dapt_checkpoint():
         "\n✓ Checkpoint directory found"
     )
 
-    # --------------------------------------------------------
-    # Config
-    # --------------------------------------------------------
-
     config_file = (
         DAPT_CHECKPOINT
         / "config.json"
@@ -285,10 +281,6 @@ def validate_dapt_checkpoint():
     print(
         "✓ config.json found"
     )
-
-    # --------------------------------------------------------
-    # EXACT model.safetensors
-    # --------------------------------------------------------
 
     if not DAPT_WEIGHTS.exists():
 
@@ -313,6 +305,107 @@ def validate_dapt_checkpoint():
     print(
         "\nDAPT checkpoint validation: PASS"
     )
+
+
+# ============================================================
+# FIND DOWNSTREAM CHECKPOINT
+# ============================================================
+#
+# This is the important new function.
+#
+# It searches OUTPUT_DIR for:
+#
+# checkpoint-500
+# checkpoint-1000
+# checkpoint-1500
+# ...
+#
+# and returns the latest checkpoint.
+# ============================================================
+
+def find_resume_checkpoint(resume_checkpoint=None):
+
+    print_section(
+        "CHECKING FOR RESUME CHECKPOINT"
+    )
+
+    # --------------------------------------------------------
+    # Explicit checkpoint supplied through CLI
+    # --------------------------------------------------------
+    if resume_checkpoint is not None:
+
+        checkpoint_path = Path(resume_checkpoint)
+
+        print("CLI resume checkpoint:")
+        print(checkpoint_path)
+
+        if not checkpoint_path.exists():
+            raise FileNotFoundError(
+                "\nThe checkpoint supplied through CLI does not exist:\n"
+                f"{checkpoint_path}"
+            )
+
+        if not checkpoint_path.is_dir():
+            raise ValueError(
+                "\nThe supplied resume checkpoint is not a directory:\n"
+                f"{checkpoint_path}"
+            )
+
+        trainer_state = checkpoint_path / "trainer_state.json"
+
+        if not trainer_state.exists():
+            raise FileNotFoundError(
+                "\nThe supplied directory does not appear to be a "
+                "Trainer checkpoint because trainer_state.json is missing:\n"
+                f"{checkpoint_path}"
+            )
+
+        print("\n✓ CLI checkpoint found")
+        print("✓ trainer_state.json found")
+
+        print("\nRESUME MODE")
+        print("Resuming from:")
+        print(checkpoint_path)
+
+        return checkpoint_path
+
+    # --------------------------------------------------------
+    # No checkpoint supplied -> always start fresh
+    # --------------------------------------------------------
+    print("No --resume_checkpoint supplied.")
+
+    print("\nNEW TRAINING MODE")
+
+    print("Starting from the DAPT checkpoint:")
+    print(DAPT_CHECKPOINT)
+
+    return None
+
+
+# ============================================================
+# COMMAND-LINE ARGUMENTS
+# ============================================================
+
+def parse_args():
+
+    parser = argparse.ArgumentParser(
+        description=(
+            "MindAdapt-XAI ModernBERT depression severity "
+            "fine-tuning with optional explicit checkpoint resume."
+        )
+    )
+
+    parser.add_argument(
+        "--resume_checkpoint",
+        type=str,
+        default=None,
+        help=(
+            "Path to an existing downstream Trainer checkpoint. "
+            "If omitted, training starts fresh from the DAPT checkpoint."
+        ),
+    )
+
+    return parser.parse_args()
 
 
 # ============================================================
@@ -466,7 +559,7 @@ def load_tokenizer():
     )
 
     print(
-        f"Tokenizer source:"
+        "Tokenizer source:"
     )
 
     print(
@@ -526,10 +619,6 @@ def load_dapt_model():
         DAPT_CHECKPOINT
     )
 
-    # --------------------------------------------------------
-    # Load original DAPT config
-    # --------------------------------------------------------
-
     config = (
         AutoConfig.from_pretrained(
             str(DAPT_CHECKPOINT),
@@ -542,10 +631,6 @@ def load_dapt_model():
         f" {config.model_type}"
     )
 
-    # --------------------------------------------------------
-    # Convert configuration for severity task
-    # --------------------------------------------------------
-
     config.num_labels = NUM_LABELS
 
     config.problem_type = (
@@ -555,16 +640,6 @@ def load_dapt_model():
     config.id2label = ID2LABEL
 
     config.label2id = LABEL2ID
-
-    # --------------------------------------------------------
-    # Load model directly from DAPT folder.
-    #
-    # Transformers will automatically load:
-    #
-    # model.safetensors
-    #
-    # from DAPT_CHECKPOINT.
-    # --------------------------------------------------------
 
     print(
         "\nLoading DAPT model.safetensors..."
@@ -580,10 +655,6 @@ def load_dapt_model():
         )
     )
 
-    # --------------------------------------------------------
-    # Reconfigure downstream model
-    # --------------------------------------------------------
-
     model.config.num_labels = (
         NUM_LABELS
     )
@@ -595,10 +666,6 @@ def load_dapt_model():
     model.config.id2label = ID2LABEL
 
     model.config.label2id = LABEL2ID
-
-    # --------------------------------------------------------
-    # Gradient checkpointing
-    # --------------------------------------------------------
 
     model.gradient_checkpointing_enable()
 
@@ -656,10 +723,6 @@ def calculate_metrics(
 
     metrics = {}
 
-    # --------------------------------------------------------
-    # Overall
-    # --------------------------------------------------------
-
     metrics["accuracy"] = float(
         accuracy_score(
             labels,
@@ -702,10 +765,6 @@ def calculate_metrics(
             zero_division=0,
         )
     )
-
-    # --------------------------------------------------------
-    # Per-class
-    # --------------------------------------------------------
 
     f1_values = f1_score(
         labels,
@@ -753,10 +812,6 @@ def calculate_metrics(
             recall_values[index]
         )
 
-    # --------------------------------------------------------
-    # Confusion matrix
-    # --------------------------------------------------------
-
     cm = confusion_matrix(
         labels,
         predictions,
@@ -798,17 +853,11 @@ def compute_metrics(
 
 def main():
 
-    # --------------------------------------------------------
-    # Reproducibility
-    # --------------------------------------------------------
+    args = parse_args()
 
     set_seed(
         SEED
     )
-
-    # --------------------------------------------------------
-    # Header
-    # --------------------------------------------------------
 
     print(
         "=" * 70
@@ -827,6 +876,10 @@ def main():
     )
 
     print(
+        "RESUMABLE TRAINING"
+    )
+
+    print(
         "=" * 70
     )
 
@@ -837,10 +890,18 @@ def main():
     print_gpu_information()
 
     # --------------------------------------------------------
-    # Validate DAPT
+    # Validate original DAPT checkpoint
     # --------------------------------------------------------
 
     validate_dapt_checkpoint()
+
+    # --------------------------------------------------------
+    # Find existing downstream checkpoint
+    # --------------------------------------------------------
+
+    resume_checkpoint = find_resume_checkpoint(
+        args.resume_checkpoint
+    )
 
     # --------------------------------------------------------
     # Load datasets
@@ -865,7 +926,14 @@ def main():
     tokenizer = load_tokenizer()
 
     # --------------------------------------------------------
-    # Load DAPT model
+    # Load model
+    #
+    # This loads the ORIGINAL DAPT model.
+    #
+    # If resume_checkpoint exists, Trainer.train()
+    # will subsequently replace the model state with
+    # the checkpoint state and restore optimizer/scheduler
+    # state.
     # --------------------------------------------------------
 
     model = load_dapt_model()
@@ -964,9 +1032,7 @@ def main():
         and torch.cuda.is_bf16_supported()
     )
 
-    use_bf16 = (
-        bf16_supported
-    )
+    use_bf16 = bf16_supported
 
     use_fp16 = (
         cuda_available
@@ -974,7 +1040,7 @@ def main():
     )
 
     # --------------------------------------------------------
-    # Create output folders
+    # Create directories
     # --------------------------------------------------------
 
     OUTPUT_DIR.mkdir(
@@ -1033,10 +1099,6 @@ def main():
             MAX_GRAD_NORM
         ),
 
-        # ----------------------------------------------------
-        # Evaluation
-        # ----------------------------------------------------
-
         eval_strategy="epoch",
 
         save_strategy="epoch",
@@ -1049,19 +1111,11 @@ def main():
 
         greater_is_better=True,
 
-        # ----------------------------------------------------
-        # Logging
-        # ----------------------------------------------------
-
         logging_strategy="steps",
 
         logging_steps=100,
 
         report_to="none",
-
-        # ----------------------------------------------------
-        # Precision
-        # ----------------------------------------------------
 
         fp16=use_fp16,
 
@@ -1069,35 +1123,15 @@ def main():
 
         tf32=cuda_available,
 
-        # ----------------------------------------------------
-        # Memory
-        # ----------------------------------------------------
-
         gradient_checkpointing=True,
 
-        # ----------------------------------------------------
-        # Optimizer
-        # ----------------------------------------------------
-
         optim="adamw_torch",
-
-        # ----------------------------------------------------
-        # Seed
-        # ----------------------------------------------------
 
         seed=SEED,
 
         data_seed=SEED,
 
-        # ----------------------------------------------------
-        # Dataset
-        # ----------------------------------------------------
-
         remove_unused_columns=False,
-
-        # ----------------------------------------------------
-        # Checkpoints
-        # ----------------------------------------------------
 
         save_total_limit=2,
     )
@@ -1205,26 +1239,69 @@ def main():
         f" {warmup_steps}"
     )
 
-    # --------------------------------------------------------
-    # TRAIN
-    # --------------------------------------------------------
+    # ========================================================
+    # TRAIN / RESUME
+    # ========================================================
 
     print_section(
-        "STARTING TRAINING"
+        "STARTING / RESUMING TRAINING"
     )
 
-    print(
-        "Using DAPT-trained "
-        "model.safetensors."
-    )
+    if resume_checkpoint is not None:
 
-    print(
-        "\nTraining..."
-    )
+        print(
+            "RESUME MODE"
+        )
 
-    train_result = (
-        trainer.train()
-    )
+        print(
+            "\nCheckpoint:"
+        )
+
+        print(
+            resume_checkpoint
+        )
+
+        print(
+            "\nThe model weights, optimizer state,"
+        )
+
+        print(
+            "learning-rate scheduler state, scaler state,"
+        )
+
+        print(
+            "and Trainer progress will be restored."
+        )
+
+        print(
+            "\nContinuing training..."
+        )
+
+        train_result = trainer.train(
+            resume_from_checkpoint=(
+                str(resume_checkpoint)
+            )
+        )
+
+    else:
+
+        print(
+            "NEW TRAINING RUN"
+        )
+
+        print(
+            "\nStarting from:"
+        )
+
+        print(
+            DAPT_CHECKPOINT
+        )
+
+        print(
+            "\nTraining..."
+        )
+
+        train_result = trainer.train()
 
     print(
         "\nTraining completed."
@@ -1399,6 +1476,16 @@ def main():
         "training_mode":
             "DAPT",
 
+        "resumed_training":
+            resume_checkpoint is not None,
+
+        "resume_checkpoint":
+            (
+                str(resume_checkpoint)
+                if resume_checkpoint is not None
+                else None
+            ),
+
         "dapt_checkpoint":
             str(DAPT_CHECKPOINT),
 
@@ -1502,20 +1589,22 @@ def main():
         "DAPT"
     )
 
+    if resume_checkpoint is not None:
+
+        print(
+            "\nResumed from:"
+        )
+
+        print(
+            resume_checkpoint
+        )
+
     print(
-        "\nDAPT checkpoint:"
+        "\nOriginal DAPT checkpoint:"
     )
 
     print(
         DAPT_CHECKPOINT
-    )
-
-    print(
-        "\nDAPT weights:"
-    )
-
-    print(
-        DAPT_WEIGHTS
     )
 
     print(

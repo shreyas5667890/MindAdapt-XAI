@@ -1,0 +1,522 @@
+{
+  "project": "MindAdapt-XAI",
+  "model": "modernbert",
+  "encoder": "answerdotai/ModernBERT-base",
+  "training_mode": "DAPT + Multi-Task",
+  "dapt_checkpoint": "D:\\Shreyas\\MindAdapt-XAI\\models\\dapt\\modernbert\\1000000_seed42",
+  "dapt_steps": 1000000,
+  "seed": 42,
+  "sequence_length": 512,
+  "epochs": 3,
+  "learning_rate": 2e-05,
+  "batch_size": 8,
+  "gradient_accumulation": 2,
+  "loss_weights": {
+    "depression_detection": 1.0,
+    "depression_severity": 1.0,
+    "dsm5_symptoms": 1.0
+  },
+  "best_epoch": 3,
+  "best_validation_mean_f1": 0.7899543716893506,
+  "test_mean_multitask_f1": 0.8211859661151458,
+  "test_results": {
+    "depression_detection": {
+      "accuracy": 0.9772136043934868,
+      "precision": 0.9603868328063976,
+      "recall": 0.9954698795180723,
+      "specificity": 0.958971395550419,
+      "f1": 0.9776137062804676,
+      "true_positive": 10328,
+      "true_negative": 9957,
+      "false_positive": 426,
+      "false_negative": 47,
+      "loss": 0.10024375261276823
+    },
+    "depression_severity": {
+      "accuracy": 0.7612285846581263,
+      "macro_precision": 0.7796584649023436,
+      "macro_recall": 0.7860501249503823,
+      "macro_f1": 0.7796202697760138,
+      "weighted_f1": 0.7603145755458298,
+      "per_class": [
+        {
+          "precision": 0.9017857142857143,
+          "recall": 0.8015873015873016,
+          "f1": 0.8487394957983194,
+          "support": 1260
+        },
+        {
+          "precision": 0.7066381156316917,
+          "recall": 0.7750117426021607,
+          "f1": 0.7392473118279569,
+          "support": 2129
+        },
+        {
+          "precision": 0.7701149425287356,
+          "recall": 0.9110878661087866,
+          "f1": 0.8346909439386679,
+          "support": 956
+        },
+        {
+          "precision": 0.7400950871632329,
+          "recall": 0.6565135895032802,
+          "f1": 0.695803327539111,
+          "support": 2134
+        }
+      ],
+      "loss": 1.5733281784955366
+    },
+    "dsm5_symptoms": {
+      "macro_precision": 0.7697367036255925,
+      "macro_recall": 0.703608284719396,
+      "macro_f1": 0.7063239222889558,
+      "micro_precision": 0.74235807860262,
+      "micro_recall": 0.7589285714285714,
+      "micro_f1": 0.7505518763796909,
+      "weighted_f1": 0.7456223408037,
+      "hamming_loss": 0.043900543900543904,
+      "exact_match_accuracy": 0.6433566433566433,
+      "per_label": {
+        "DEPRESSED_MOOD": {
+          "precision": 0.72,
+          "recall": 0.72,
+          "f1": 0.72,
+          "support": 50
+        },
+        "ANHEDONIA": {
+          "precision": 0.696969696969697,
+          "recall": 0.7666666666666667,
+          "f1": 0.7301587301587302,
+          "support": 30
+        },
+        "APPETITE_CHANGE": {
+          "precision": 0.625,
+          "recall": 0.625,
+          "f1": 0.625,
+          "support": 8
+        },
+        "SLEEP_ISSUES": {
+          "precision": 0.5925925925925926,
+          "recall": 0.8,
+          "f1": 0.6808510638297872,
+          "support": 20
+        },
+        "PSYCHOMOTOR": {
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4,
+          "support": 8
+        },
+        "FATIGUE": {
+          "precision": 0.8214285714285714,
+          "recall": 0.8518518518518519,
+          "f1": 0.8363636363636364,
+          "support": 27
+        },
+        "WORTHLESSNESS": {
+          "precision": 0.7948717948717948,
+          "recall": 0.775,
+          "f1": 0.7848101265822786,
+          "support": 40
+        },
+        "COGNITIVE_ISSUES": {
+          "precision": 0.8888888888888888,
+          "recall": 0.6153846153846154,
+          "f1": 0.7272727272727274,
+          "support": 13
+        },
+        "SUICIDAL_THOUGHTS": {
+          "precision": 0.7878787878787878,
+          "recall": 0.9285714285714286,
+          "f1": 0.8524590163934426,
+          "support": 28
+        }
+      },
+      "loss": 0.23755430921705234
+    }
+  },
+  "training_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.23026237738698271,
+      "task_losses": {
+        "depression_detection": 0.10114827419046224,
+        "depression_severity": 0.5392299681471087,
+        "dsm5_symptoms": 0.055208474411412765
+      },
+      "validation": {
+        "depression_detection": {
+          "accuracy": 0.9842952114847288,
+          "precision": 0.9876746894409938,
+          "recall": 0.9808211256746338,
+          "specificity": 0.9877672895395877,
+          "f1": 0.9842359767891683,
+          "true_positive": 10177,
+          "true_negative": 10255,
+          "false_positive": 127,
+          "false_negative": 199,
+          "loss": 0.054025046875622686
+        },
+        "depression_severity": {
+          "accuracy": 0.7654320987654321,
+          "macro_precision": 0.7901366704940432,
+          "macro_recall": 0.7785715731351892,
+          "macro_f1": 0.7794050422971326,
+          "weighted_f1": 0.7637355636274236,
+          "per_class": [
+            {
+              "precision": 0.8224163027656477,
+              "recall": 0.8968253968253969,
+              "f1": 0.8580106302201974,
+              "support": 630
+            },
+            {
+              "precision": 0.7992916174734357,
+              "recall": 0.6356807511737089,
+              "f1": 0.7081589958158997,
+              "support": 1065
+            },
+            {
+              "precision": 0.8568075117370892,
+              "recall": 0.7635983263598326,
+              "f1": 0.8075221238938052,
+              "support": 478
+            },
+            {
+              "precision": 0.68203125,
+              "recall": 0.8181818181818182,
+              "f1": 0.743928419258628,
+              "support": 1067
+            }
+          ],
+          "loss": 0.6459616749671292
+        },
+        "dsm5_symptoms": {
+          "macro_precision": 0.5922489197746307,
+          "macro_recall": 0.5777724225092646,
+          "macro_f1": 0.578781866756266,
+          "micro_precision": 0.7064676616915423,
+          "micro_recall": 0.6729857819905213,
+          "micro_f1": 0.6893203883495145,
+          "weighted_f1": 0.6818060100182595,
+          "hamming_loss": 0.05134376253509827,
+          "exact_match_accuracy": 0.5848375451263538,
+          "per_label": {
+            "DEPRESSED_MOOD": {
+              "precision": 0.676923076923077,
+              "recall": 0.7719298245614035,
+              "f1": 0.7213114754098361,
+              "support": 57
+            },
+            "ANHEDONIA": {
+              "precision": 0.7058823529411765,
+              "recall": 0.6,
+              "f1": 0.6486486486486486,
+              "support": 20
+            },
+            "APPETITE_CHANGE": {
+              "precision": 0.7,
+              "recall": 0.5833333333333334,
+              "f1": 0.6363636363636365,
+              "support": 12
+            },
+            "SLEEP_ISSUES": {
+              "precision": 0.6666666666666666,
+              "recall": 0.8,
+              "f1": 0.7272727272727272,
+              "support": 15
+            },
+            "PSYCHOMOTOR": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 7
+            },
+            "FATIGUE": {
+              "precision": 0.7368421052631579,
+              "recall": 0.6666666666666666,
+              "f1": 0.7,
+              "support": 21
+            },
+            "WORTHLESSNESS": {
+              "precision": 0.7941176470588235,
+              "recall": 0.6923076923076923,
+              "f1": 0.7397260273972601,
+              "support": 39
+            },
+            "COGNITIVE_ISSUES": {
+              "precision": 0.2222222222222222,
+              "recall": 0.4,
+              "f1": 0.2857142857142857,
+              "support": 5
+            },
+            "SUICIDAL_THOUGHTS": {
+              "precision": 0.8275862068965517,
+              "recall": 0.6857142857142857,
+              "f1": 0.75,
+              "support": 35
+            }
+          },
+          "loss": 0.21537933391583566
+        }
+      },
+      "mean_multitask_f1": 0.780807628614189,
+      "epoch_time_seconds": 1215.9623401165009
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.08625625119260456,
+      "task_losses": {
+        "depression_detection": 0.0501361037885403,
+        "depression_severity": 0.2054978042994688,
+        "dsm5_symptoms": 0.0014196330556239202
+      },
+      "validation": {
+        "depression_detection": {
+          "accuracy": 0.9837171211099335,
+          "precision": 0.9864314789687924,
+          "recall": 0.980917501927525,
+          "specificity": 0.9865151223271046,
+          "f1": 0.9836667633130376,
+          "true_positive": 10178,
+          "true_negative": 10242,
+          "false_positive": 140,
+          "false_negative": 198,
+          "loss": 0.06861412212344457
+        },
+        "depression_severity": {
+          "accuracy": 0.7493827160493827,
+          "macro_precision": 0.7636890832835755,
+          "macro_recall": 0.7788750619131124,
+          "macro_f1": 0.7689498045909562,
+          "weighted_f1": 0.7463567242747529,
+          "per_class": [
+            {
+              "precision": 0.8193832599118943,
+              "recall": 0.8857142857142857,
+              "f1": 0.851258581235698,
+              "support": 630
+            },
+            {
+              "precision": 0.6922413793103448,
+              "recall": 0.7539906103286385,
+              "f1": 0.7217977528089887,
+              "support": 1065
+            },
+            {
+              "precision": 0.8046875,
+              "recall": 0.8619246861924686,
+              "f1": 0.8323232323232322,
+              "support": 478
+            },
+            {
+              "precision": 0.7384441939120632,
+              "recall": 0.6138706654170571,
+              "f1": 0.6704196519959058,
+              "support": 1067
+            }
+          ],
+          "loss": 1.4549247465036772
+        },
+        "dsm5_symptoms": {
+          "macro_precision": 0.682817522327128,
+          "macro_recall": 0.5057183557183557,
+          "macro_f1": 0.5457931569261232,
+          "micro_precision": 0.7197802197802198,
+          "micro_recall": 0.6208530805687204,
+          "micro_f1": 0.6666666666666666,
+          "weighted_f1": 0.6542075285750266,
+          "hamming_loss": 0.05254713196951464,
+          "exact_match_accuracy": 0.5812274368231047,
+          "per_label": {
+            "DEPRESSED_MOOD": {
+              "precision": 0.6909090909090909,
+              "recall": 0.6666666666666666,
+              "f1": 0.6785714285714286,
+              "support": 57
+            },
+            "ANHEDONIA": {
+              "precision": 0.8181818181818182,
+              "recall": 0.45,
+              "f1": 0.5806451612903226,
+              "support": 20
+            },
+            "APPETITE_CHANGE": {
+              "precision": 0.6666666666666666,
+              "recall": 0.5,
+              "f1": 0.5714285714285715,
+              "support": 12
+            },
+            "SLEEP_ISSUES": {
+              "precision": 0.625,
+              "recall": 0.6666666666666666,
+              "f1": 0.6451612903225806,
+              "support": 15
+            },
+            "PSYCHOMOTOR": {
+              "precision": 1.0,
+              "recall": 0.14285714285714285,
+              "f1": 0.25,
+              "support": 7
+            },
+            "FATIGUE": {
+              "precision": 0.6956521739130435,
+              "recall": 0.7619047619047619,
+              "f1": 0.7272727272727272,
+              "support": 21
+            },
+            "WORTHLESSNESS": {
+              "precision": 0.7441860465116279,
+              "recall": 0.8205128205128205,
+              "f1": 0.7804878048780488,
+              "support": 39
+            },
+            "COGNITIVE_ISSUES": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 5
+            },
+            "SUICIDAL_THOUGHTS": {
+              "precision": 0.9047619047619048,
+              "recall": 0.5428571428571428,
+              "f1": 0.6785714285714285,
+              "support": 35
+            }
+          },
+          "loss": 0.2665782660575739
+        }
+      },
+      "mean_multitask_f1": 0.7661365749433724,
+      "epoch_time_seconds": 1212.8496553897858
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.04050310233766747,
+      "task_losses": {
+        "depression_detection": 0.042587422280469474,
+        "depression_severity": 0.07818121090207317,
+        "dsm5_symptoms": 0.0009986741116177558
+      },
+      "validation": {
+        "depression_detection": {
+          "accuracy": 0.9758647268522979,
+          "precision": 0.9581516191890136,
+          "recall": 0.9951811873554356,
+          "specificity": 0.9565594297823156,
+          "f1": 0.9763154162530138,
+          "true_positive": 10326,
+          "true_negative": 9931,
+          "false_positive": 451,
+          "false_negative": 50,
+          "loss": 0.0963364879810689
+        },
+        "depression_severity": {
+          "accuracy": 0.7555555555555555,
+          "macro_precision": 0.7727573879403558,
+          "macro_recall": 0.7806217919924053,
+          "macro_f1": 0.7730471982131908,
+          "weighted_f1": 0.7543147153740983,
+          "per_class": [
+            {
+              "precision": 0.8831858407079646,
+              "recall": 0.792063492063492,
+              "f1": 0.8351464435146444,
+              "support": 630
+            },
+            {
+              "precision": 0.6971235194585449,
+              "recall": 0.7737089201877935,
+              "f1": 0.7334223408989765,
+              "support": 1065
+            },
+            {
+              "precision": 0.7631578947368421,
+              "recall": 0.9100418410041841,
+              "f1": 0.8301526717557252,
+              "support": 478
+            },
+            {
+              "precision": 0.7475622968580715,
+              "recall": 0.6466729147141518,
+              "f1": 0.693467336683417,
+              "support": 1067
+            }
+          ],
+          "loss": 1.6289422001157488
+        },
+        "dsm5_symptoms": {
+          "macro_precision": 0.6666254043705024,
+          "macro_recall": 0.6292215581689267,
+          "macro_f1": 0.6205005006018471,
+          "micro_precision": 0.6711111111111111,
+          "micro_recall": 0.7156398104265402,
+          "micro_f1": 0.6926605504587156,
+          "weighted_f1": 0.6927378084296777,
+          "hamming_loss": 0.053750501403931006,
+          "exact_match_accuracy": 0.5776173285198556,
+          "per_label": {
+            "DEPRESSED_MOOD": {
+              "precision": 0.6323529411764706,
+              "recall": 0.7543859649122807,
+              "f1": 0.688,
+              "support": 57
+            },
+            "ANHEDONIA": {
+              "precision": 0.75,
+              "recall": 0.6,
+              "f1": 0.6666666666666665,
+              "support": 20
+            },
+            "APPETITE_CHANGE": {
+              "precision": 0.5833333333333334,
+              "recall": 0.5833333333333334,
+              "f1": 0.5833333333333334,
+              "support": 12
+            },
+            "SLEEP_ISSUES": {
+              "precision": 0.5882352941176471,
+              "recall": 0.6666666666666666,
+              "f1": 0.625,
+              "support": 15
+            },
+            "PSYCHOMOTOR": {
+              "precision": 1.0,
+              "recall": 0.2857142857142857,
+              "f1": 0.4444444444444445,
+              "support": 7
+            },
+            "FATIGUE": {
+              "precision": 0.7083333333333334,
+              "recall": 0.8095238095238095,
+              "f1": 0.7555555555555556,
+              "support": 21
+            },
+            "WORTHLESSNESS": {
+              "precision": 0.7272727272727273,
+              "recall": 0.8205128205128205,
+              "f1": 0.7710843373493976,
+              "support": 39
+            },
+            "COGNITIVE_ISSUES": {
+              "precision": 0.2222222222222222,
+              "recall": 0.4,
+              "f1": 0.2857142857142857,
+              "support": 5
+            },
+            "SUICIDAL_THOUGHTS": {
+              "precision": 0.7878787878787878,
+              "recall": 0.7428571428571429,
+              "f1": 0.7647058823529412,
+              "support": 35
+            }
+          },
+          "loss": 0.29238152321866234
+        }
+      },
+      "mean_multitask_f1": 0.7899543716893506,
+      "epoch_time_seconds": 1209.6650178432465
+    }
+  ],
+  "model_output": "D:\\Shreyas\\MindAdapt-XAI\\models\\multitask\\modernbert\\final"
+}
