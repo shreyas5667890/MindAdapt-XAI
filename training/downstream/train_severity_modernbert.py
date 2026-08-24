@@ -1,22 +1,23 @@
 import json
-import random
+import math
 from pathlib import Path
 
 import numpy as np
 import torch
+
 from datasets import load_from_disk
 from sklearn.metrics import (
     accuracy_score,
-    classification_report,
     confusion_matrix,
     f1_score,
     precision_score,
     recall_score,
 )
+
 from transformers import (
+    AutoConfig,
     AutoModelForSequenceClassification,
     AutoTokenizer,
-    DataCollatorWithPadding,
     Trainer,
     TrainingArguments,
     set_seed,
@@ -26,9 +27,16 @@ from transformers import (
 # ============================================================
 # MindAdapt-XAI
 # Depression Severity Fine-Tuning
-# ModernBERT
+# ModernBERT + DAPT
+# ============================================================
 #
-# Task:
+# DAPT checkpoint:
+#   models/dapt/modernbert/1000000_seed42/
+#
+# DAPT weights:
+#   model.safetensors
+#
+# Downstream task:
 #   4-class single-label classification
 #
 # Labels:
@@ -36,26 +44,118 @@ from transformers import (
 #   1 = mild
 #   2 = moderate
 #   3 = severe
+#
 # ============================================================
 
 
 # ============================================================
-# CONFIGURATION
+# MODEL CONFIGURATION
 # ============================================================
 
-MODEL_NAME = "answerdotai/ModernBERT-base"
+MODEL_NAME = "modernbert"
 
-MODEL_KEY = "modernbert"
+# This is ONLY used for tokenizer compatibility.
+BASE_MODEL = "answerdotai/ModernBERT-base"
 
 NUM_LABELS = 4
 
-MAX_LENGTH = 512
-
 SEED = 42
 
-BATCH_SIZE = 8
 
-EVAL_BATCH_SIZE = 16
+# ============================================================
+# DAPT CHECKPOINT
+# ============================================================
+
+DAPT_CHECKPOINT = Path(
+    "models/dapt/modernbert/1000000_seed42"
+)
+
+DAPT_WEIGHTS = (
+    DAPT_CHECKPOINT / "model.safetensors"
+)
+
+
+# ============================================================
+# TOKENIZED DATA
+# ============================================================
+
+TOKENIZED_DIR = Path(
+    "data/downstream/depression_severity/tokenized/modernbert"
+)
+
+
+TRAIN_DIR = (
+    TOKENIZED_DIR / "train"
+)
+
+VALIDATION_DIR = (
+    TOKENIZED_DIR / "validation"
+)
+
+TEST_DIR = (
+    TOKENIZED_DIR / "test"
+)
+
+
+# ============================================================
+# OUTPUT
+# ============================================================
+
+OUTPUT_DIR = Path(
+    "models/downstream/depression_severity/"
+    "modernbert/dapt_1000000_seed42"
+)
+
+RESULTS_DIR = Path(
+    "results/downstream/depression_severity/"
+    "modernbert"
+)
+
+RESULTS_FILE = (
+    RESULTS_DIR
+    / "modernbert_severity_dapt_results.json"
+)
+
+
+# ============================================================
+# LABEL MAPPING
+# ============================================================
+
+LABEL2ID = {
+    "minimum": 0,
+    "mild": 1,
+    "moderate": 2,
+    "severe": 3,
+}
+
+
+ID2LABEL = {
+    0: "minimum",
+    1: "mild",
+    2: "moderate",
+    3: "severe",
+}
+
+
+LABEL_NAMES = [
+    "minimum",
+    "mild",
+    "moderate",
+    "severe",
+]
+
+
+# ============================================================
+# TRAINING CONFIGURATION
+# ============================================================
+
+MAX_LENGTH = 512
+
+TRAIN_BATCH_SIZE = 1
+
+EVAL_BATCH_SIZE = 1
+
+GRADIENT_ACCUMULATION_STEPS = 16
 
 LEARNING_RATE = 2e-5
 
@@ -63,66 +163,13 @@ NUM_EPOCHS = 3
 
 WEIGHT_DECAY = 0.01
 
-WARMUP_RATIO = 0.1
+WARMUP_RATIO = 0.06
 
-GRADIENT_ACCUMULATION_STEPS = 2
-
-FP16 = torch.cuda.is_available()
-
-BF16 = (
-    torch.cuda.is_available()
-    and torch.cuda.is_bf16_supported()
-)
+MAX_GRAD_NORM = 1.0
 
 
 # ============================================================
-# PATHS
-# ============================================================
-
-TOKENIZED_DIR = Path(
-    "data/downstream/depression_severity/tokenized"
-) / MODEL_KEY
-
-OUTPUT_DIR = Path(
-    "models/downstream/depression_severity"
-) / MODEL_KEY / f"seed{SEED}"
-
-RESULTS_DIR = Path(
-    "results/downstream/depression_severity"
-) / MODEL_KEY
-
-
-TRAIN_DIR = TOKENIZED_DIR / "train"
-
-VALIDATION_DIR = TOKENIZED_DIR / "validation"
-
-TEST_DIR = TOKENIZED_DIR / "test"
-
-
-# ============================================================
-# LABEL INFORMATION
-# ============================================================
-
-LABEL_NAMES = {
-    0: "minimum",
-    1: "mild",
-    2: "moderate",
-    3: "severe",
-}
-
-ID2LABEL = {
-    key: value
-    for key, value in LABEL_NAMES.items()
-}
-
-LABEL2ID = {
-    value: key
-    for key, value in LABEL_NAMES.items()
-}
-
-
-# ============================================================
-# PRINT HELPERS
+# PRINT HELPER
 # ============================================================
 
 def print_section(title):
@@ -134,368 +181,162 @@ def print_section(title):
 
 
 # ============================================================
-# REPRODUCIBILITY
+# GPU INFORMATION
 # ============================================================
 
-def set_all_seeds(seed):
+def print_gpu_information():
 
-    random.seed(seed)
-
-    np.random.seed(seed)
-
-    torch.manual_seed(seed)
+    print_section(
+        "GPU INFORMATION"
+    )
 
     if torch.cuda.is_available():
 
-        torch.cuda.manual_seed_all(seed)
+        gpu_name = (
+            torch.cuda.get_device_name(0)
+        )
 
-    set_seed(seed)
+        gpu_memory = (
+            torch.cuda
+            .get_device_properties(0)
+            .total_memory
+            / (1024 ** 3)
+        )
+
+        print(
+            f"GPU              : {gpu_name}"
+        )
+
+        print(
+            f"VRAM             : "
+            f"{gpu_memory:.2f} GB"
+        )
+
+        print(
+            f"CUDA             : "
+            f"{torch.version.cuda}"
+        )
+
+        print(
+            f"BF16 supported   : "
+            f"{torch.cuda.is_bf16_supported()}"
+        )
+
+    else:
+
+        print(
+            "CUDA available   : NO"
+        )
 
 
 # ============================================================
-# METRICS
+# CHECK DAPT CHECKPOINT
 # ============================================================
 
-def compute_metrics(eval_prediction):
-
-    predictions, labels = eval_prediction
-
-    if isinstance(
-        predictions,
-        tuple,
-    ):
-
-        predictions = predictions[0]
-
-    predicted_labels = np.argmax(
-        predictions,
-        axis=-1,
-    )
-
-    accuracy = accuracy_score(
-        labels,
-        predicted_labels,
-    )
-
-    macro_f1 = f1_score(
-        labels,
-        predicted_labels,
-        average="macro",
-        zero_division=0,
-    )
-
-    weighted_f1 = f1_score(
-        labels,
-        predicted_labels,
-        average="weighted",
-        zero_division=0,
-    )
-
-    macro_precision = precision_score(
-        labels,
-        predicted_labels,
-        average="macro",
-        zero_division=0,
-    )
-
-    macro_recall = recall_score(
-        labels,
-        predicted_labels,
-        average="macro",
-        zero_division=0,
-    )
-
-    return {
-        "accuracy": float(accuracy),
-        "macro_f1": float(macro_f1),
-        "weighted_f1": float(weighted_f1),
-        "macro_precision": float(
-            macro_precision
-        ),
-        "macro_recall": float(
-            macro_recall
-        ),
-    }
-
-
-# ============================================================
-# DETAILED TEST METRICS
-# ============================================================
-
-def calculate_detailed_metrics(
-    predictions,
-    labels,
-):
-
-    predicted_labels = np.argmax(
-        predictions,
-        axis=-1,
-    )
-
-    report = classification_report(
-        labels,
-        predicted_labels,
-        labels=list(
-            LABEL_NAMES.keys()
-        ),
-        target_names=list(
-            LABEL_NAMES.values()
-        ),
-        output_dict=True,
-        zero_division=0,
-    )
-
-    metrics = {}
-
-    metrics["accuracy"] = float(
-        accuracy_score(
-            labels,
-            predicted_labels,
-        )
-    )
-
-    metrics["macro_f1"] = float(
-        f1_score(
-            labels,
-            predicted_labels,
-            average="macro",
-            zero_division=0,
-        )
-    )
-
-    metrics["weighted_f1"] = float(
-        f1_score(
-            labels,
-            predicted_labels,
-            average="weighted",
-            zero_division=0,
-        )
-    )
-
-    metrics["macro_precision"] = float(
-        precision_score(
-            labels,
-            predicted_labels,
-            average="macro",
-            zero_division=0,
-        )
-    )
-
-    metrics["macro_recall"] = float(
-        recall_score(
-            labels,
-            predicted_labels,
-            average="macro",
-            zero_division=0,
-        )
-    )
-
-    # --------------------------------------------------------
-    # Per-class metrics
-    # --------------------------------------------------------
-
-    for label_id, label_name in LABEL_NAMES.items():
-
-        if label_name not in report:
-
-            continue
-
-        class_metrics = report[
-            label_name
-        ]
-
-        metrics[
-            f"{label_name}_precision"
-        ] = float(
-            class_metrics[
-                "precision"
-            ]
-        )
-
-        metrics[
-            f"{label_name}_recall"
-        ] = float(
-            class_metrics[
-                "recall"
-            ]
-        )
-
-        metrics[
-            f"{label_name}_f1"
-        ] = float(
-            class_metrics[
-                "f1-score"
-            ]
-        )
-
-        metrics[
-            f"{label_name}_support"
-        ] = int(
-            class_metrics[
-                "support"
-            ]
-        )
-
-    # --------------------------------------------------------
-    # Confusion matrix
-    # --------------------------------------------------------
-
-    cm = confusion_matrix(
-        labels,
-        predicted_labels,
-        labels=list(
-            LABEL_NAMES.keys()
-        ),
-    )
-
-    metrics[
-        "confusion_matrix"
-    ] = cm.tolist()
-
-    return (
-        metrics,
-        predicted_labels,
-    )
-
-
-# ============================================================
-# MAIN
-# ============================================================
-
-def main():
-
-    print("=" * 70)
-
-    print(
-        "MindAdapt-XAI"
-    )
-
-    print(
-        "Depression Severity Fine-Tuning"
-    )
-
-    print(
-        "ModernBERT"
-    )
-
-    print("=" * 70)
-
-    # --------------------------------------------------------
-    # Seeds
-    # --------------------------------------------------------
-
-    set_all_seeds(
-        SEED
-    )
-
-    # --------------------------------------------------------
-    # Device
-    # --------------------------------------------------------
-
-    device = (
-        "cuda"
-        if torch.cuda.is_available()
-        else "cpu"
-    )
+def validate_dapt_checkpoint():
 
     print_section(
-        "CONFIGURATION"
+        "DAPT CHECKPOINT VALIDATION"
     )
 
     print(
-        f"Model              : "
-        f"{MODEL_NAME}"
+        "DAPT checkpoint:"
     )
 
     print(
-        f"Task               : "
-        f"4-class severity classification"
+        DAPT_CHECKPOINT
     )
 
-    print(
-        f"Maximum sequence   : "
-        f"{MAX_LENGTH}"
-    )
+    if not DAPT_CHECKPOINT.exists():
+
+        raise FileNotFoundError(
+            "\nDAPT checkpoint directory "
+            "does not exist:\n"
+            f"{DAPT_CHECKPOINT}"
+        )
+
+    if not DAPT_CHECKPOINT.is_dir():
+
+        raise ValueError(
+            "DAPT checkpoint is not a directory:\n"
+            f"{DAPT_CHECKPOINT}"
+        )
 
     print(
-        f"Seed               : "
-        f"{SEED}"
-    )
-
-    print(
-        f"Batch size         : "
-        f"{BATCH_SIZE}"
-    )
-
-    print(
-        f"Evaluation batch   : "
-        f"{EVAL_BATCH_SIZE}"
-    )
-
-    print(
-        f"Learning rate      : "
-        f"{LEARNING_RATE}"
-    )
-
-    print(
-        f"Epochs             : "
-        f"{NUM_EPOCHS}"
-    )
-
-    print(
-        f"Weight decay       : "
-        f"{WEIGHT_DECAY}"
-    )
-
-    print(
-        f"Device             : "
-        f"{device}"
-    )
-
-    print(
-        f"FP16               : "
-        f"{FP16}"
-    )
-
-    print(
-        f"BF16               : "
-        f"{BF16}"
+        "\n✓ Checkpoint directory found"
     )
 
     # --------------------------------------------------------
-    # Check directories
+    # Config
     # --------------------------------------------------------
+
+    config_file = (
+        DAPT_CHECKPOINT
+        / "config.json"
+    )
+
+    if not config_file.exists():
+
+        raise FileNotFoundError(
+            "\nconfig.json not found:\n"
+            f"{config_file}"
+        )
+
+    print(
+        "✓ config.json found"
+    )
+
+    # --------------------------------------------------------
+    # EXACT model.safetensors
+    # --------------------------------------------------------
+
+    if not DAPT_WEIGHTS.exists():
+
+        raise FileNotFoundError(
+            "\nExpected DAPT weights not found:\n"
+            f"{DAPT_WEIGHTS}"
+        )
+
+    print(
+        "✓ model.safetensors found"
+    )
+
+    size_gb = (
+        DAPT_WEIGHTS.stat().st_size
+        / (1024 ** 3)
+    )
+
+    print(
+        f"  Size: {size_gb:.2f} GB"
+    )
+
+    print(
+        "\nDAPT checkpoint validation: PASS"
+    )
+
+
+# ============================================================
+# LOAD TOKENIZED DATA
+# ============================================================
+
+def load_datasets():
 
     print_section(
-        "CHECKING TOKENIZED DATA"
+        "LOADING TOKENIZED SEVERITY DATA"
     )
 
-    required_dirs = [
+    for path in [
         TRAIN_DIR,
         VALIDATION_DIR,
         TEST_DIR,
-    ]
+    ]:
 
-    for directory in required_dirs:
-
-        if not directory.exists():
+        if not path.exists():
 
             raise FileNotFoundError(
-                f"Tokenized dataset not found:\n"
-                f"{directory}"
+                "\nTokenized dataset not found:\n"
+                f"{path}"
             )
-
-        print(
-            f"✓ {directory}"
-        )
-
-    # --------------------------------------------------------
-    # Load datasets
-    # --------------------------------------------------------
-
-    print_section(
-        "LOADING TOKENIZED DATASETS"
-    )
 
     train_dataset = load_from_disk(
         str(TRAIN_DIR)
@@ -510,169 +351,630 @@ def main():
     )
 
     print(
-        f"Train:"
-        f" {len(train_dataset):,}"
+        f"Train      : "
+        f"{len(train_dataset):,}"
     )
 
     print(
-        f"Validation:"
-        f" {len(validation_dataset):,}"
+        f"Validation : "
+        f"{len(validation_dataset):,}"
     )
 
     print(
-        f"Test:"
-        f" {len(test_dataset):,}"
+        f"Test       : "
+        f"{len(test_dataset):,}"
     )
 
-    # --------------------------------------------------------
-    # Dataset columns
-    # --------------------------------------------------------
-
-    print(
-        "\nDataset columns:"
+    return (
+        train_dataset,
+        validation_dataset,
+        test_dataset,
     )
 
-    print(
-        train_dataset.column_names
-    )
 
-    if "labels" not in train_dataset.column_names:
+# ============================================================
+# DATASET VALIDATION
+# ============================================================
 
-        raise ValueError(
-            "The tokenized dataset does not "
-            "contain the 'labels' column."
-        )
-
-    # --------------------------------------------------------
-    # Verify labels
-    # --------------------------------------------------------
+def validate_dataset(
+    train_dataset,
+    validation_dataset,
+    test_dataset,
+):
 
     print_section(
-        "LABEL VALIDATION"
+        "TOKENIZED DATASET VALIDATION"
     )
 
-    train_labels = np.array(
-        train_dataset["labels"]
-    )
+    required_columns = [
+        "input_ids",
+        "attention_mask",
+        "labels",
+    ]
 
-    validation_labels = np.array(
-        validation_dataset["labels"]
-    )
+    datasets = {
+        "train": train_dataset,
+        "validation": validation_dataset,
+        "test": test_dataset,
+    }
 
-    test_labels = np.array(
-        test_dataset["labels"]
-    )
+    for split_name, dataset in datasets.items():
 
-    all_labels = np.concatenate(
-        [
-            train_labels,
-            validation_labels,
-            test_labels,
-        ]
-    )
-
-    unique_labels = sorted(
-        np.unique(
-            all_labels
-        ).tolist()
-    )
-
-    print(
-        f"Unique labels:"
-        f" {unique_labels}"
-    )
-
-    if unique_labels != [
-        0,
-        1,
-        2,
-        3,
-    ]:
-
-        raise ValueError(
-            "Expected labels "
-            "[0, 1, 2, 3]. "
-            f"Found: {unique_labels}"
+        print(
+            f"\n{split_name.upper()}"
         )
 
-    print(
-        "Label validation: PASS"
-    )
+        for column in required_columns:
 
-    print(
-        "\nLabel mapping:"
-    )
+            if column not in dataset.column_names:
 
-    for label_id, label_name in LABEL_NAMES.items():
+                raise ValueError(
+                    f"{split_name} is missing "
+                    f"column: {column}"
+                )
 
-        count = int(
-            (
-                all_labels
-                == label_id
-            ).sum()
+        if len(dataset) == 0:
+
+            raise ValueError(
+                f"{split_name} dataset is empty."
+            )
+
+        labels = dataset["labels"]
+
+        unique_labels = sorted(
+            set(
+                int(x)
+                for x in labels
+            )
         )
 
         print(
-            f"  {label_id} = "
-            f"{label_name:<10}"
-            f" {count:,}"
+            f"Records : "
+            f"{len(dataset):,}"
         )
 
-    # --------------------------------------------------------
-    # Load tokenizer
-    # --------------------------------------------------------
+        print(
+            f"Labels  : "
+            f"{unique_labels}"
+        )
+
+        if not set(
+            unique_labels
+        ).issubset(
+            {0, 1, 2, 3}
+        ):
+
+            raise ValueError(
+                f"Invalid labels in "
+                f"{split_name}: "
+                f"{unique_labels}"
+            )
+
+    print(
+        "\nDataset validation: PASS"
+    )
+
+
+# ============================================================
+# LOAD TOKENIZER
+# ============================================================
+
+def load_tokenizer():
 
     print_section(
         "LOADING MODERNBERT TOKENIZER"
     )
 
-    tokenizer = AutoTokenizer.from_pretrained(
-        MODEL_NAME,
-        use_fast=True,
+    print(
+        f"Tokenizer source:"
     )
 
     print(
-        f"Tokenizer:"
+        BASE_MODEL
+    )
+
+    tokenizer = (
+        AutoTokenizer.from_pretrained(
+            BASE_MODEL,
+            use_fast=True,
+        )
+    )
+
+    print(
+        f"Tokenizer class:"
         f" {tokenizer.__class__.__name__}"
     )
 
-    # --------------------------------------------------------
-    # Load model
-    # --------------------------------------------------------
+    if tokenizer.pad_token_id is None:
+
+        if tokenizer.eos_token is not None:
+
+            tokenizer.pad_token = (
+                tokenizer.eos_token
+            )
+
+        elif tokenizer.unk_token is not None:
+
+            tokenizer.pad_token = (
+                tokenizer.unk_token
+            )
+
+        else:
+
+            raise ValueError(
+                "Tokenizer has no padding token."
+            )
+
+    return tokenizer
+
+
+# ============================================================
+# LOAD DAPT MODEL
+# ============================================================
+
+def load_dapt_model():
 
     print_section(
-        "LOADING MODERNBERT MODEL"
+        "LOADING DAPT-TRAINED MODERNBERT"
+    )
+
+    print(
+        "Loading configuration from:"
+    )
+
+    print(
+        DAPT_CHECKPOINT
+    )
+
+    # --------------------------------------------------------
+    # Load original DAPT config
+    # --------------------------------------------------------
+
+    config = (
+        AutoConfig.from_pretrained(
+            str(DAPT_CHECKPOINT),
+            local_files_only=True,
+        )
+    )
+
+    print(
+        f"Original model type:"
+        f" {config.model_type}"
+    )
+
+    # --------------------------------------------------------
+    # Convert configuration for severity task
+    # --------------------------------------------------------
+
+    config.num_labels = NUM_LABELS
+
+    config.problem_type = (
+        "single_label_classification"
+    )
+
+    config.id2label = ID2LABEL
+
+    config.label2id = LABEL2ID
+
+    # --------------------------------------------------------
+    # Load model directly from DAPT folder.
+    #
+    # Transformers will automatically load:
+    #
+    # model.safetensors
+    #
+    # from DAPT_CHECKPOINT.
+    # --------------------------------------------------------
+
+    print(
+        "\nLoading DAPT model.safetensors..."
     )
 
     model = (
         AutoModelForSequenceClassification
         .from_pretrained(
-            MODEL_NAME,
-            num_labels=NUM_LABELS,
-            id2label=ID2LABEL,
-            label2id=LABEL2ID,
+            str(DAPT_CHECKPOINT),
+            config=config,
+            local_files_only=True,
+            ignore_mismatched_sizes=True,
         )
+    )
+
+    # --------------------------------------------------------
+    # Reconfigure downstream model
+    # --------------------------------------------------------
+
+    model.config.num_labels = (
+        NUM_LABELS
+    )
+
+    model.config.problem_type = (
+        "single_label_classification"
+    )
+
+    model.config.id2label = ID2LABEL
+
+    model.config.label2id = LABEL2ID
+
+    # --------------------------------------------------------
+    # Gradient checkpointing
+    # --------------------------------------------------------
+
+    model.gradient_checkpointing_enable()
+
+    if hasattr(
+        model.config,
+        "use_cache",
+    ):
+
+        model.config.use_cache = False
+
+    print(
+        "\n✓ DAPT-trained ModernBERT loaded"
     )
 
     print(
-        "ModernBERT classification model loaded."
+        "✓ DAPT weights source:"
     )
 
+    print(
+        DAPT_WEIGHTS
+    )
+
+    print(
+        "✓ Classification head:"
+    )
+
+    print(
+        "  4 classes"
+    )
+
+    return model
+
+
+# ============================================================
+# METRICS
+# ============================================================
+
+def calculate_metrics(
+    logits,
+    labels,
+):
+
+    predictions = np.argmax(
+        logits,
+        axis=-1,
+    )
+
+    labels = np.asarray(
+        labels
+    ).astype(int)
+
+    predictions = np.asarray(
+        predictions
+    ).astype(int)
+
+    metrics = {}
+
     # --------------------------------------------------------
-    # Data collator
+    # Overall
     # --------------------------------------------------------
 
-    data_collator = (
-        DataCollatorWithPadding(
-            tokenizer=tokenizer,
-            pad_to_multiple_of=8
-            if torch.cuda.is_available()
-            else None,
+    metrics["accuracy"] = float(
+        accuracy_score(
+            labels,
+            predictions,
+        )
+    )
+
+    metrics["macro_f1"] = float(
+        f1_score(
+            labels,
+            predictions,
+            average="macro",
+            zero_division=0,
+        )
+    )
+
+    metrics["weighted_f1"] = float(
+        f1_score(
+            labels,
+            predictions,
+            average="weighted",
+            zero_division=0,
+        )
+    )
+
+    metrics["macro_precision"] = float(
+        precision_score(
+            labels,
+            predictions,
+            average="macro",
+            zero_division=0,
+        )
+    )
+
+    metrics["macro_recall"] = float(
+        recall_score(
+            labels,
+            predictions,
+            average="macro",
+            zero_division=0,
         )
     )
 
     # --------------------------------------------------------
-    # Output directories
+    # Per-class
+    # --------------------------------------------------------
+
+    f1_values = f1_score(
+        labels,
+        predictions,
+        labels=[0, 1, 2, 3],
+        average=None,
+        zero_division=0,
+    )
+
+    precision_values = precision_score(
+        labels,
+        predictions,
+        labels=[0, 1, 2, 3],
+        average=None,
+        zero_division=0,
+    )
+
+    recall_values = recall_score(
+        labels,
+        predictions,
+        labels=[0, 1, 2, 3],
+        average=None,
+        zero_division=0,
+    )
+
+    for index, name in enumerate(
+        LABEL_NAMES
+    ):
+
+        metrics[
+            f"{name}_f1"
+        ] = float(
+            f1_values[index]
+        )
+
+        metrics[
+            f"{name}_precision"
+        ] = float(
+            precision_values[index]
+        )
+
+        metrics[
+            f"{name}_recall"
+        ] = float(
+            recall_values[index]
+        )
+
+    # --------------------------------------------------------
+    # Confusion matrix
+    # --------------------------------------------------------
+
+    cm = confusion_matrix(
+        labels,
+        predictions,
+        labels=[0, 1, 2, 3],
+    )
+
+    metrics[
+        "confusion_matrix"
+    ] = cm.tolist()
+
+    return metrics
+
+
+# ============================================================
+# HUGGING FACE METRICS
+# ============================================================
+
+def compute_metrics(
+    eval_prediction,
+):
+
+    logits = (
+        eval_prediction.predictions
+    )
+
+    labels = (
+        eval_prediction.label_ids
+    )
+
+    return calculate_metrics(
+        logits,
+        labels,
+    )
+
+
+# ============================================================
+# MAIN
+# ============================================================
+
+def main():
+
+    # --------------------------------------------------------
+    # Reproducibility
+    # --------------------------------------------------------
+
+    set_seed(
+        SEED
+    )
+
+    # --------------------------------------------------------
+    # Header
+    # --------------------------------------------------------
+
+    print(
+        "=" * 70
+    )
+
+    print(
+        "MindAdapt-XAI"
+    )
+
+    print(
+        "Depression Severity Fine-Tuning"
+    )
+
+    print(
+        "ModernBERT DAPT"
+    )
+
+    print(
+        "=" * 70
+    )
+
+    # --------------------------------------------------------
+    # GPU
+    # --------------------------------------------------------
+
+    print_gpu_information()
+
+    # --------------------------------------------------------
+    # Validate DAPT
+    # --------------------------------------------------------
+
+    validate_dapt_checkpoint()
+
+    # --------------------------------------------------------
+    # Load datasets
+    # --------------------------------------------------------
+
+    (
+        train_dataset,
+        validation_dataset,
+        test_dataset,
+    ) = load_datasets()
+
+    validate_dataset(
+        train_dataset,
+        validation_dataset,
+        test_dataset,
+    )
+
+    # --------------------------------------------------------
+    # Load tokenizer
+    # --------------------------------------------------------
+
+    tokenizer = load_tokenizer()
+
+    # --------------------------------------------------------
+    # Load DAPT model
+    # --------------------------------------------------------
+
+    model = load_dapt_model()
+
+    # --------------------------------------------------------
+    # Parameters
+    # --------------------------------------------------------
+
+    total_parameters = sum(
+        p.numel()
+        for p in model.parameters()
+    )
+
+    trainable_parameters = sum(
+        p.numel()
+        for p in model.parameters()
+        if p.requires_grad
+    )
+
+    print_section(
+        "MODEL PARAMETERS"
+    )
+
+    print(
+        f"Total parameters     : "
+        f"{total_parameters:,}"
+    )
+
+    print(
+        f"Trainable parameters : "
+        f"{trainable_parameters:,}"
+    )
+
+    # --------------------------------------------------------
+    # Training calculations
+    # --------------------------------------------------------
+
+    effective_batch_size = (
+        TRAIN_BATCH_SIZE
+        * GRADIENT_ACCUMULATION_STEPS
+    )
+
+    steps_per_epoch = max(
+        1,
+        math.ceil(
+            len(train_dataset)
+            / effective_batch_size
+        ),
+    )
+
+    total_steps = max(
+        1,
+        math.ceil(
+            steps_per_epoch
+            * NUM_EPOCHS
+        ),
+    )
+
+    warmup_steps = max(
+        1,
+        int(
+            total_steps
+            * WARMUP_RATIO
+        ),
+    )
+
+    print_section(
+        "TRAINING STEPS"
+    )
+
+    print(
+        f"Steps per epoch : "
+        f"{steps_per_epoch:,}"
+    )
+
+    print(
+        f"Total steps     : "
+        f"{total_steps:,}"
+    )
+
+    print(
+        f"Warmup steps    : "
+        f"{warmup_steps:,}"
+    )
+
+    # --------------------------------------------------------
+    # Precision
+    # --------------------------------------------------------
+
+    cuda_available = (
+        torch.cuda.is_available()
+    )
+
+    bf16_supported = (
+        cuda_available
+        and torch.cuda.is_bf16_supported()
+    )
+
+    use_bf16 = (
+        bf16_supported
+    )
+
+    use_fp16 = (
+        cuda_available
+        and not bf16_supported
+    )
+
+    # --------------------------------------------------------
+    # Create output folders
     # --------------------------------------------------------
 
     OUTPUT_DIR.mkdir(
@@ -686,7 +988,7 @@ def main():
     )
 
     # --------------------------------------------------------
-    # Training arguments
+    # TrainingArguments
     # --------------------------------------------------------
 
     print_section(
@@ -694,14 +996,17 @@ def main():
     )
 
     training_args = TrainingArguments(
+
         output_dir=str(
             OUTPUT_DIR
         ),
 
-        num_train_epochs=NUM_EPOCHS,
+        num_train_epochs=(
+            NUM_EPOCHS
+        ),
 
         per_device_train_batch_size=(
-            BATCH_SIZE
+            TRAIN_BATCH_SIZE
         ),
 
         per_device_eval_batch_size=(
@@ -712,11 +1017,25 @@ def main():
             GRADIENT_ACCUMULATION_STEPS
         ),
 
-        learning_rate=LEARNING_RATE,
+        learning_rate=(
+            LEARNING_RATE
+        ),
 
-        weight_decay=WEIGHT_DECAY,
+        weight_decay=(
+            WEIGHT_DECAY
+        ),
 
-        warmup_ratio=WARMUP_RATIO,
+        warmup_steps=(
+            warmup_steps
+        ),
+
+        max_grad_norm=(
+            MAX_GRAD_NORM
+        ),
+
+        # ----------------------------------------------------
+        # Evaluation
+        # ----------------------------------------------------
 
         eval_strategy="epoch",
 
@@ -724,33 +1043,63 @@ def main():
 
         load_best_model_at_end=True,
 
-        metric_for_best_model="macro_f1",
+        metric_for_best_model=(
+            "eval_macro_f1"
+        ),
 
         greater_is_better=True,
+
+        # ----------------------------------------------------
+        # Logging
+        # ----------------------------------------------------
 
         logging_strategy="steps",
 
         logging_steps=100,
 
-        save_total_limit=2,
-
-        fp16=(
-            FP16
-            and not BF16
-        ),
-
-        bf16=BF16,
-
         report_to="none",
+
+        # ----------------------------------------------------
+        # Precision
+        # ----------------------------------------------------
+
+        fp16=use_fp16,
+
+        bf16=use_bf16,
+
+        tf32=cuda_available,
+
+        # ----------------------------------------------------
+        # Memory
+        # ----------------------------------------------------
+
+        gradient_checkpointing=True,
+
+        # ----------------------------------------------------
+        # Optimizer
+        # ----------------------------------------------------
+
+        optim="adamw_torch",
+
+        # ----------------------------------------------------
+        # Seed
+        # ----------------------------------------------------
 
         seed=SEED,
 
         data_seed=SEED,
 
+        # ----------------------------------------------------
+        # Dataset
+        # ----------------------------------------------------
+
         remove_unused_columns=False,
 
-        optim="adamw_torch",
+        # ----------------------------------------------------
+        # Checkpoints
+        # ----------------------------------------------------
 
+        save_total_limit=2,
     )
 
     # --------------------------------------------------------
@@ -758,6 +1107,7 @@ def main():
     # --------------------------------------------------------
 
     trainer = Trainer(
+
         model=model,
 
         args=training_args,
@@ -766,46 +1116,137 @@ def main():
 
         eval_dataset=validation_dataset,
 
-        tokenizer=tokenizer,
-
-        data_collator=data_collator,
+        processing_class=tokenizer,
 
         compute_metrics=compute_metrics,
     )
 
     # --------------------------------------------------------
-    # Training
+    # Configuration summary
     # --------------------------------------------------------
 
     print_section(
-        "STARTING MODERNBERT SEVERITY TRAINING"
+        "MODERNBERT DAPT SEVERITY TRAINING"
     )
 
     print(
-        "Training..."
+        f"Model:"
     )
 
-    train_result = trainer.train()
+    print(
+        MODEL_NAME
+    )
+
+    print(
+        "\nDAPT weights:"
+    )
+
+    print(
+        DAPT_WEIGHTS
+    )
+
+    print(
+        "\nTask:"
+    )
+
+    print(
+        "Depression Severity"
+    )
+
+    print(
+        "\nClasses:"
+    )
+
+    for label_id, label_name in (
+        ID2LABEL.items()
+    ):
+
+        print(
+            f"  {label_id} = {label_name}"
+        )
+
+    print(
+        f"\nTrain:"
+        f" {len(train_dataset):,}"
+    )
+
+    print(
+        f"Validation:"
+        f" {len(validation_dataset):,}"
+    )
+
+    print(
+        f"Test:"
+        f" {len(test_dataset):,}"
+    )
+
+    print(
+        f"\nSequence length:"
+        f" {MAX_LENGTH}"
+    )
+
+    print(
+        f"Learning rate:"
+        f" {LEARNING_RATE}"
+    )
+
+    print(
+        f"Epochs:"
+        f" {NUM_EPOCHS}"
+    )
+
+    print(
+        f"Effective batch size:"
+        f" {effective_batch_size}"
+    )
+
+    print(
+        f"Warmup steps:"
+        f" {warmup_steps}"
+    )
+
+    # --------------------------------------------------------
+    # TRAIN
+    # --------------------------------------------------------
+
+    print_section(
+        "STARTING TRAINING"
+    )
+
+    print(
+        "Using DAPT-trained "
+        "model.safetensors."
+    )
+
+    print(
+        "\nTraining..."
+    )
+
+    train_result = (
+        trainer.train()
+    )
 
     print(
         "\nTraining completed."
     )
 
     # --------------------------------------------------------
-    # Validation
+    # VALIDATION
     # --------------------------------------------------------
 
     print_section(
         "VALIDATION EVALUATION"
     )
 
-    validation_metrics = (
+    validation_results = (
         trainer.evaluate(
             eval_dataset=validation_dataset
         )
     )
 
-    for key, value in validation_metrics.items():
+    for key, value in (
+        validation_results.items()
+    ):
 
         if isinstance(
             value,
@@ -813,12 +1254,12 @@ def main():
         ):
 
             print(
-                f"{key:<30}"
+                f"{key:<35}"
                 f"{value:.4f}"
             )
 
     # --------------------------------------------------------
-    # Test prediction
+    # TEST
     # --------------------------------------------------------
 
     print_section(
@@ -831,18 +1272,18 @@ def main():
         )
     )
 
-    test_logits = (
+    logits = (
         prediction_output.predictions
     )
 
-    test_labels = (
+    labels = (
         prediction_output.label_ids
     )
 
-    test_metrics, predicted_labels = (
-        calculate_detailed_metrics(
-            test_logits,
-            test_labels,
+    final_metrics = (
+        calculate_metrics(
+            logits,
+            labels,
         )
     )
 
@@ -850,7 +1291,9 @@ def main():
         "\nFinal test metrics:"
     )
 
-    for key, value in test_metrics.items():
+    for key, value in (
+        final_metrics.items()
+    ):
 
         if key == "confusion_matrix":
 
@@ -859,17 +1302,10 @@ def main():
         print(
             f"{key:<35}"
             f"{value:.4f}"
-            if isinstance(
-                value,
-                float,
-            )
-            else
-            f"{key:<35}"
-            f"{value}"
         )
 
     # --------------------------------------------------------
-    # Confusion matrix
+    # CONFUSION MATRIX
     # --------------------------------------------------------
 
     print_section(
@@ -877,13 +1313,13 @@ def main():
     )
 
     cm = np.array(
-        test_metrics[
+        final_metrics[
             "confusion_matrix"
         ]
     )
 
     print(
-        "Rows = Actual"
+        "Rows    = Actual"
     )
 
     print(
@@ -895,29 +1331,27 @@ def main():
     print(
         f"{'':>12}"
         + "".join(
-            f"{LABEL_NAMES[i]:>12}"
-            for i in range(
-                NUM_LABELS
-            )
+            f"{name:>12}"
+            for name in LABEL_NAMES
         )
     )
 
-    for i in range(
-        NUM_LABELS
+    for row, name in enumerate(
+        LABEL_NAMES
     ):
 
         print(
-            f"{LABEL_NAMES[i]:>12}"
+            f"{name:>12}"
             + "".join(
-                f"{cm[i, j]:>12}"
-                for j in range(
+                f"{cm[row, col]:>12}"
+                for col in range(
                     NUM_LABELS
                 )
             )
         )
 
     # --------------------------------------------------------
-    # Save model
+    # SAVE MODEL
     # --------------------------------------------------------
 
     print_section(
@@ -937,133 +1371,115 @@ def main():
     )
 
     print(
-        f"Model saved to:"
+        "Fine-tuned model saved to:"
     )
 
     print(
-        f"  {OUTPUT_DIR}"
+        OUTPUT_DIR
     )
 
     # --------------------------------------------------------
-    # Save results
+    # SAVE RESULTS
     # --------------------------------------------------------
 
     results = {
 
-        "project": (
-            "MindAdapt-XAI"
-        ),
+        "project":
+            "MindAdapt-XAI",
 
-        "task": (
-            "Depression Severity Prediction"
-        ),
+        "task":
+            "Depression Severity Prediction",
 
-        "model": MODEL_KEY,
+        "model":
+            MODEL_NAME,
 
-        "base_model": MODEL_NAME,
+        "base_model":
+            BASE_MODEL,
 
-        "training_mode": "BASE",
+        "training_mode":
+            "DAPT",
 
-        "seed": SEED,
+        "dapt_checkpoint":
+            str(DAPT_CHECKPOINT),
 
-        "num_labels": NUM_LABELS,
+        "dapt_weights":
+            str(DAPT_WEIGHTS),
 
-        "label_mapping": LABEL_NAMES,
+        "num_labels":
+            NUM_LABELS,
 
-        "max_sequence_length": (
-            MAX_LENGTH
-        ),
+        "label_mapping":
+            LABEL2ID,
 
-        "training_configuration": {
+        "loss":
+            "CrossEntropyLoss",
 
-            "learning_rate": (
-                LEARNING_RATE
-            ),
+        "sequence_length":
+            MAX_LENGTH,
 
-            "epochs": (
-                NUM_EPOCHS
-            ),
+        "train_examples":
+            len(train_dataset),
 
-            "train_batch_size": (
-                BATCH_SIZE
-            ),
+        "validation_examples":
+            len(validation_dataset),
 
-            "evaluation_batch_size": (
-                EVAL_BATCH_SIZE
-            ),
+        "test_examples":
+            len(test_dataset),
 
-            "gradient_accumulation_steps": (
-                GRADIENT_ACCUMULATION_STEPS
-            ),
+        "learning_rate":
+            LEARNING_RATE,
 
-            "weight_decay": (
-                WEIGHT_DECAY
-            ),
+        "epochs":
+            NUM_EPOCHS,
 
-            "warmup_ratio": (
-                WARMUP_RATIO
-            ),
+        "train_batch_size":
+            TRAIN_BATCH_SIZE,
 
-            "fp16": FP16,
+        "eval_batch_size":
+            EVAL_BATCH_SIZE,
 
-            "bf16": BF16,
-        },
+        "gradient_accumulation_steps":
+            GRADIENT_ACCUMULATION_STEPS,
 
-        "dataset_sizes": {
+        "effective_batch_size":
+            effective_batch_size,
 
-            "train": len(
-                train_dataset
-            ),
+        "weight_decay":
+            WEIGHT_DECAY,
 
-            "validation": len(
-                validation_dataset
-            ),
+        "warmup_steps":
+            warmup_steps,
 
-            "test": len(
-                test_dataset
-            ),
-        },
+        "seed":
+            SEED,
 
-        "validation_metrics": {
-            key: float(value)
-            for key, value
-            in validation_metrics.items()
-            if isinstance(
-                value,
-                (int, float),
-            )
-        },
+        "training_metrics":
+            train_result.metrics,
 
-        "test_metrics": test_metrics,
+        "validation_metrics":
+            validation_results,
 
-        "model_output": str(
-            OUTPUT_DIR
-        ),
+        "test_metrics":
+            final_metrics,
 
-        "training_log_history": (
-            trainer.state.log_history
-        ),
+        "output_directory":
+            str(OUTPUT_DIR),
     }
 
-    results_path = (
-        RESULTS_DIR
-        / "modernbert_severity_results.json"
-    )
-
     with open(
-        results_path,
+        RESULTS_FILE,
         "w",
         encoding="utf-8",
-    ) as f:
+    ) as file:
 
         json.dump(
             results,
-            f,
-            indent=2,
+            file,
+            indent=4,
         )
 
     # --------------------------------------------------------
-    # Final
+    # FINAL
     # --------------------------------------------------------
 
     print_section(
@@ -1075,44 +1491,56 @@ def main():
     )
 
     print(
-        "  ModernBERT"
+        "modernbert"
+    )
+
+    print(
+        "\nTraining mode:"
+    )
+
+    print(
+        "DAPT"
+    )
+
+    print(
+        "\nDAPT checkpoint:"
+    )
+
+    print(
+        DAPT_CHECKPOINT
+    )
+
+    print(
+        "\nDAPT weights:"
+    )
+
+    print(
+        DAPT_WEIGHTS
     )
 
     print(
         "\nFinal test metrics:"
     )
 
-    print(
-        f"  Accuracy       : "
-        f"{test_metrics['accuracy']:.4f}"
-    )
+    for key, value in (
+        final_metrics.items()
+    ):
 
-    print(
-        f"  Macro F1       : "
-        f"{test_metrics['macro_f1']:.4f}"
-    )
+        if key == "confusion_matrix":
 
-    print(
-        f"  Weighted F1    : "
-        f"{test_metrics['weighted_f1']:.4f}"
-    )
+            continue
 
-    print(
-        f"  Macro Precision: "
-        f"{test_metrics['macro_precision']:.4f}"
-    )
-
-    print(
-        f"  Macro Recall   : "
-        f"{test_metrics['macro_recall']:.4f}"
-    )
+        print(
+            f"{key:<35}"
+            f"{value:.4f}"
+        )
 
     print(
         "\nFine-tuned model saved to:"
     )
 
     print(
-        f"  {OUTPUT_DIR}"
+        OUTPUT_DIR
     )
 
     print(
@@ -1120,11 +1548,17 @@ def main():
     )
 
     print(
-        f"  {results_path}"
+        RESULTS_FILE
     )
 
-    print("=" * 70)
+    print(
+        "\n" + "=" * 70
+    )
 
+
+# ============================================================
+# ENTRY POINT
+# ============================================================
 
 if __name__ == "__main__":
 
