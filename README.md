@@ -45,31 +45,17 @@ Multi-label classification involving 9 symptoms.
 
 Explainable AI will be used to identify important words/phrases contributing to model predictions.
 
-## FOR DOWNLOADING TOKENIZED DATA 
+## Dataset USed
+
+1.  thePixel42/depression-detection
+2.  hugginglearners/reddit-depression-cleaned 
+3.  joshyii/suicide_depression_detection 
+4.  jordanfan/suicide_depression
+5.  Jillian/Depression_Detection_Reddit_train
+
+https://github.com/eduagarcia/depsign-2023-ranlp
+
 hf download Lucifer454545/MindAdapt-XAI-MentalReddit `
-"tokenized/modernbert" `
---repo-type=dataset `
---local-dir "D:\Shreyas\MindAdapt-XAI\data\processed\tokenized\modernbert"
-
-## SETUP
-1. Run setup_modernbert.ps1
-             ↓
-2. Open NEW PowerShell
-             ↓
-3. Verify Python 3.11
-             ↓
-4. Verify CUDA / RTX 4090
-             ↓
-5. Copy ModernBERT tokenized dataset
-             ↓
-6. Run check_modernbert.py
-             ↓
-7. Only if ALL CHECKS PASS
-             ↓
-8. Start 1M ModernBERT DAPT
-
-## EXECUTION POLICY BYPASS COMMAND
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-
-## TRAIN MODERNBERT 1M
-python training\dapt\train_dapt_1m.py --model modernbert --max_train_samples 1000000 --max_validation_samples 1000 --bf16 --learning_rate 1e-5
+    --repo-type dataset `
+    --include "models/downstream/depression_severity/modernbert/dapt_1000000_seed42/**" `
+    --local-dir "C:\Users\Shreyas\Desktop\MindAdapt-XAI"
