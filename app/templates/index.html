@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindAdapt-XAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="page">
+
+    <header class="header">
+        <div>
+            <div class="brand">MindAdapt-XAI</div>
+            <div class="subtitle">
+                Explainable Multi-Task Depression Analysis
+            </div>
+        </div>
+
+        <div class="model-badge">
+            <span class="status-dot"></span>
+            {{ model_name }} · {{ model_type }}
+        </div>
+    </header>
+
+    <section class="input-card">
+        <div class="section-title">Analyze Text</div>
+        <p class="description">
+            Enter a text sample to run the three trained downstream task heads.
+        </p>
+
+        <textarea
+            id="textInput"
+            placeholder="Example: I have been feeling tired and hopeless lately and I don't enjoy the things I used to."
+        ></textarea>
+
+        <div class="input-footer">
+            <span id="charCount">0 characters</span>
+            <button id="analyzeBtn">Analyze Text</button>
+        </div>
+
+        <div id="errorBox" class="error hidden"></div>
+    </section>
+
+    <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <span>Running the multi-task model...</span>
+    </div>
+
+    <main id="results" class="hidden">
+
+        <section class="result-grid">
+
+            <div class="result-card detection-card">
+                <div class="card-label">DEPRESSION DETECTION</div>
+                <div id="detectionLabel" class="big-result">—</div>
+                <div id="detectionConfidence" class="confidence">—</div>
+                <div class="progress">
+                    <div id="detectionProgress" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="card-label">DEPRESSION SEVERITY</div>
+                <div id="severityLabel" class="big-result">—</div>
+                <div id="severityConfidence" class="confidence">—</div>
+                <div class="progress">
+                    <div id="severityProgress" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="card-label">MODEL</div>
+                <div class="big-result">RoBERTa</div>
+                <div class="confidence">Shared Multi-Task Encoder</div>
+                <div class="model-info">
+                    Detection · Severity · DSM-5
+                </div>
+            </div>
+
+        </section>
+
+        <section class="panel">
+            <div class="section-title">DSM-5 Symptoms</div>
+            <div class="description">
+                Independent multi-label symptom predictions.
+            </div>
+            <div id="dsm5Grid" class="symptom-grid"></div>
+        </section>
+
+        <section class="disclaimer">
+            <strong>Research demonstration.</strong>
+            This application demonstrates model predictions and explainability.
+            It is not a medical diagnostic tool.
+        </section>
+
+    </main>
+
+    <footer>
+        MindAdapt-XAI · Shared RoBERTa Multi-Task Model
+    </footer>
+
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,2462 @@
+{
+  "project": "MindAdapt-XAI",
+  "model": "RoBERTa",
+  "model_type": "shared_multitask",
+  "xai_method": "Integrated Gradients",
+  "ig_steps": 50,
+  "top_k_tokens": 20,
+  "input_text": "I have been feeling tired and hopeless lately and I don't enjoy the things I used to.",
+  "predictions": {
+    "depression_detection": {
+      "id": 1,
+      "label": "Depressed",
+      "probability": 0.8085909485816956,
+      "probabilities": [
+        0.19140905141830444,
+        0.8085909485816956
+      ]
+    },
+    "depression_severity": {
+      "id": 1,
+      "label": "mild",
+      "probability": 0.47973543405532837,
+      "probabilities": [
+        0.41780218482017517,
+        0.47973543405532837,
+        0.0634550079703331,
+        0.03900730982422829
+      ]
+    },
+    "dsm5_symptoms": {
+      "probabilities": [
+        0.11478529125452042,
+        0.9999628067016602,
+        0.0003859864955302328,
+        0.00013331482477951795,
+        0.0004650816263165325,
+        0.06638004630804062,
+        0.0003300778043922037,
+        0.00035618318361230195,
+        0.0003798646212089807
+      ],
+      "predictions": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "explanations": {
+    "depression_detection": {
+      "target": {
+        "id": 1,
+        "label": "Depressed",
+        "probability": 0.8085909485816956,
+        "probabilities": [
+          0.19140905141830444,
+          0.8085909485816956
+        ]
+      },
+      "top_tokens": [
+        {
+          "position": 5,
+          "token": "tired",
+          "attribution": 0.9443861246109009,
+          "absolute_attribution": 0.9443861246109009,
+          "direction": "positive"
+        },
+        {
+          "position": 17,
+          "token": "used",
+          "attribution": 0.592052698135376,
+          "absolute_attribution": 0.592052698135376,
+          "direction": "positive"
+        },
+        {
+          "position": 19,
+          "token": ".",
+          "attribution": 0.5547670722007751,
+          "absolute_attribution": 0.5547670722007751,
+          "direction": "positive"
+        },
+        {
+          "position": 13,
+          "token": "enjoy",
+          "attribution": 0.4982048273086548,
+          "absolute_attribution": 0.4982048273086548,
+          "direction": "positive"
+        },
+        {
+          "position": 12,
+          "token": "'t",
+          "attribution": 0.4571353793144226,
+          "absolute_attribution": 0.4571353793144226,
+          "direction": "positive"
+        },
+        {
+          "position": 7,
+          "token": "hopeless",
+          "attribution": 0.3663260042667389,
+          "absolute_attribution": 0.3663260042667389,
+          "direction": "positive"
+        },
+        {
+          "position": 10,
+          "token": "I",
+          "attribution": -0.36191973090171814,
+          "absolute_attribution": 0.36191973090171814,
+          "direction": "negative"
+        },
+        {
+          "position": 15,
+          "token": "things",
+          "attribution": 0.36111944913864136,
+          "absolute_attribution": 0.36111944913864136,
+          "direction": "positive"
+        },
+        {
+          "position": 4,
+          "token": "feeling",
+          "attribution": 0.35721808671951294,
+          "absolute_attribution": 0.35721808671951294,
+          "direction": "positive"
+        },
+        {
+          "position": 18,
+          "token": "to",
+          "attribution": 0.3366645574569702,
+          "absolute_attribution": 0.3366645574569702,
+          "direction": "positive"
+        },
+        {
+          "position": 3,
+          "token": "been",
+          "attribution": 0.2323070913553238,
+          "absolute_attribution": 0.2323070913553238,
+          "direction": "positive"
+        },
+        {
+          "position": 16,
+          "token": "I",
+          "attribution": 0.15620756149291992,
+          "absolute_attribution": 0.15620756149291992,
+          "direction": "positive"
+        },
+        {
+          "position": 9,
+          "token": "and",
+          "attribution": -0.14726561307907104,
+          "absolute_attribution": 0.14726561307907104,
+          "direction": "negative"
+        },
+        {
+          "position": 11,
+          "token": "don",
+          "attribution": 0.12277546525001526,
+          "absolute_attribution": 0.12277546525001526,
+          "direction": "positive"
+        },
+        {
+          "position": 14,
+          "token": "the",
+          "attribution": 0.12031872570514679,
+          "absolute_attribution": 0.12031872570514679,
+          "direction": "positive"
+        },
+        {
+          "position": 2,
+          "token": "have",
+          "attribution": 0.11124326288700104,
+          "absolute_attribution": 0.11124326288700104,
+          "direction": "positive"
+        },
+        {
+          "position": 6,
+          "token": "and",
+          "attribution": -0.013162540271878242,
+          "absolute_attribution": 0.013162540271878242,
+          "direction": "negative"
+        },
+        {
+          "position": 1,
+          "token": "I",
+          "attribution": -0.010213572531938553,
+          "absolute_attribution": 0.010213572531938553,
+          "direction": "negative"
+        },
+        {
+          "position": 8,
+          "token": "lately",
+          "attribution": 0.0054673925042152405,
+          "absolute_attribution": 0.0054673925042152405,
+          "direction": "positive"
+        }
+      ],
+      "highlighted_text": [
+        {
+          "text": "I",
+          "attribution": -0.010213572531938553
+        },
+        {
+          "text": " have",
+          "attribution": 0.11124326288700104
+        },
+        {
+          "text": " been",
+          "attribution": 0.2323070913553238
+        },
+        {
+          "text": " feeling",
+          "attribution": 0.35721808671951294
+        },
+        {
+          "text": " tired",
+          "attribution": 0.9443861246109009
+        },
+        {
+          "text": " and",
+          "attribution": -0.013162540271878242
+        },
+        {
+          "text": " hopeless",
+          "attribution": 0.3663260042667389
+        },
+        {
+          "text": " lately",
+          "attribution": 0.0054673925042152405
+        },
+        {
+          "text": " and",
+          "attribution": -0.14726561307907104
+        },
+        {
+          "text": " I",
+          "attribution": -0.36191973090171814
+        },
+        {
+          "text": " don",
+          "attribution": 0.12277546525001526
+        },
+        {
+          "text": "'t",
+          "attribution": 0.4571353793144226
+        },
+        {
+          "text": " enjoy",
+          "attribution": 0.4982048273086548
+        },
+        {
+          "text": " the",
+          "attribution": 0.12031872570514679
+        },
+        {
+          "text": " things",
+          "attribution": 0.36111944913864136
+        },
+        {
+          "text": " I",
+          "attribution": 0.15620756149291992
+        },
+        {
+          "text": " used",
+          "attribution": 0.592052698135376
+        },
+        {
+          "text": " to",
+          "attribution": 0.3366645574569702
+        },
+        {
+          "text": ".",
+          "attribution": 0.5547670722007751
+        }
+      ]
+    },
+    "depression_severity": {
+      "target": {
+        "id": 1,
+        "label": "mild",
+        "probability": 0.47973543405532837,
+        "probabilities": [
+          0.41780218482017517,
+          0.47973543405532837,
+          0.0634550079703331,
+          0.03900730982422829
+        ]
+      },
+      "top_tokens": [
+        {
+          "position": 7,
+          "token": "hopeless",
+          "attribution": 1.6721364259719849,
+          "absolute_attribution": 1.6721364259719849,
+          "direction": "positive"
+        },
+        {
+          "position": 17,
+          "token": "used",
+          "attribution": 1.5073808431625366,
+          "absolute_attribution": 1.5073808431625366,
+          "direction": "positive"
+        },
+        {
+          "position": 12,
+          "token": "'t",
+          "attribution": -1.302638292312622,
+          "absolute_attribution": 1.302638292312622,
+          "direction": "negative"
+        },
+        {
+          "position": 4,
+          "token": "feeling",
+          "attribution": 0.8439030647277832,
+          "absolute_attribution": 0.8439030647277832,
+          "direction": "positive"
+        },
+        {
+          "position": 5,
+          "token": "tired",
+          "attribution": 0.6227114796638489,
+          "absolute_attribution": 0.6227114796638489,
+          "direction": "positive"
+        },
+        {
+          "position": 18,
+          "token": "to",
+          "attribution": 0.5350679159164429,
+          "absolute_attribution": 0.5350679159164429,
+          "direction": "positive"
+        },
+        {
+          "position": 14,
+          "token": "the",
+          "attribution": -0.46585503220558167,
+          "absolute_attribution": 0.46585503220558167,
+          "direction": "negative"
+        },
+        {
+          "position": 11,
+          "token": "don",
+          "attribution": -0.4631366729736328,
+          "absolute_attribution": 0.4631366729736328,
+          "direction": "negative"
+        },
+        {
+          "position": 8,
+          "token": "lately",
+          "attribution": 0.31150364875793457,
+          "absolute_attribution": 0.31150364875793457,
+          "direction": "positive"
+        },
+        {
+          "position": 10,
+          "token": "I",
+          "attribution": 0.2889421284198761,
+          "absolute_attribution": 0.2889421284198761,
+          "direction": "positive"
+        },
+        {
+          "position": 9,
+          "token": "and",
+          "attribution": -0.20944742858409882,
+          "absolute_attribution": 0.20944742858409882,
+          "direction": "negative"
+        },
+        {
+          "position": 2,
+          "token": "have",
+          "attribution": 0.1842772364616394,
+          "absolute_attribution": 0.1842772364616394,
+          "direction": "positive"
+        },
+        {
+          "position": 6,
+          "token": "and",
+          "attribution": 0.17519868910312653,
+          "absolute_attribution": 0.17519868910312653,
+          "direction": "positive"
+        },
+        {
+          "position": 19,
+          "token": ".",
+          "attribution": 0.1052417904138565,
+          "absolute_attribution": 0.1052417904138565,
+          "direction": "positive"
+        },
+        {
+          "position": 3,
+          "token": "been",
+          "attribution": 0.07571382820606232,
+          "absolute_attribution": 0.07571382820606232,
+          "direction": "positive"
+        },
+        {
+          "position": 15,
+          "token": "things",
+          "attribution": 0.05039185285568237,
+          "absolute_attribution": 0.05039185285568237,
+          "direction": "positive"
+        },
+        {
+          "position": 1,
+          "token": "I",
+          "attribution": -0.02809872105717659,
+          "absolute_attribution": 0.02809872105717659,
+          "direction": "negative"
+        },
+        {
+          "position": 13,
+          "token": "enjoy",
+          "attribution": -0.02583092451095581,
+          "absolute_attribution": 0.02583092451095581,
+          "direction": "negative"
+        },
+        {
+          "position": 16,
+          "token": "I",
+          "attribution": -0.010065052658319473,
+          "absolute_attribution": 0.010065052658319473,
+          "direction": "negative"
+        }
+      ],
+      "highlighted_text": [
+        {
+          "text": "I",
+          "attribution": -0.02809872105717659
+        },
+        {
+          "text": " have",
+          "attribution": 0.1842772364616394
+        },
+        {
+          "text": " been",
+          "attribution": 0.07571382820606232
+        },
+        {
+          "text": " feeling",
+          "attribution": 0.8439030647277832
+        },
+        {
+          "text": " tired",
+          "attribution": 0.6227114796638489
+        },
+        {
+          "text": " and",
+          "attribution": 0.17519868910312653
+        },
+        {
+          "text": " hopeless",
+          "attribution": 1.6721364259719849
+        },
+        {
+          "text": " lately",
+          "attribution": 0.31150364875793457
+        },
+        {
+          "text": " and",
+          "attribution": -0.20944742858409882
+        },
+        {
+          "text": " I",
+          "attribution": 0.2889421284198761
+        },
+        {
+          "text": " don",
+          "attribution": -0.4631366729736328
+        },
+        {
+          "text": "'t",
+          "attribution": -1.302638292312622
+        },
+        {
+          "text": " enjoy",
+          "attribution": -0.02583092451095581
+        },
+        {
+          "text": " the",
+          "attribution": -0.46585503220558167
+        },
+        {
+          "text": " things",
+          "attribution": 0.05039185285568237
+        },
+        {
+          "text": " I",
+          "attribution": -0.010065052658319473
+        },
+        {
+          "text": " used",
+          "attribution": 1.5073808431625366
+        },
+        {
+          "text": " to",
+          "attribution": 0.5350679159164429
+        },
+        {
+          "text": ".",
+          "attribution": 0.1052417904138565
+        }
+      ]
+    },
+    "dsm5_symptoms": {
+      "DEPRESSED_MOOD": {
+        "prediction": 0,
+        "probability": 0.11478529125452042,
+        "top_tokens": [
+          {
+            "position": 7,
+            "token": "hopeless",
+            "attribution": 6.764069557189941,
+            "absolute_attribution": 6.764069557189941,
+            "direction": "positive"
+          },
+          {
+            "position": 13,
+            "token": "enjoy",
+            "attribution": -1.5319606065750122,
+            "absolute_attribution": 1.5319606065750122,
+            "direction": "negative"
+          },
+          {
+            "position": 17,
+            "token": "used",
+            "attribution": 1.2506439685821533,
+            "absolute_attribution": 1.2506439685821533,
+            "direction": "positive"
+          },
+          {
+            "position": 12,
+            "token": "'t",
+            "attribution": -1.178938865661621,
+            "absolute_attribution": 1.178938865661621,
+            "direction": "negative"
+          },
+          {
+            "position": 16,
+            "token": "I",
+            "attribution": -0.9902217388153076,
+            "absolute_attribution": 0.9902217388153076,
+            "direction": "negative"
+          },
+          {
+            "position": 11,
+            "token": "don",
+            "attribution": -0.9439351558685303,
+            "absolute_attribution": 0.9439351558685303,
+            "direction": "negative"
+          },
+          {
+            "position": 14,
+            "token": "the",
+            "attribution": -0.8413405418395996,
+            "absolute_attribution": 0.8413405418395996,
+            "direction": "negative"
+          },
+          {
+            "position": 15,
+            "token": "things",
+            "attribution": 0.8233145475387573,
+            "absolute_attribution": 0.8233145475387573,
+            "direction": "positive"
+          },
+          {
+            "position": 19,
+            "token": ".",
+            "attribution": 0.6642678380012512,
+            "absolute_attribution": 0.6642678380012512,
+            "direction": "positive"
+          },
+          {
+            "position": 9,
+            "token": "and",
+            "attribution": -0.5421931743621826,
+            "absolute_attribution": 0.5421931743621826,
+            "direction": "negative"
+          },
+          {
+            "position": 3,
+            "token": "been",
+            "attribution": -0.5061755776405334,
+            "absolute_attribution": 0.5061755776405334,
+            "direction": "negative"
+          },
+          {
+            "position": 4,
+            "token": "feeling",
+            "attribution": -0.4787536859512329,
+            "absolute_attribution": 0.4787536859512329,
+            "direction": "negative"
+          },
+          {
+            "position": 5,
+            "token": "tired",
+            "attribution": -0.350229412317276,
+            "absolute_attribution": 0.350229412317276,
+            "direction": "negative"
+          },
+          {
+            "position": 1,
+            "token": "I",
+            "attribution": 0.34081047773361206,
+            "absolute_attribution": 0.34081047773361206,
+            "direction": "positive"
+          },
+          {
+            "position": 10,
+            "token": "I",
+            "attribution": -0.3085392117500305,
+            "absolute_attribution": 0.3085392117500305,
+            "direction": "negative"
+          },
+          {
+            "position": 6,
+            "token": "and",
+            "attribution": 0.15002721548080444,
+            "absolute_attribution": 0.15002721548080444,
+            "direction": "positive"
+          },
+          {
+            "position": 2,
+            "token": "have",
+            "attribution": 0.11955377459526062,
+            "absolute_attribution": 0.11955377459526062,
+            "direction": "positive"
+          },
+          {
+            "position": 18,
+            "token": "to",
+            "attribution": 0.08829157054424286,
+            "absolute_attribution": 0.08829157054424286,
+            "direction": "positive"
+          },
+          {
+            "position": 8,
+            "token": "lately",
+            "attribution": -0.08245643973350525,
+            "absolute_attribution": 0.08245643973350525,
+            "direction": "negative"
+          }
+        ],
+        "highlighted_text": [
+          {
+            "text": "I",
+            "attribution": 0.34081047773361206
+          },
+          {
+            "text": " have",
+            "attribution": 0.11955377459526062
+          },
+          {
+            "text": " been",
+            "attribution": -0.5061755776405334
+          },
+          {
+            "text": " feeling",
+            "attribution": -0.4787536859512329
+          },
+          {
+            "text": " tired",
+            "attribution": -0.350229412317276
+          },
+          {
+            "text": " and",
+            "attribution": 0.15002721548080444
+          },
+          {
+            "text": " hopeless",
+            "attribution": 6.764069557189941
+          },
+          {
+            "text": " lately",
+            "attribution": -0.08245643973350525
+          },
+          {
+            "text": " and",
+            "attribution": -0.5421931743621826
+          },
+          {
+            "text": " I",
+            "attribution": -0.3085392117500305
+          },
+          {
+            "text": " don",
+            "attribution": -0.9439351558685303
+          },
+          {
+            "text": "'t",
+            "attribution": -1.178938865661621
+          },
+          {
+            "text": " enjoy",
+            "attribution": -1.5319606065750122
+          },
+          {
+            "text": " the",
+            "attribution": -0.8413405418395996
+          },
+          {
+            "text": " things",
+            "attribution": 0.8233145475387573
+          },
+          {
+            "text": " I",
+            "attribution": -0.9902217388153076
+          },
+          {
+            "text": " used",
+            "attribution": 1.2506439685821533
+          },
+          {
+            "text": " to",
+            "attribution": 0.08829157054424286
+          },
+          {
+            "text": ".",
+            "attribution": 0.6642678380012512
+          }
+        ]
+      },
+      "ANHEDONIA": {
+        "prediction": 1,
+        "probability": 0.9999628067016602,
+        "top_tokens": [
+          {
+            "position": 17,
+            "token": "used",
+            "attribution": 5.934647560119629,
+            "absolute_attribution": 5.934647560119629,
+            "direction": "positive"
+          },
+          {
+            "position": 5,
+            "token": "tired",
+            "attribution": 4.066797733306885,
+            "absolute_attribution": 4.066797733306885,
+            "direction": "positive"
+          },
+          {
+            "position": 18,
+            "token": "to",
+            "attribution": 2.2717771530151367,
+            "absolute_attribution": 2.2717771530151367,
+            "direction": "positive"
+          },
+          {
+            "position": 13,
+            "token": "enjoy",
+            "attribution": 1.7127504348754883,
+            "absolute_attribution": 1.7127504348754883,
+            "direction": "positive"
+          },
+          {
+            "position": 15,
+            "token": "things",
+            "attribution": 1.6726231575012207,
+            "absolute_attribution": 1.6726231575012207,
+            "direction": "positive"
+          },
+          {
+            "position": 9,
+            "token": "and",
+            "attribution": -1.3557103872299194,
+            "absolute_attribution": 1.3557103872299194,
+            "direction": "negative"
+          },
+          {
+            "position": 4,
+            "token": "feeling",
+            "attribution": 0.9821099638938904,
+            "absolute_attribution": 0.9821099638938904,
+            "direction": "positive"
+          },
+          {
+            "position": 16,
+            "token": "I",
+            "attribution": 0.7792015075683594,
+            "absolute_attribution": 0.7792015075683594,
+            "direction": "positive"
+          },
+          {
+            "position": 11,
+            "token": "don",
+            "attribution": -0.7325262427330017,
+            "absolute_attribution": 0.7325262427330017,
+            "direction": "negative"
+          },
+          {
+            "position": 10,
+            "token": "I",
+            "attribution": -0.4810442328453064,
+            "absolute_attribution": 0.4810442328453064,
+            "direction": "negative"
+          },
+          {
+            "position": 8,
+            "token": "lately",
+            "attribution": -0.47139763832092285,
+            "absolute_attribution": 0.47139763832092285,
+            "direction": "negative"
+          },
+          {
+            "position": 1,
+            "token": "I",
+            "attribution": -0.41143670678138733,
+            "absolute_attribution": 0.41143670678138733,
+            "direction": "negative"
+          },
+          {
+            "position": 19,
+            "token": ".",
+            "attribution": -0.3395818769931793,
+            "absolute_attribution": 0.3395818769931793,
+            "direction": "negative"
+          },
+          {
+            "position": 3,
+            "token": "been",
+            "attribution": -0.31349971890449524,
+            "absolute_attribution": 0.31349971890449524,
+            "direction": "negative"
+          },
+          {
+            "position": 12,
+            "token": "'t",
+            "attribution": -0.27224200963974,
+            "absolute_attribution": 0.27224200963974,
+            "direction": "negative"
+          },
+          {
+            "position": 2,
+            "token": "have",
+            "attribution": 0.2218514233827591,
+            "absolute_attribution": 0.2218514233827591,
+            "direction": "positive"
+          },
+          {
+            "position": 6,
+            "token": "and",
+            "attribution": 0.20675605535507202,
+            "absolute_attribution": 0.20675605535507202,
+            "direction": "positive"
+          },
+          {
+            "position": 14,
+            "token": "the",
+            "attribution": 0.0693180188536644,
+            "absolute_attribution": 0.0693180188536644,
+            "direction": "positive"
+          },
+          {
+            "position": 7,
+            "token": "hopeless",
+            "attribution": -0.04363146424293518,
+            "absolute_attribution": 0.04363146424293518,
+            "direction": "negative"
+          }
+        ],
+        "highlighted_text": [
+          {
+            "text": "I",
+            "attribution": -0.41143670678138733
+          },
+          {
+            "text": " have",
+            "attribution": 0.2218514233827591
+          },
+          {
+            "text": " been",
+            "attribution": -0.31349971890449524
+          },
+          {
+            "text": " feeling",
+            "attribution": 0.9821099638938904
+          },
+          {
+            "text": " tired",
+            "attribution": 4.066797733306885
+          },
+          {
+            "text": " and",
+            "attribution": 0.20675605535507202
+          },
+          {
+            "text": " hopeless",
+            "attribution": -0.04363146424293518
+          },
+          {
+            "text": " lately",
+            "attribution": -0.47139763832092285
+          },
+          {
+            "text": " and",
+            "attribution": -1.3557103872299194
+          },
+          {
+            "text": " I",
+            "attribution": -0.4810442328453064
+          },
+          {
+            "text": " don",
+            "attribution": -0.7325262427330017
+          },
+          {
+            "text": "'t",
+            "attribution": -0.27224200963974
+          },
+          {
+            "text": " enjoy",
+            "attribution": 1.7127504348754883
+          },
+          {
+            "text": " the",
+            "attribution": 0.0693180188536644
+          },
+          {
+            "text": " things",
+            "attribution": 1.6726231575012207
+          },
+          {
+            "text": " I",
+            "attribution": 0.7792015075683594
+          },
+          {
+            "text": " used",
+            "attribution": 5.934647560119629
+          },
+          {
+            "text": " to",
+            "attribution": 2.2717771530151367
+          },
+          {
+            "text": ".",
+            "attribution": -0.3395818769931793
+          }
+        ]
+      },
+      "APPETITE_CHANGE": {
+        "prediction": 0,
+        "probability": 0.0003859864955302328,
+        "top_tokens": [
+          {
+            "position": 12,
+            "token": "'t",
+            "attribution": -0.703341007232666,
+            "absolute_attribution": 0.703341007232666,
+            "direction": "negative"
+          },
+          {
+            "position": 8,
+            "token": "lately",
+            "attribution": -0.5816823244094849,
+            "absolute_attribution": 0.5816823244094849,
+            "direction": "negative"
+          },
+          {
+            "position": 17,
+            "token": "used",
+            "attribution": 0.5237057209014893,
+            "absolute_attribution": 0.5237057209014893,
+            "direction": "positive"
+          },
+          {
+            "position": 4,
+            "token": "feeling",
+            "attribution": -0.4707236588001251,
+            "absolute_attribution": 0.4707236588001251,
+            "direction": "negative"
+          },
+          {
+            "position": 19,
+            "token": ".",
+            "attribution": 0.46375226974487305,
+            "absolute_attribution": 0.46375226974487305,
+            "direction": "positive"
+          },
+          {
+            "position": 13,
+            "token": "enjoy",
+            "attribution": -0.4503316581249237,
+            "absolute_attribution": 0.4503316581249237,
+            "direction": "negative"
+          },
+          {
+            "position": 11,
+            "token": "don",
+            "attribution": -0.4469605088233948,
+            "absolute_attribution": 0.4469605088233948,
+            "direction": "negative"
+          },
+          {
+            "position": 3,
+            "token": "been",
+            "attribution": -0.3720300793647766,
+            "absolute_attribution": 0.3720300793647766,
+            "direction": "negative"
+          },
+          {
+            "position": 9,
+            "token": "and",
+            "attribution": -0.322386771440506,
+            "absolute_attribution": 0.322386771440506,
+            "direction": "negative"
+          },
+          {
+            "position": 14,
+            "token": "the",
+            "attribution": -0.3027462661266327,
+            "absolute_attribution": 0.3027462661266327,
+            "direction": "negative"
+          },
+          {
+            "position": 5,
+            "token": "tired",
+            "attribution": 0.2812804579734802,
+            "absolute_attribution": 0.2812804579734802,
+            "direction": "positive"
+          },
+          {
+            "position": 16,
+            "token": "I",
+            "attribution": -0.25445556640625,
+            "absolute_attribution": 0.25445556640625,
+            "direction": "negative"
+          },
+          {
+            "position": 15,
+            "token": "things",
+            "attribution": -0.18757659196853638,
+            "absolute_attribution": 0.18757659196853638,
+            "direction": "negative"
+          },
+          {
+            "position": 10,
+            "token": "I",
+            "attribution": -0.13501983880996704,
+            "absolute_attribution": 0.13501983880996704,
+            "direction": "negative"
+          },
+          {
+            "position": 18,
+            "token": "to",
+            "attribution": 0.06384675204753876,
+            "absolute_attribution": 0.06384675204753876,
+            "direction": "positive"
+          },
+          {
+            "position": 2,
+            "token": "have",
+            "attribution": 0.042638830840587616,
+            "absolute_attribution": 0.042638830840587616,
+            "direction": "positive"
+          },
+          {
+            "position": 1,
+            "token": "I",
+            "attribution": -0.028097186237573624,
+            "absolute_attribution": 0.028097186237573624,
+            "direction": "negative"
+          },
+          {
+            "position": 7,
+            "token": "hopeless",
+            "attribution": -0.0012021511793136597,
+            "absolute_attribution": 0.0012021511793136597,
+            "direction": "negative"
+          },
+          {
+            "position": 6,
+            "token": "and",
+            "attribution": -4.389137029647827e-05,
+            "absolute_attribution": 4.389137029647827e-05,
+            "direction": "negative"
+          }
+        ],
+        "highlighted_text": [
+          {
+            "text": "I",
+            "attribution": -0.028097186237573624
+          },
+          {
+            "text": " have",
+            "attribution": 0.042638830840587616
+          },
+          {
+            "text": " been",
+            "attribution": -0.3720300793647766
+          },
+          {
+            "text": " feeling",
+            "attribution": -0.4707236588001251
+          },
+          {
+            "text": " tired",
+            "attribution": 0.2812804579734802
+          },
+          {
+            "text": " and",
+            "attribution": -4.389137029647827e-05
+          },
+          {
+            "text": " hopeless",
+            "attribution": -0.0012021511793136597
+          },
+          {
+            "text": " lately",
+            "attribution": -0.5816823244094849
+          },
+          {
+            "text": " and",
+            "attribution": -0.322386771440506
+          },
+          {
+            "text": " I",
+            "attribution": -0.13501983880996704
+          },
+          {
+            "text": " don",
+            "attribution": -0.4469605088233948
+          },
+          {
+            "text": "'t",
+            "attribution": -0.703341007232666
+          },
+          {
+            "text": " enjoy",
+            "attribution": -0.4503316581249237
+          },
+          {
+            "text": " the",
+            "attribution": -0.3027462661266327
+          },
+          {
+            "text": " things",
+            "attribution": -0.18757659196853638
+          },
+          {
+            "text": " I",
+            "attribution": -0.25445556640625
+          },
+          {
+            "text": " used",
+            "attribution": 0.5237057209014893
+          },
+          {
+            "text": " to",
+            "attribution": 0.06384675204753876
+          },
+          {
+            "text": ".",
+            "attribution": 0.46375226974487305
+          }
+        ]
+      },
+      "SLEEP_ISSUES": {
+        "prediction": 0,
+        "probability": 0.00013331482477951795,
+        "top_tokens": [
+          {
+            "position": 7,
+            "token": "hopeless",
+            "attribution": 1.1435871124267578,
+            "absolute_attribution": 1.1435871124267578,
+            "direction": "positive"
+          },
+          {
+            "position": 19,
+            "token": ".",
+            "attribution": 1.0313501358032227,
+            "absolute_attribution": 1.0313501358032227,
+            "direction": "positive"
+          },
+          {
+            "position": 12,
+            "token": "'t",
+            "attribution": -1.0071169137954712,
+            "absolute_attribution": 1.0071169137954712,
+            "direction": "negative"
+          },
+          {
+            "position": 13,
+            "token": "enjoy",
+            "attribution": -0.7884446978569031,
+            "absolute_attribution": 0.7884446978569031,
+            "direction": "negative"
+          },
+          {
+            "position": 17,
+            "token": "used",
+            "attribution": 0.7124292254447937,
+            "absolute_attribution": 0.7124292254447937,
+            "direction": "positive"
+          },
+          {
+            "position": 3,
+            "token": "been",
+            "attribution": -0.6065045595169067,
+            "absolute_attribution": 0.6065045595169067,
+            "direction": "negative"
+          },
+          {
+            "position": 14,
+            "token": "the",
+            "attribution": -0.5386344194412231,
+            "absolute_attribution": 0.5386344194412231,
+            "direction": "negative"
+          },
+          {
+            "position": 16,
+            "token": "I",
+            "attribution": -0.44661158323287964,
+            "absolute_attribution": 0.44661158323287964,
+            "direction": "negative"
+          },
+          {
+            "position": 11,
+            "token": "don",
+            "attribution": -0.4420531988143921,
+            "absolute_attribution": 0.4420531988143921,
+            "direction": "negative"
+          },
+          {
+            "position": 4,
+            "token": "feeling",
+            "attribution": -0.40871813893318176,
+            "absolute_attribution": 0.40871813893318176,
+            "direction": "negative"
+          },
+          {
+            "position": 15,
+            "token": "things",
+            "attribution": -0.37636786699295044,
+            "absolute_attribution": 0.37636786699295044,
+            "direction": "negative"
+          },
+          {
+            "position": 8,
+            "token": "lately",
+            "attribution": -0.3698529005050659,
+            "absolute_attribution": 0.3698529005050659,
+            "direction": "negative"
+          },
+          {
+            "position": 9,
+            "token": "and",
+            "attribution": -0.3499467372894287,
+            "absolute_attribution": 0.3499467372894287,
+            "direction": "negative"
+          },
+          {
+            "position": 1,
+            "token": "I",
+            "attribution": 0.19523794949054718,
+            "absolute_attribution": 0.19523794949054718,
+            "direction": "positive"
+          },
+          {
+            "position": 6,
+            "token": "and",
+            "attribution": -0.12544818222522736,
+            "absolute_attribution": 0.12544818222522736,
+            "direction": "negative"
+          },
+          {
+            "position": 18,
+            "token": "to",
+            "attribution": 0.10073724389076233,
+            "absolute_attribution": 0.10073724389076233,
+            "direction": "positive"
+          },
+          {
+            "position": 2,
+            "token": "have",
+            "attribution": -0.07965299487113953,
+            "absolute_attribution": 0.07965299487113953,
+            "direction": "negative"
+          },
+          {
+            "position": 10,
+            "token": "I",
+            "attribution": 0.010003125295042992,
+            "absolute_attribution": 0.010003125295042992,
+            "direction": "positive"
+          },
+          {
+            "position": 5,
+            "token": "tired",
+            "attribution": -0.0037015900015830994,
+            "absolute_attribution": 0.0037015900015830994,
+            "direction": "negative"
+          }
+        ],
+        "highlighted_text": [
+          {
+            "text": "I",
+            "attribution": 0.19523794949054718
+          },
+          {
+            "text": " have",
+            "attribution": -0.07965299487113953
+          },
+          {
+            "text": " been",
+            "attribution": -0.6065045595169067
+          },
+          {
+            "text": " feeling",
+            "attribution": -0.40871813893318176
+          },
+          {
+            "text": " tired",
+            "attribution": -0.0037015900015830994
+          },
+          {
+            "text": " and",
+            "attribution": -0.12544818222522736
+          },
+          {
+            "text": " hopeless",
+            "attribution": 1.1435871124267578
+          },
+          {
+            "text": " lately",
+            "attribution": -0.3698529005050659
+          },
+          {
+            "text": " and",
+            "attribution": -0.3499467372894287
+          },
+          {
+            "text": " I",
+            "attribution": 0.010003125295042992
+          },
+          {
+            "text": " don",
+            "attribution": -0.4420531988143921
+          },
+          {
+            "text": "'t",
+            "attribution": -1.0071169137954712
+          },
+          {
+            "text": " enjoy",
+            "attribution": -0.7884446978569031
+          },
+          {
+            "text": " the",
+            "attribution": -0.5386344194412231
+          },
+          {
+            "text": " things",
+            "attribution": -0.37636786699295044
+          },
+          {
+            "text": " I",
+            "attribution": -0.44661158323287964
+          },
+          {
+            "text": " used",
+            "attribution": 0.7124292254447937
+          },
+          {
+            "text": " to",
+            "attribution": 0.10073724389076233
+          },
+          {
+            "text": ".",
+            "attribution": 1.0313501358032227
+          }
+        ]
+      },
+      "PSYCHOMOTOR": {
+        "prediction": 0,
+        "probability": 0.0004650816263165325,
+        "top_tokens": [
+          {
+            "position": 4,
+            "token": "feeling",
+            "attribution": -1.1830631494522095,
+            "absolute_attribution": 1.1830631494522095,
+            "direction": "negative"
+          },
+          {
+            "position": 19,
+            "token": ".",
+            "attribution": 0.8261127471923828,
+            "absolute_attribution": 0.8261127471923828,
+            "direction": "positive"
+          },
+          {
+            "position": 3,
+            "token": "been",
+            "attribution": -0.6299097537994385,
+            "absolute_attribution": 0.6299097537994385,
+            "direction": "negative"
+          },
+          {
+            "position": 9,
+            "token": "and",
+            "attribution": -0.6106160879135132,
+            "absolute_attribution": 0.6106160879135132,
+            "direction": "negative"
+          },
+          {
+            "position": 13,
+            "token": "enjoy",
+            "attribution": -0.5773787498474121,
+            "absolute_attribution": 0.5773787498474121,
+            "direction": "negative"
+          },
+          {
+            "position": 17,
+            "token": "used",
+            "attribution": 0.5733676552772522,
+            "absolute_attribution": 0.5733676552772522,
+            "direction": "positive"
+          },
+          {
+            "position": 14,
+            "token": "the",
+            "attribution": -0.5370607376098633,
+            "absolute_attribution": 0.5370607376098633,
+            "direction": "negative"
+          },
+          {
+            "position": 16,
+            "token": "I",
+            "attribution": -0.5112953186035156,
+            "absolute_attribution": 0.5112953186035156,
+            "direction": "negative"
+          },
+          {
+            "position": 12,
+            "token": "'t",
+            "attribution": -0.4721515476703644,
+            "absolute_attribution": 0.4721515476703644,
+            "direction": "negative"
+          },
+          {
+            "position": 8,
+            "token": "lately",
+            "attribution": -0.4216088652610779,
+            "absolute_attribution": 0.4216088652610779,
+            "direction": "negative"
+          },
+          {
+            "position": 5,
+            "token": "tired",
+            "attribution": -0.4017339050769806,
+            "absolute_attribution": 0.4017339050769806,
+            "direction": "negative"
+          },
+          {
+            "position": 18,
+            "token": "to",
+            "attribution": 0.23648637533187866,
+            "absolute_attribution": 0.23648637533187866,
+            "direction": "positive"
+          },
+          {
+            "position": 10,
+            "token": "I",
+            "attribution": -0.20670291781425476,
+            "absolute_attribution": 0.20670291781425476,
+            "direction": "negative"
+          },
+          {
+            "position": 7,
+            "token": "hopeless",
+            "attribution": 0.19658811390399933,
+            "absolute_attribution": 0.19658811390399933,
+            "direction": "positive"
+          },
+          {
+            "position": 1,
+            "token": "I",
+            "attribution": 0.12340165674686432,
+            "absolute_attribution": 0.12340165674686432,
+            "direction": "positive"
+          },
+          {
+            "position": 11,
+            "token": "don",
+            "attribution": -0.08631168305873871,
+            "absolute_attribution": 0.08631168305873871,
+            "direction": "negative"
+          },
+          {
+            "position": 15,
+            "token": "things",
+            "attribution": 0.04201797768473625,
+            "absolute_attribution": 0.04201797768473625,
+            "direction": "positive"
+          },
+          {
+            "position": 6,
+            "token": "and",
+            "attribution": 0.036947544664144516,
+            "absolute_attribution": 0.036947544664144516,
+            "direction": "positive"
+          },
+          {
+            "position": 2,
+            "token": "have",
+            "attribution": -0.003782244399189949,
+            "absolute_attribution": 0.003782244399189949,
+            "direction": "negative"
+          }
+        ],
+        "highlighted_text": [
+          {
+            "text": "I",
+            "attribution": 0.12340165674686432
+          },
+          {
+            "text": " have",
+            "attribution": -0.003782244399189949
+          },
+          {
+            "text": " been",
+            "attribution": -0.6299097537994385
+          },
+          {
+            "text": " feeling",
+            "attribution": -1.1830631494522095
+          },
+          {
+            "text": " tired",
+            "attribution": -0.4017339050769806
+          },
+          {
+            "text": " and",
+            "attribution": 0.036947544664144516
+          },
+          {
+            "text": " hopeless",
+            "attribution": 0.19658811390399933
+          },
+          {
+            "text": " lately",
+            "attribution": -0.4216088652610779
+          },
+          {
+            "text": " and",
+            "attribution": -0.6106160879135132
+          },
+          {
+            "text": " I",
+            "attribution": -0.20670291781425476
+          },
+          {
+            "text": " don",
+            "attribution": -0.08631168305873871
+          },
+          {
+            "text": "'t",
+            "attribution": -0.4721515476703644
+          },
+          {
+            "text": " enjoy",
+            "attribution": -0.5773787498474121
+          },
+          {
+            "text": " the",
+            "attribution": -0.5370607376098633
+          },
+          {
+            "text": " things",
+            "attribution": 0.04201797768473625
+          },
+          {
+            "text": " I",
+            "attribution": -0.5112953186035156
+          },
+          {
+            "text": " used",
+            "attribution": 0.5733676552772522
+          },
+          {
+            "text": " to",
+            "attribution": 0.23648637533187866
+          },
+          {
+            "text": ".",
+            "attribution": 0.8261127471923828
+          }
+        ]
+      },
+      "FATIGUE": {
+        "prediction": 0,
+        "probability": 0.06638004630804062,
+        "top_tokens": [
+          {
+            "position": 7,
+            "token": "hopeless",
+            "attribution": 1.725799798965454,
+            "absolute_attribution": 1.725799798965454,
+            "direction": "positive"
+          },
+          {
+            "position": 14,
+            "token": "the",
+            "attribution": -1.5261127948760986,
+            "absolute_attribution": 1.5261127948760986,
+            "direction": "negative"
+          },
+          {
+            "position": 5,
+            "token": "tired",
+            "attribution": 1.4078364372253418,
+            "absolute_attribution": 1.4078364372253418,
+            "direction": "positive"
+          },
+          {
+            "position": 6,
+            "token": "and",
+            "attribution": 1.1922059059143066,
+            "absolute_attribution": 1.1922059059143066,
+            "direction": "positive"
+          },
+          {
+            "position": 4,
+            "token": "feeling",
+            "attribution": -1.0891903638839722,
+            "absolute_attribution": 1.0891903638839722,
+            "direction": "negative"
+          },
+          {
+            "position": 19,
+            "token": ".",
+            "attribution": 0.9681139588356018,
+            "absolute_attribution": 0.9681139588356018,
+            "direction": "positive"
+          },
+          {
+            "position": 11,
+            "token": "don",
+            "attribution": 0.8141456842422485,
+            "absolute_attribution": 0.8141456842422485,
+            "direction": "positive"
+          },
+          {
+            "position": 16,
+            "token": "I",
+            "attribution": -0.8122170567512512,
+            "absolute_attribution": 0.8122170567512512,
+            "direction": "negative"
+          },
+          {
+            "position": 3,
+            "token": "been",
+            "attribution": 0.7898949384689331,
+            "absolute_attribution": 0.7898949384689331,
+            "direction": "positive"
+          },
+          {
+            "position": 13,
+            "token": "enjoy",
+            "attribution": -0.6522110104560852,
+            "absolute_attribution": 0.6522110104560852,
+            "direction": "negative"
+          },
+          {
+            "position": 2,
+            "token": "have",
+            "attribution": 0.5799168944358826,
+            "absolute_attribution": 0.5799168944358826,
+            "direction": "positive"
+          },
+          {
+            "position": 12,
+            "token": "'t",
+            "attribution": -0.5550184845924377,
+            "absolute_attribution": 0.5550184845924377,
+            "direction": "negative"
+          },
+          {
+            "position": 15,
+            "token": "things",
+            "attribution": -0.45314887166023254,
+            "absolute_attribution": 0.45314887166023254,
+            "direction": "negative"
+          },
+          {
+            "position": 9,
+            "token": "and",
+            "attribution": -0.45132723450660706,
+            "absolute_attribution": 0.45132723450660706,
+            "direction": "negative"
+          },
+          {
+            "position": 17,
+            "token": "used",
+            "attribution": 0.36074525117874146,
+            "absolute_attribution": 0.36074525117874146,
+            "direction": "positive"
+          },
+          {
+            "position": 18,
+            "token": "to",
+            "attribution": 0.3147059977054596,
+            "absolute_attribution": 0.3147059977054596,
+            "direction": "positive"
+          },
+          {
+            "position": 1,
+            "token": "I",
+            "attribution": 0.28632551431655884,
+            "absolute_attribution": 0.28632551431655884,
+            "direction": "positive"
+          },
+          {
+            "position": 10,
+            "token": "I",
+            "attribution": -0.26787638664245605,
+            "absolute_attribution": 0.26787638664245605,
+            "direction": "negative"
+          },
+          {
+            "position": 8,
+            "token": "lately",
+            "attribution": -0.1388954073190689,
+            "absolute_attribution": 0.1388954073190689,
+            "direction": "negative"
+          }
+        ],
+        "highlighted_text": [
+          {
+            "text": "I",
+            "attribution": 0.28632551431655884
+          },
+          {
+            "text": " have",
+            "attribution": 0.5799168944358826
+          },
+          {
+            "text": " been",
+            "attribution": 0.7898949384689331
+          },
+          {
+            "text": " feeling",
+            "attribution": -1.0891903638839722
+          },
+          {
+            "text": " tired",
+            "attribution": 1.4078364372253418
+          },
+          {
+            "text": " and",
+            "attribution": 1.1922059059143066
+          },
+          {
+            "text": " hopeless",
+            "attribution": 1.725799798965454
+          },
+          {
+            "text": " lately",
+            "attribution": -0.1388954073190689
+          },
+          {
+            "text": " and",
+            "attribution": -0.45132723450660706
+          },
+          {
+            "text": " I",
+            "attribution": -0.26787638664245605
+          },
+          {
+            "text": " don",
+            "attribution": 0.8141456842422485
+          },
+          {
+            "text": "'t",
+            "attribution": -0.5550184845924377
+          },
+          {
+            "text": " enjoy",
+            "attribution": -0.6522110104560852
+          },
+          {
+            "text": " the",
+            "attribution": -1.5261127948760986
+          },
+          {
+            "text": " things",
+            "attribution": -0.45314887166023254
+          },
+          {
+            "text": " I",
+            "attribution": -0.8122170567512512
+          },
+          {
+            "text": " used",
+            "attribution": 0.36074525117874146
+          },
+          {
+            "text": " to",
+            "attribution": 0.3147059977054596
+          },
+          {
+            "text": ".",
+            "attribution": 0.9681139588356018
+          }
+        ]
+      },
+      "WORTHLESSNESS": {
+        "prediction": 0,
+        "probability": 0.0003300778043922037,
+        "top_tokens": [
+          {
+            "position": 5,
+            "token": "tired",
+            "attribution": -1.7805821895599365,
+            "absolute_attribution": 1.7805821895599365,
+            "direction": "negative"
+          },
+          {
+            "position": 19,
+            "token": ".",
+            "attribution": 1.7129936218261719,
+            "absolute_attribution": 1.7129936218261719,
+            "direction": "positive"
+          },
+          {
+            "position": 4,
+            "token": "feeling",
+            "attribution": -1.380634069442749,
+            "absolute_attribution": 1.380634069442749,
+            "direction": "negative"
+          },
+          {
+            "position": 12,
+            "token": "'t",
+            "attribution": -1.0351628065109253,
+            "absolute_attribution": 1.0351628065109253,
+            "direction": "negative"
+          },
+          {
+            "position": 17,
+            "token": "used",
+            "attribution": 0.9024199843406677,
+            "absolute_attribution": 0.9024199843406677,
+            "direction": "positive"
+          },
+          {
+            "position": 3,
+            "token": "been",
+            "attribution": -0.8898849487304688,
+            "absolute_attribution": 0.8898849487304688,
+            "direction": "negative"
+          },
+          {
+            "position": 14,
+            "token": "the",
+            "attribution": -0.8290032148361206,
+            "absolute_attribution": 0.8290032148361206,
+            "direction": "negative"
+          },
+          {
+            "position": 9,
+            "token": "and",
+            "attribution": -0.6851648092269897,
+            "absolute_attribution": 0.6851648092269897,
+            "direction": "negative"
+          },
+          {
+            "position": 6,
+            "token": "and",
+            "attribution": -0.44591858983039856,
+            "absolute_attribution": 0.44591858983039856,
+            "direction": "negative"
+          },
+          {
+            "position": 2,
+            "token": "have",
+            "attribution": -0.3909074366092682,
+            "absolute_attribution": 0.3909074366092682,
+            "direction": "negative"
+          },
+          {
+            "position": 13,
+            "token": "enjoy",
+            "attribution": -0.3750656247138977,
+            "absolute_attribution": 0.3750656247138977,
+            "direction": "negative"
+          },
+          {
+            "position": 15,
+            "token": "things",
+            "attribution": -0.3695453405380249,
+            "absolute_attribution": 0.3695453405380249,
+            "direction": "negative"
+          },
+          {
+            "position": 18,
+            "token": "to",
+            "attribution": -0.3307064473628998,
+            "absolute_attribution": 0.3307064473628998,
+            "direction": "negative"
+          },
+          {
+            "position": 16,
+            "token": "I",
+            "attribution": -0.29038161039352417,
+            "absolute_attribution": 0.29038161039352417,
+            "direction": "negative"
+          },
+          {
+            "position": 1,
+            "token": "I",
+            "attribution": 0.26739421486854553,
+            "absolute_attribution": 0.26739421486854553,
+            "direction": "positive"
+          },
+          {
+            "position": 7,
+            "token": "hopeless",
+            "attribution": 0.25963854789733887,
+            "absolute_attribution": 0.25963854789733887,
+            "direction": "positive"
+          },
+          {
+            "position": 10,
+            "token": "I",
+            "attribution": 0.13376472890377045,
+            "absolute_attribution": 0.13376472890377045,
+            "direction": "positive"
+          },
+          {
+            "position": 8,
+            "token": "lately",
+            "attribution": 0.04502938687801361,
+            "absolute_attribution": 0.04502938687801361,
+            "direction": "positive"
+          },
+          {
+            "position": 11,
+            "token": "don",
+            "attribution": -0.01706681400537491,
+            "absolute_attribution": 0.01706681400537491,
+            "direction": "negative"
+          }
+        ],
+        "highlighted_text": [
+          {
+            "text": "I",
+            "attribution": 0.26739421486854553
+          },
+          {
+            "text": " have",
+            "attribution": -0.3909074366092682
+          },
+          {
+            "text": " been",
+            "attribution": -0.8898849487304688
+          },
+          {
+            "text": " feeling",
+            "attribution": -1.380634069442749
+          },
+          {
+            "text": " tired",
+            "attribution": -1.7805821895599365
+          },
+          {
+            "text": " and",
+            "attribution": -0.44591858983039856
+          },
+          {
+            "text": " hopeless",
+            "attribution": 0.25963854789733887
+          },
+          {
+            "text": " lately",
+            "attribution": 0.04502938687801361
+          },
+          {
+            "text": " and",
+            "attribution": -0.6851648092269897
+          },
+          {
+            "text": " I",
+            "attribution": 0.13376472890377045
+          },
+          {
+            "text": " don",
+            "attribution": -0.01706681400537491
+          },
+          {
+            "text": "'t",
+            "attribution": -1.0351628065109253
+          },
+          {
+            "text": " enjoy",
+            "attribution": -0.3750656247138977
+          },
+          {
+            "text": " the",
+            "attribution": -0.8290032148361206
+          },
+          {
+            "text": " things",
+            "attribution": -0.3695453405380249
+          },
+          {
+            "text": " I",
+            "attribution": -0.29038161039352417
+          },
+          {
+            "text": " used",
+            "attribution": 0.9024199843406677
+          },
+          {
+            "text": " to",
+            "attribution": -0.3307064473628998
+          },
+          {
+            "text": ".",
+            "attribution": 1.7129936218261719
+          }
+        ]
+      },
+      "COGNITIVE_ISSUES": {
+        "prediction": 0,
+        "probability": 0.00035618318361230195,
+        "top_tokens": [
+          {
+            "position": 12,
+            "token": "'t",
+            "attribution": -0.7344768643379211,
+            "absolute_attribution": 0.7344768643379211,
+            "direction": "negative"
+          },
+          {
+            "position": 7,
+            "token": "hopeless",
+            "attribution": 0.574230432510376,
+            "absolute_attribution": 0.574230432510376,
+            "direction": "positive"
+          },
+          {
+            "position": 13,
+            "token": "enjoy",
+            "attribution": -0.5138760805130005,
+            "absolute_attribution": 0.5138760805130005,
+            "direction": "negative"
+          },
+          {
+            "position": 15,
+            "token": "things",
+            "attribution": -0.47419270873069763,
+            "absolute_attribution": 0.47419270873069763,
+            "direction": "negative"
+          },
+          {
+            "position": 14,
+            "token": "the",
+            "attribution": -0.47285395860671997,
+            "absolute_attribution": 0.47285395860671997,
+            "direction": "negative"
+          },
+          {
+            "position": 3,
+            "token": "been",
+            "attribution": -0.44625574350357056,
+            "absolute_attribution": 0.44625574350357056,
+            "direction": "negative"
+          },
+          {
+            "position": 19,
+            "token": ".",
+            "attribution": 0.4392976760864258,
+            "absolute_attribution": 0.4392976760864258,
+            "direction": "positive"
+          },
+          {
+            "position": 11,
+            "token": "don",
+            "attribution": -0.3885294198989868,
+            "absolute_attribution": 0.3885294198989868,
+            "direction": "negative"
+          },
+          {
+            "position": 9,
+            "token": "and",
+            "attribution": -0.387576699256897,
+            "absolute_attribution": 0.387576699256897,
+            "direction": "negative"
+          },
+          {
+            "position": 5,
+            "token": "tired",
+            "attribution": -0.35626062750816345,
+            "absolute_attribution": 0.35626062750816345,
+            "direction": "negative"
+          },
+          {
+            "position": 16,
+            "token": "I",
+            "attribution": -0.28440022468566895,
+            "absolute_attribution": 0.28440022468566895,
+            "direction": "negative"
+          },
+          {
+            "position": 4,
+            "token": "feeling",
+            "attribution": -0.22222329676151276,
+            "absolute_attribution": 0.22222329676151276,
+            "direction": "negative"
+          },
+          {
+            "position": 18,
+            "token": "to",
+            "attribution": -0.19129988551139832,
+            "absolute_attribution": 0.19129988551139832,
+            "direction": "negative"
+          },
+          {
+            "position": 10,
+            "token": "I",
+            "attribution": 0.18084321916103363,
+            "absolute_attribution": 0.18084321916103363,
+            "direction": "positive"
+          },
+          {
+            "position": 1,
+            "token": "I",
+            "attribution": 0.15560510754585266,
+            "absolute_attribution": 0.15560510754585266,
+            "direction": "positive"
+          },
+          {
+            "position": 8,
+            "token": "lately",
+            "attribution": 0.09486774355173111,
+            "absolute_attribution": 0.09486774355173111,
+            "direction": "positive"
+          },
+          {
+            "position": 17,
+            "token": "used",
+            "attribution": 0.07546641677618027,
+            "absolute_attribution": 0.07546641677618027,
+            "direction": "positive"
+          },
+          {
+            "position": 2,
+            "token": "have",
+            "attribution": -0.03347606584429741,
+            "absolute_attribution": 0.03347606584429741,
+            "direction": "negative"
+          },
+          {
+            "position": 6,
+            "token": "and",
+            "attribution": -0.03145134076476097,
+            "absolute_attribution": 0.03145134076476097,
+            "direction": "negative"
+          }
+        ],
+        "highlighted_text": [
+          {
+            "text": "I",
+            "attribution": 0.15560510754585266
+          },
+          {
+            "text": " have",
+            "attribution": -0.03347606584429741
+          },
+          {
+            "text": " been",
+            "attribution": -0.44625574350357056
+          },
+          {
+            "text": " feeling",
+            "attribution": -0.22222329676151276
+          },
+          {
+            "text": " tired",
+            "attribution": -0.35626062750816345
+          },
+          {
+            "text": " and",
+            "attribution": -0.03145134076476097
+          },
+          {
+            "text": " hopeless",
+            "attribution": 0.574230432510376
+          },
+          {
+            "text": " lately",
+            "attribution": 0.09486774355173111
+          },
+          {
+            "text": " and",
+            "attribution": -0.387576699256897
+          },
+          {
+            "text": " I",
+            "attribution": 0.18084321916103363
+          },
+          {
+            "text": " don",
+            "attribution": -0.3885294198989868
+          },
+          {
+            "text": "'t",
+            "attribution": -0.7344768643379211
+          },
+          {
+            "text": " enjoy",
+            "attribution": -0.5138760805130005
+          },
+          {
+            "text": " the",
+            "attribution": -0.47285395860671997
+          },
+          {
+            "text": " things",
+            "attribution": -0.47419270873069763
+          },
+          {
+            "text": " I",
+            "attribution": -0.28440022468566895
+          },
+          {
+            "text": " used",
+            "attribution": 0.07546641677618027
+          },
+          {
+            "text": " to",
+            "attribution": -0.19129988551139832
+          },
+          {
+            "text": ".",
+            "attribution": 0.4392976760864258
+          }
+        ]
+      },
+      "SUICIDAL_THOUGHTS": {
+        "prediction": 0,
+        "probability": 0.0003798646212089807,
+        "top_tokens": [
+          {
+            "position": 7,
+            "token": "hopeless",
+            "attribution": 1.4189870357513428,
+            "absolute_attribution": 1.4189870357513428,
+            "direction": "positive"
+          },
+          {
+            "position": 12,
+            "token": "'t",
+            "attribution": -1.1161763668060303,
+            "absolute_attribution": 1.1161763668060303,
+            "direction": "negative"
+          },
+          {
+            "position": 10,
+            "token": "I",
+            "attribution": 0.5522034168243408,
+            "absolute_attribution": 0.5522034168243408,
+            "direction": "positive"
+          },
+          {
+            "position": 8,
+            "token": "lately",
+            "attribution": -0.5299201011657715,
+            "absolute_attribution": 0.5299201011657715,
+            "direction": "negative"
+          },
+          {
+            "position": 5,
+            "token": "tired",
+            "attribution": 0.44765377044677734,
+            "absolute_attribution": 0.44765377044677734,
+            "direction": "positive"
+          },
+          {
+            "position": 15,
+            "token": "things",
+            "attribution": -0.36421072483062744,
+            "absolute_attribution": 0.36421072483062744,
+            "direction": "negative"
+          },
+          {
+            "position": 16,
+            "token": "I",
+            "attribution": -0.34342899918556213,
+            "absolute_attribution": 0.34342899918556213,
+            "direction": "negative"
+          },
+          {
+            "position": 3,
+            "token": "been",
+            "attribution": -0.342128723859787,
+            "absolute_attribution": 0.342128723859787,
+            "direction": "negative"
+          },
+          {
+            "position": 11,
+            "token": "don",
+            "attribution": -0.3363270163536072,
+            "absolute_attribution": 0.3363270163536072,
+            "direction": "negative"
+          },
+          {
+            "position": 13,
+            "token": "enjoy",
+            "attribution": -0.31513696908950806,
+            "absolute_attribution": 0.31513696908950806,
+            "direction": "negative"
+          },
+          {
+            "position": 1,
+            "token": "I",
+            "attribution": 0.2815379500389099,
+            "absolute_attribution": 0.2815379500389099,
+            "direction": "positive"
+          },
+          {
+            "position": 19,
+            "token": ".",
+            "attribution": 0.2762790024280548,
+            "absolute_attribution": 0.2762790024280548,
+            "direction": "positive"
+          },
+          {
+            "position": 9,
+            "token": "and",
+            "attribution": -0.2544507086277008,
+            "absolute_attribution": 0.2544507086277008,
+            "direction": "negative"
+          },
+          {
+            "position": 14,
+            "token": "the",
+            "attribution": -0.24908094108104706,
+            "absolute_attribution": 0.24908094108104706,
+            "direction": "negative"
+          },
+          {
+            "position": 6,
+            "token": "and",
+            "attribution": -0.19322048127651215,
+            "absolute_attribution": 0.19322048127651215,
+            "direction": "negative"
+          },
+          {
+            "position": 4,
+            "token": "feeling",
+            "attribution": 0.16970032453536987,
+            "absolute_attribution": 0.16970032453536987,
+            "direction": "positive"
+          },
+          {
+            "position": 17,
+            "token": "used",
+            "attribution": 0.1696680784225464,
+            "absolute_attribution": 0.1696680784225464,
+            "direction": "positive"
+          },
+          {
+            "position": 18,
+            "token": "to",
+            "attribution": 0.048107221722602844,
+            "absolute_attribution": 0.048107221722602844,
+            "direction": "positive"
+          },
+          {
+            "position": 2,
+            "token": "have",
+            "attribution": 0.04597201943397522,
+            "absolute_attribution": 0.04597201943397522,
+            "direction": "positive"
+          }
+        ],
+        "highlighted_text": [
+          {
+            "text": "I",
+            "attribution": 0.2815379500389099
+          },
+          {
+            "text": " have",
+            "attribution": 0.04597201943397522
+          },
+          {
+            "text": " been",
+            "attribution": -0.342128723859787
+          },
+          {
+            "text": " feeling",
+            "attribution": 0.16970032453536987
+          },
+          {
+            "text": " tired",
+            "attribution": 0.44765377044677734
+          },
+          {
+            "text": " and",
+            "attribution": -0.19322048127651215
+          },
+          {
+            "text": " hopeless",
+            "attribution": 1.4189870357513428
+          },
+          {
+            "text": " lately",
+            "attribution": -0.5299201011657715
+          },
+          {
+            "text": " and",
+            "attribution": -0.2544507086277008
+          },
+          {
+            "text": " I",
+            "attribution": 0.5522034168243408
+          },
+          {
+            "text": " don",
+            "attribution": -0.3363270163536072
+          },
+          {
+            "text": "'t",
+            "attribution": -1.1161763668060303
+          },
+          {
+            "text": " enjoy",
+            "attribution": -0.31513696908950806
+          },
+          {
+            "text": " the",
+            "attribution": -0.24908094108104706
+          },
+          {
+            "text": " things",
+            "attribution": -0.36421072483062744
+          },
+          {
+            "text": " I",
+            "attribution": -0.34342899918556213
+          },
+          {
+            "text": " used",
+            "attribution": 0.1696680784225464
+          },
+          {
+            "text": " to",
+            "attribution": 0.048107221722602844
+          },
+          {
+            "text": ".",
+            "attribution": 0.2762790024280548
+          }
+        ]
+      }
+    }
+  }
+}

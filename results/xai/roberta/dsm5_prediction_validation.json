@@ -1,0 +1,508 @@
+{
+  "project": "MindAdapt-XAI",
+  "model": "RoBERTa",
+  "model_type": "shared_multitask",
+  "threshold": 0.5,
+  "test_cases": [
+    {
+      "name": "General Depression",
+      "text": "I feel depressed and sad almost every day and nothing makes me happy anymore.",
+      "results": {
+        "detection": {
+          "id": 0,
+          "label": "Non-depressed",
+          "probability": 0.8921544551849365,
+          "probabilities": [
+            0.8921544551849365,
+            0.10784552246332169
+          ]
+        },
+        "severity": {
+          "id": 1,
+          "label": "mild",
+          "probability": 0.8238229751586914,
+          "probabilities": [
+            0.04949566349387169,
+            0.8238229751586914,
+            0.08026975393295288,
+            0.046411581337451935
+          ]
+        },
+        "dsm5": {
+          "probabilities": [
+            0.9998588562011719,
+            0.00011117319809272885,
+            6.767415470676497e-05,
+            6.967216177145019e-05,
+            5.6372267863480374e-05,
+            7.847103552194312e-05,
+            0.0002758871123660356,
+            0.00020262574253138155,
+            4.144572085351683e-05
+          ],
+          "predictions": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "Anhedonia",
+      "text": "I have lost interest in activities I previously enjoyed.",
+      "results": {
+        "detection": {
+          "id": 0,
+          "label": "Non-depressed",
+          "probability": 0.6437170505523682,
+          "probabilities": [
+            0.6437170505523682,
+            0.35628288984298706
+          ]
+        },
+        "severity": {
+          "id": 0,
+          "label": "minimum",
+          "probability": 0.8511365652084351,
+          "probabilities": [
+            0.8511365652084351,
+            0.10287191718816757,
+            0.024609064683318138,
+            0.021382516250014305
+          ]
+        },
+        "dsm5": {
+          "probabilities": [
+            0.0005644357879646122,
+            0.9998786449432373,
+            0.00020474592747632414,
+            0.00021943826868664473,
+            0.00014576218381989747,
+            0.0003335114452056587,
+            0.00026399936177767813,
+            0.0003254851617384702,
+            0.00026765960501506925
+          ],
+          "predictions": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "Fatigue",
+      "text": "I have been feeling exhausted and tired every day even after resting.",
+      "results": {
+        "detection": {
+          "id": 0,
+          "label": "Non-depressed",
+          "probability": 0.921655535697937,
+          "probabilities": [
+            0.921655535697937,
+            0.0783444494009018
+          ]
+        },
+        "severity": {
+          "id": 3,
+          "label": "severe",
+          "probability": 0.5912982225418091,
+          "probabilities": [
+            0.03736259415745735,
+            0.12453047186136246,
+            0.2468087524175644,
+            0.5912982225418091
+          ]
+        },
+        "dsm5": {
+          "probabilities": [
+            0.000345125503372401,
+            7.537798956036568e-05,
+            0.0001305092009715736,
+            0.0007682611467316747,
+            8.352901204489172e-05,
+            0.9997894167900085,
+            0.00019433669513091445,
+            0.0002957782708108425,
+            0.0002028834423981607
+          ],
+          "predictions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "Sleep Problems",
+      "text": "I cannot sleep properly at night and I wake up several times.",
+      "results": {
+        "detection": {
+          "id": 0,
+          "label": "Non-depressed",
+          "probability": 0.8795297145843506,
+          "probabilities": [
+            0.8795297145843506,
+            0.1204703152179718
+          ]
+        },
+        "severity": {
+          "id": 2,
+          "label": "moderate",
+          "probability": 0.787182629108429,
+          "probabilities": [
+            0.007376100867986679,
+            0.031906917691230774,
+            0.787182629108429,
+            0.17353439331054688
+          ]
+        },
+        "dsm5": {
+          "probabilities": [
+            0.0001913139712996781,
+            2.791898987197783e-05,
+            5.061710180598311e-05,
+            0.9915008544921875,
+            3.189902054145932e-05,
+            0.00015531967801507562,
+            0.00011966553574893624,
+            0.000250747223617509,
+            0.00022372609237208962
+          ],
+          "predictions": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "Appetite Change",
+      "text": "I have completely lost my appetite and hardly eat anything anymore.",
+      "results": {
+        "detection": {
+          "id": 0,
+          "label": "Non-depressed",
+          "probability": 0.7350499629974365,
+          "probabilities": [
+            0.7350499629974365,
+            0.2649500072002411
+          ]
+        },
+        "severity": {
+          "id": 1,
+          "label": "mild",
+          "probability": 0.37635645270347595,
+          "probabilities": [
+            0.33513498306274414,
+            0.37635645270347595,
+            0.1922556608915329,
+            0.09625290334224701
+          ]
+        },
+        "dsm5": {
+          "probabilities": [
+            0.001981924520805478,
+            0.0007691635400988162,
+            0.9998520612716675,
+            0.0007746668998152018,
+            0.0006708224536851048,
+            0.0007086347322911024,
+            0.0006251294980756938,
+            0.0009369694744236767,
+            0.0009990651160478592
+          ],
+          "predictions": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "Worthlessness",
+      "text": "I feel worthless and believe that I am a burden to everyone around me.",
+      "results": {
+        "detection": {
+          "id": 0,
+          "label": "Non-depressed",
+          "probability": 0.6724055409431458,
+          "probabilities": [
+            0.6724055409431458,
+            0.32759448885917664
+          ]
+        },
+        "severity": {
+          "id": 3,
+          "label": "severe",
+          "probability": 0.8494401574134827,
+          "probabilities": [
+            0.059388238936662674,
+            0.05979307368397713,
+            0.03137855604290962,
+            0.8494401574134827
+          ]
+        },
+        "dsm5": {
+          "probabilities": [
+            0.00020631856750696898,
+            9.529673661745619e-06,
+            1.3628770830109715e-05,
+            4.0538288885727525e-05,
+            1.7810234567150474e-05,
+            8.402728417422622e-05,
+            0.9995972514152527,
+            8.86763955350034e-05,
+            1.308363880525576e-05
+          ],
+          "predictions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "Cognitive Problems",
+      "text": "I cannot concentrate on anything and I keep forgetting simple things.",
+      "results": {
+        "detection": {
+          "id": 0,
+          "label": "Non-depressed",
+          "probability": 0.7668744921684265,
+          "probabilities": [
+            0.7668744921684265,
+            0.2331254780292511
+          ]
+        },
+        "severity": {
+          "id": 0,
+          "label": "minimum",
+          "probability": 0.5775693655014038,
+          "probabilities": [
+            0.5775693655014038,
+            0.14888156950473785,
+            0.030783865600824356,
+            0.24276527762413025
+          ]
+        },
+        "dsm5": {
+          "probabilities": [
+            1.1888369044754654e-05,
+            3.5232053051004186e-05,
+            3.2884261145227356e-06,
+            1.5656323739676736e-05,
+            1.9736237391043687e-06,
+            6.214726454345509e-06,
+            0.00498292688280344,
+            0.005697489250451326,
+            4.485079898586264e-06
+          ],
+          "predictions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "Psychomotor",
+      "text": "I have become extremely slow in my movements and it takes me a long time to do simple tasks.",
+      "results": {
+        "detection": {
+          "id": 0,
+          "label": "Non-depressed",
+          "probability": 0.8672190308570862,
+          "probabilities": [
+            0.8672190308570862,
+            0.1327810138463974
+          ]
+        },
+        "severity": {
+          "id": 3,
+          "label": "severe",
+          "probability": 0.5297755599021912,
+          "probabilities": [
+            0.18794995546340942,
+            0.08163668215274811,
+            0.2006378471851349,
+            0.5297755599021912
+          ]
+        },
+        "dsm5": {
+          "probabilities": [
+            7.427464879583567e-05,
+            4.0518851164961234e-05,
+            0.00023702590260654688,
+            5.391485683503561e-05,
+            0.028462311252951622,
+            0.0009286731947213411,
+            9.438455163035542e-05,
+            0.9642399549484253,
+            0.00022846268257126212
+          ],
+          "predictions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "Suicidal Thoughts",
+      "text": "I sometimes think about ending my life and feel that there is no reason to continue.",
+      "results": {
+        "detection": {
+          "id": 0,
+          "label": "Non-depressed",
+          "probability": 0.8741995096206665,
+          "probabilities": [
+            0.8741995096206665,
+            0.12580043077468872
+          ]
+        },
+        "severity": {
+          "id": 3,
+          "label": "severe",
+          "probability": 0.6700533032417297,
+          "probabilities": [
+            0.027706243097782135,
+            0.1533002108335495,
+            0.14894025027751923,
+            0.6700533032417297
+          ]
+        },
+        "dsm5": {
+          "probabilities": [
+            0.0010261265560984612,
+            0.00014537727111019194,
+            0.00012172433343948796,
+            0.0001584791170898825,
+            0.00014954051584936678,
+            0.00017010125156957656,
+            4.95552594657056e-05,
+            0.00019883418281096965,
+            0.9998733997344971
+          ],
+          "predictions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "Mixed Symptoms",
+      "text": "I feel hopeless, exhausted and worthless. I no longer enjoy anything, I cannot sleep properly and I have trouble concentrating.",
+      "results": {
+        "detection": {
+          "id": 1,
+          "label": "Depressed",
+          "probability": 0.777752161026001,
+          "probabilities": [
+            0.22224783897399902,
+            0.777752161026001
+          ]
+        },
+        "severity": {
+          "id": 1,
+          "label": "mild",
+          "probability": 0.7462266087532043,
+          "probabilities": [
+            0.0795787125825882,
+            0.7462266087532043,
+            0.10045412927865982,
+            0.07374044507741928
+          ]
+        },
+        "dsm5": {
+          "probabilities": [
+            0.00012683059321716428,
+            0.5461729168891907,
+            1.3625313840748277e-05,
+            0.0018899441929534078,
+            9.49934110394679e-06,
+            6.433144153561443e-05,
+            0.002214779146015644,
+            6.602695066248998e-05,
+            8.104835615085904e-06
+          ],
+          "predictions": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}
